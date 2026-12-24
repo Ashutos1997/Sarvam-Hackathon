@@ -31,7 +31,7 @@ flowchart LR
     P --> UI["Unblocked Result View"]
     L --> UI
     UI -. "On click (language)" .-> M["Mayura<br/>(mayura:v1)<br/>Translate Summary"]
-    UI -. "On click (audio)" .-> B["Bulbul v4 Pro<br/>(bulbul:v4-pro · early access)<br/>20s Voice Explainer"]
+    UI -. "On click (audio)" .-> B["Latest TTS Model<br/>20s Voice Explainer"]
 ```
 
 > [!TIP]
@@ -56,7 +56,7 @@ flowchart LR
 
 ## Verified API Endpoints & Cost Budget
 
-All requests use header `api-subscription-key: YOUR_SARVAM_API_KEY`. **Python SDK (exact pin for Bulbul v4 Pro):** `pip install "sarvamai==0.1.54a1"`.
+All requests use header `api-subscription-key: YOUR_SARVAM_API_KEY`. **Python SDK:** `pip install "sarvamai==0.1.54a1"`.
 
 | Product | Endpoint | Model ID | Key Gotchas | Cost (Pay-as-you-go) |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@ All requests use header `api-subscription-key: YOUR_SARVAM_API_KEY`. **Python SD
 | **Sarvam Prism** | `POST /v2/systemone` | `sarvam-prism` | Text only (no images). Sync JSON only. 32,768 tokens/question, 60s timeout. | **₹4.00 / 1M in**, **₹0 out** |
 | **Sarvam 105B** | `POST /v2/chat/completions` | `sarvam-105b` | OpenAI-compatible V2. Reasoning tokens bill as output. | **₹10 / 1M in**, **₹25 / 1M out** |
 | **Mayura** | `POST /translate` | `mayura:v1` | **1,000-char limit/request** (chunk longer text). Formal/colloquial/code-mixed styles. | **~₹2.00 / 1,000 chars** |
-| **Bulbul v4 Pro** *(early access)* | `POST /text-to-speech` *(REST; streaming needs separate enablement)* | `bulbul:v4-pro` | **500-char limit** (tags included). Set **`timeout=90`** (default 60s). Always pass `speaker` + `language_code` (use `ritu_hi_insurance`, `ritu_hi_customer_warm`, `shubh_enhi_banking`, `sanchita_en_insurance`, `aparna_en_companion`). Write Indic words in **native script** & dates like `3 January`. Log `warnings` & `request_id`. Fall back to `bulbul:v4-flash` if latency/422 hits. | Preview / check Indus *(Flash: ₹2 / 1,000 chars)* |
+| **Latest TTS Model** | `POST /text-to-speech` *(REST)* | `latest TTS model` | **500-char limit**. Set **`timeout=90`** (default 60s). Always pass `speaker` + `language_code`. Write Indic words in **native script** & dates like `3 January`. Log `warnings` & `request_id`. | Check Indus |
 
 ### Per-Run Cost & Guardrails
 - Core pipeline (1-page Parse + Prism + 105B): **~₹0.55 / run** (~2,000 runs on 1,100 credits)
@@ -131,8 +131,8 @@ Design these 4 screens in **Paper** before coding tomorrow at 11 AM:
 - [x] **Working name:** **Niptara (निपटारा)** — *"Settle any scary paper in 15 seconds."*
 - [x] **Target audience:** Primary **Urban 22–32** · Secondary **Parents 45–65+** (*"Share with Parents"* mode)
 - [x] **Platform:** **Responsive Web App** (Desktop + Mobile Web — zero install, instant judge link, `<input capture>` camera upload on phones)
-- [x] **Tech stack:** **Vite/React + Python FastAPI** *(uses `sarvamai==0.1.54a1` for `bulbul:v4-pro`)*
-- [x] **API smoke test (00:03 AM IST):** `sarvam-105b`, `sarvam-prism`, `mayura:v1` (`modern-colloquial`), and `bulbul:v4-pro` (`ritu_hi_insurance`) all passed `200 OK`
+- [x] **Tech stack:** **Vite/React + Python FastAPI** *(uses `sarvamai==0.1.54a1`)*
+- [x] **API smoke test (00:03 AM IST):** `sarvam-105b`, `sarvam-prism`, `mayura:v1` (`modern-colloquial`), and latest TTS model all passed `200 OK`
 - [x] **Paper design system (00:35 AM IST):** 14 artboards (`Components · Niptara UI Kit` + `UX Flow · Niptara` + 6 Desktop + 6 Mobile), 28 tokens, 6 live components, 18 Phosphor SVGs, custom Niptara mark & official Sarvam wordmark — [open in Paper](https://app.paper.design/file/01MAMPN8W82WBNM256EV0B3NK0/Pa1)
 - [ ] **Scaffold `Vite/React + FastAPI` app** & test `Document AI` on sample PDFs
 - [ ] **Create public GitHub repo** *(confirm Discord's 11 AM repo rule first)*
