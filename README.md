@@ -23,6 +23,24 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ---
 
+## UI Screens
+
+### Desktop (`1440×900`)
+
+| S1 · Landing Desk | S2 · Scanning State |
+|---|---|
+| ![Desktop S1 Landing Desk](./assets/screens/desktop-s1-landing.jpg) | ![Desktop S2 Scanning State](./assets/screens/desktop-s2-scanning.jpg) |
+| **S3 · Verdict & Closure** | **S4 · Share with Parents** |
+| ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents.jpg) |
+
+### Mobile (`390×844`)
+
+| S1 · Landing | S2 · Scanning | S3 · Verdict | S4 · Share with Parents |
+|---|---|---|---|
+| ![Mobile S1 Landing](./assets/screens/mobile-s1-landing.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
+
+---
+
 ## Target Audiences
 
 - **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
@@ -114,7 +132,7 @@ quadrantChart
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
 - **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper for Vercel)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAMVQ0ATJPPRP61PY3QQV5Q6/Pa1) — UI Kit, UX Flow, Desktop & Mobile screens
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAN3N4P7C83T92MY74GTZ1M3/Pa1) — UI Kit, UX Flow, Desktop & Mobile screens
 
 ---
 
@@ -122,7 +140,9 @@ quadrantChart
 
 ```text
 ├── api/                  # Vercel serverless FastAPI entrypoint & requirements
-├── assets/thappa/        # Hand-crafted vector SVG mascot states (idle, scanning, error, settled)
+├── assets/
+│   ├── screens/          # Desktop & mobile UI screen previews
+│   └── thappa/           # Hand-crafted vector SVG mascot states (idle, scanning, error, settled)
 ├── backend/              # FastAPI app, Sarvam API client & zero-credit demo fixtures
 ├── frontend/             # Vite + React + TypeScript + Tailwind v4 app
 ├── project_plan_track05.md
