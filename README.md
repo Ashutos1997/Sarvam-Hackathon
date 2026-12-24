@@ -26,7 +26,7 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 ## Target Audiences
 
 - **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
-- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (`Bulbul v4 Pro`) structured as *what it is → pay/wait reassurance → next step*.
+- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (latest TTS model) structured as *what it is → pay/wait reassurance → next step*.
 
 ---
 
@@ -84,13 +84,13 @@ quadrantChart
 | **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
 | **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Plain-language verdict, escalation ladder, checklist, replies & `parents_en` script |
 | **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
-| **5. Voice Note** | **Bulbul v4 Pro** (`bulbul:v4-pro`) | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, cached on demand |
+| **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, cached on demand |
 
 ### Live API Integration Findings
 - **`sarvam-prism`:** `score` expects `criteria` as an **array**, and `choice` expects `criteria` as a **dictionary `{key: description}`** (not `options`).
 - **`sarvam-105b`:** Emits ~2,000–2,500 `reasoning_tokens` on structured JSON extraction; `max_tokens` is set to `6144` with an automatic `8192` retry so JSON output isn't truncated. (`reasoning_effort: "low"` did not lower reasoning token usage.)
 - **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
-- **`bulbul:v4-pro`:** Early preview REST endpoint capped at 500 chars with longer timeout headroom (`90s`).
+- **Latest TTS model:** REST endpoint capped at 500 chars with longer timeout headroom (`90s`).
 
 ---
 
@@ -152,7 +152,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and `Bulbul v4 Pro` audio use `SARVAM_API_KEY`.
+Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and voice note audio (latest TTS model) use `SARVAM_API_KEY`.
 
 ---
 
