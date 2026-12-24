@@ -35,12 +35,39 @@ function loadExtraIndicFonts() {
 }
 
 function SampleIcon({ id }: { id: string }) {
-  const cls = 'shrink-0 text-[var(--color-ink-subtle)]';
-  if (id.includes('insurance')) return <FirstAidKit size={14} weight="regular" className={cls} />;
-  if (id.includes('card') || id.includes('penalty')) return <CreditCard size={14} weight="regular" className={cls} />;
-  if (id.includes('rwa') || id.includes('hindi')) return <Buildings size={14} weight="regular" className={cls} />;
-  if (id.includes('rent') || id.includes('deposit')) return <House size={14} weight="regular" className={cls} />;
-  return <FileText size={14} weight="regular" className={cls} />;
+  if (id.includes('insurance')) {
+    return (
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]">
+        <FirstAidKit size={14} weight="regular" />
+      </span>
+    );
+  }
+  if (id.includes('card') || id.includes('penalty')) {
+    return (
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-action-bg)] text-[var(--color-action)]">
+        <CreditCard size={14} weight="regular" />
+      </span>
+    );
+  }
+  if (id.includes('rwa') || id.includes('hindi')) {
+    return (
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-settled-bg)] text-[var(--color-settled)]">
+        <Buildings size={14} weight="regular" />
+      </span>
+    );
+  }
+  if (id.includes('rent') || id.includes('deposit')) {
+    return (
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)]">
+        <House size={14} weight="regular" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)]">
+      <FileText size={14} weight="regular" />
+    </span>
+  );
 }
 
 type Screen = 'landing' | 'scanning' | 'verdict';
@@ -394,8 +421,11 @@ export default function App() {
               </button>
 
               <div className="flex flex-col gap-3">
-                <h1 className="text-[32px] font-bold leading-[1.07] tracking-[-0.035em] text-[var(--color-ink)] md:text-[48px]">
-                  Stop putting off scary paperwork.
+                <h1 className="font-serif-display text-[38px] font-medium leading-[1.06] tracking-[-0.025em] text-[var(--color-ink)] md:text-[56px]">
+                  Stop putting off{' '}
+                  <span className="italic text-[var(--color-brand)] underline decoration-[#6FD39C]/80 decoration-2 underline-offset-[6px]">
+                    scary paperwork.
+                  </span>
                 </h1>
                 <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16.5px] md:leading-[25px]">
                   Drop any notice. Get the verdict &amp; reply in 15s.
@@ -483,18 +513,14 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right crisp dropzone sheet (desktop) with stacked-paper depth */}
-            <div className="animate-fade-rise stagger-2 hidden w-full max-w-[460px] flex-col items-center gap-3 md:flex md:w-[46%]">
-              <div className="relative w-full">
-                {/* Offset paper sheets behind dropzone — pure CSS, zero assets */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-y-1.5 -rotate-[1.8deg] rounded-[16px] border border-[var(--color-line)] bg-[#F8FAFC] transition-transform duration-200 group-hover:-rotate-[2.4deg]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 translate-y-0.5 rotate-[1.2deg] rounded-[16px] border border-[var(--color-line)] bg-white/90"
-                />
+            {/* Right dropzone framed in rich Deep Pine desk mat (desktop) */}
+            <div className="animate-fade-rise stagger-2 hidden w-full max-w-[480px] flex-col items-center gap-3 md:flex md:w-[47%]">
+              <div className="pine-desk-mat relative w-full rounded-[16px] p-5 shadow-[0_18px_42px_rgba(20,51,38,0.16)]">
+                {/* Hairline corner registration marks */}
+                <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l border-t border-white/25" />
+                <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 h-3 w-3 border-r border-t border-white/25" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b border-l border-white/25" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b border-r border-white/25" />
                 <div
                   role="button"
                   tabIndex={0}
@@ -516,10 +542,10 @@ export default function App() {
                     handleFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`group relative z-10 flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                  className={`group relative z-10 flex h-[324px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[12px] border border-dashed px-8 text-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#6FD39C] focus-visible:outline-offset-2 ${
                     dragOver
-                      ? 'scale-[1.01] border-[var(--color-brand)] bg-[#F0FDF4] shadow-[0_14px_38px_rgba(27,67,50,0.09)]'
-                      : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.07)]'
+                      ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5] shadow-[0_12px_30px_rgba(0,0,0,0.2)]'
+                      : 'border-[#CBD5E1] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.14)] hover:border-[var(--color-brand)]'
                   }`}
                 >
                 <div
@@ -860,7 +886,7 @@ export default function App() {
                     {doc.verdict.due} · {doc.verdict.category} · Urgency {doc.verdict.urgency}/5
                   </span>
                 </div>
-                <h1 className="text-[19px] font-semibold leading-[26px] tracking-[-0.025em] text-[var(--color-ink)] md:text-[21px] md:leading-[28px]">
+                <h1 className="font-serif-display text-[22px] font-medium leading-[1.22] tracking-[-0.015em] text-[var(--color-ink)] md:text-[26px] md:leading-[1.2]">
                   {doc.verdict.headline}
                 </h1>
               </div>

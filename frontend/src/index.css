@@ -29,8 +29,22 @@
 
   /* Typography tokens */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-indic: "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Plus Jakarta Sans", sans-serif;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+.pine-desk-mat {
+  background-color: #143326;
+  background-image:
+    radial-gradient(ellipse 80% 70% at 50% 0%, rgba(111, 211, 156, 0.14), transparent 65%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 100% 100%, 18px 18px;
 }
 
 .desk-grid {
