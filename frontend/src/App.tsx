@@ -383,7 +383,7 @@ export default function App() {
 
               {/* Mobile dropzone */}
               <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
-                <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#AEBAD0] bg-[var(--color-tray)] px-5 py-6 text-center">
+                <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#CBD5E1] bg-white px-[18px] py-[22px] text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.035)]">
                   <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
                     Take a photo
                   </Button>
@@ -394,27 +394,41 @@ export default function App() {
                   >
                     Upload PDF or gallery image
                   </button>
-                  <span className="font-mono-num text-[11.5px] text-[var(--color-ink-muted)]">
+                  <span className="font-mono-num text-[11.5px] text-[var(--color-ink-subtle)]">
                     Up to 5 pages · 10 MB max
                   </span>
                 </div>
               </div>
 
-              {/* Mobile stacked sample list */}
-              <div id="samples" className="flex w-full flex-col pt-3 md:hidden">
-                <span className="border-b border-[var(--color-line)] pb-2 text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
+              {/* Mobile stacked sample cards */}
+              <div id="samples" className="flex w-full flex-col gap-2.5 pt-2 md:hidden">
+                <span className="text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
                   Try a sample
                 </span>
-                <div className="flex flex-col">
+                <div className="flex flex-col gap-2">
                   {samples.map((s) => (
-                    <SampleCard
+                    <button
                       key={s.id}
-                      tone={s.tone || 'neutral'}
-                      meta={s.meta || ''}
-                      title={s.title || s.filename}
-                      subtitle={s.subtitle || ''}
+                      type="button"
                       onClick={() => openDoc(s)}
-                    />
+                      className="flex w-full cursor-pointer flex-col gap-[3px] rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-[11px] text-left transition-colors active:border-[var(--color-brand)]"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
+                          {s.title || s.filename}
+                        </span>
+                        <span
+                          className={`font-mono-num shrink-0 text-[12px] font-medium ${
+                            s.meta === 'FYI' ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink)]'
+                          }`}
+                        >
+                          {s.meta}
+                        </span>
+                      </div>
+                      <span className="truncate text-[12px] text-[var(--color-ink-subtle)]">
+                        {s.subtitle}
+                      </span>
+                    </button>
                   ))}
                 </div>
               </div>
