@@ -345,8 +345,15 @@ export default function App() {
                   Stop putting off scary paperwork.
                 </h1>
                 <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px]">
-                  Drop a photo or PDF of any Indian notice, bill, or letter. Get a calm verdict, next steps, and a reply in 15 seconds.
+                  Drop any notice. Get the verdict &amp; reply in 15s.
                 </p>
+                <div className="flex items-center gap-2.5 pt-0.5 text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
+                  <span>Upload</span>
+                  <span className="text-[#94A3B8]">→</span>
+                  <span>Verdict</span>
+                  <span className="text-[#94A3B8]">→</span>
+                  <span>Reply</span>
+                </div>
               </div>
 
               {inlineError && (
@@ -719,8 +726,41 @@ export default function App() {
                 </h1>
               </div>
 
+              {/* 3-Column Visual Key-Fact Strip */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSourceTab('original');
+                    setMobileTab('original');
+                    setHighlightActive(true);
+                    setCitePulseKey((k) => k + 1);
+                  }}
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#94A3B8]"
+                >
+                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-dispute)]">
+                    {doc.meta || doc.verdict.category}
+                  </span>
+                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                    {doc.meta && doc.meta.includes('₹') ? 'At stake' : 'Notice'}
+                  </span>
+                </button>
+                <div className="flex flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
+                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+                    {doc.verdict.urgency}/5
+                  </span>
+                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">Urgency</span>
+                </div>
+                <div className="flex flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
+                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-action)]">
+                    {doc.verdict.due.replace(/^Due\s+/i, '')}
+                  </span>
+                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">Deadline</span>
+                </div>
+              </div>
+
               {/* 3-Bullet Decode */}
-              <div className="flex flex-col gap-2.5">
+              <div className="flex flex-col gap-2">
                 <span className="text-[13px] font-semibold text-[var(--color-ink-muted)]">
                   What this says
                 </span>
@@ -793,10 +833,36 @@ export default function App() {
                   </div>
                 )}
                 {doc.verdict.escalation && (
-                  <p className="border-t border-[#F0F3F7] pt-2.5 text-[12.5px] text-[var(--color-ink-muted)]">
-                    <span className="font-medium text-[var(--color-ink)]">If they ignore you:</span>{' '}
-                    {doc.verdict.escalation}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-line)] pt-3">
+                    {doc.verdict.escalation
+                      .split(/\s*(?:→|->)\s*/)
+                      .filter(Boolean)
+                      .map((step, i, arr) => (
+                        <div key={step} className="flex min-w-0 flex-1 items-center gap-2">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span
+                              className={`h-[7px] w-[7px] shrink-0 rounded-full ${
+                                i === 0
+                                  ? 'bg-[var(--color-brand)]'
+                                  : i === 1
+                                  ? 'bg-[#94A3B8]'
+                                  : 'bg-[#CBD5E1]'
+                              }`}
+                            />
+                            <span
+                              className={`truncate text-[12px] ${
+                                i === 0
+                                  ? 'font-semibold text-[var(--color-ink)]'
+                                  : 'text-[var(--color-ink-muted)]'
+                              }`}
+                            >
+                              {step}
+                            </span>
+                          </div>
+                          {i < arr.length - 1 && <span className="h-px min-w-[16px] flex-1 bg-[#CBD5E1]" />}
+                        </div>
+                      ))}
+                  </div>
                 )}
               </div>
 
@@ -909,50 +975,13 @@ export default function App() {
               </div>
             )}
 
-            <div className="flex flex-col gap-4 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)] p-5">
-              {parentsLoading || !parentsData ? (
-                <div className="py-6 text-center text-[14px] text-[var(--color-ink-muted)]">
-                  Translating in everyday language…
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
-                      Pay or wait?
-                    </span>
-                    <span className="font-indic rounded-[6px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--color-action)]">
-                      {parentsData.status_pill}
-                    </span>
-                  </div>
-                  <div>
-                    <div className="mb-1 text-[12.5px] font-medium text-[var(--color-ink-muted)]">
-                      What this is
-                    </div>
-                    <p className="font-indic text-[17px] font-medium leading-[28px] text-[var(--color-ink)]">
-                      {parentsData.what_it_is}
-                    </p>
-                  </div>
-                  <div className="border-t border-[var(--color-line)] pt-3">
-                    <div className="mb-1.5 text-[12.5px] font-medium text-[var(--color-ink-muted)]">
-                      What to do
-                    </div>
-                    {parentsData.next_steps.map((step, i) => (
-                      <p key={i} className="font-indic mb-1.5 text-[15.5px] leading-[26px] text-[var(--color-ink)]">
-                        {i + 1}. {step}
-                      </p>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-
-            {/* Bulbul v4 Pro Audio Player Capsule */}
-            <div className="flex w-full items-center gap-3.5 rounded-full border border-[var(--color-line)] bg-white px-3.5 py-2.5 shadow-[0_1px_3px_rgba(22,32,56,0.05)]">
+            {/* Audio-First Bulbul v4 Pro Player Capsule */}
+            <div className="flex w-full items-center gap-3.5 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-3.5 py-2.5">
               <button
                 type="button"
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white disabled:opacity-50"
+                className="flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white disabled:opacity-50"
               >
                 {audioLoading ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -970,15 +999,37 @@ export default function App() {
                       key={i}
                       style={{ height: h, animationDelay: `${(i % 6) * 110}ms` }}
                       className={`w-[3px] shrink-0 rounded-full transition-colors ${
-                        active ? 'bg-[var(--color-ink)]' : 'bg-[#CBD4E1]'
+                        active ? 'bg-[var(--color-brand)]' : 'bg-[#6FD39C]'
                       } ${audioPlaying ? 'animate-wave-pulse' : ''}`}
                     />
                   );
                 })}
               </div>
-              <span className="font-mono-num shrink-0 pr-1 text-[12px] font-medium text-[var(--color-ink-muted)]">
+              <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[var(--color-brand)]">
                 0:{String(Math.round((audioProgress / 100) * 20)).padStart(2, '0')} / 0:20
               </span>
+            </div>
+
+            <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-5">
+              {parentsLoading || !parentsData ? (
+                <div className="py-5 text-center text-[14px] text-[var(--color-ink-muted)]">
+                  Translating in everyday language…
+                </div>
+              ) : (
+                <>
+                  <div className="font-indic text-[18px] font-bold text-[var(--color-action)]">
+                    {parentsData.status_pill}
+                  </div>
+                  <p className="font-indic text-[15.5px] leading-[26px] text-[var(--color-ink)]">
+                    {parentsData.what_it_is}
+                  </p>
+                  {parentsData.next_steps[0] && (
+                    <p className="font-indic text-[14px] leading-[23px] text-[var(--color-ink-muted)]">
+                      {parentsData.next_steps[0]}
+                    </p>
+                  )}
+                </>
+              )}
             </div>
 
             {audioUrl && (
