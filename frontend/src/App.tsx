@@ -1013,35 +1013,52 @@ export default function App() {
                   </div>
                 )}
                 {doc.verdict.escalation && (
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-line)] pt-3">
-                    {doc.verdict.escalation
-                      .split(/\s*(?:→|->)\s*/)
-                      .filter(Boolean)
-                      .map((step, i, arr) => (
-                        <div key={step} className="flex min-w-0 flex-1 items-center gap-2">
-                          <div className="flex min-w-0 items-center gap-1.5">
-                            <span
-                              className={`h-[7px] w-[7px] shrink-0 rounded-full ${
-                                i === 0
-                                  ? 'bg-[var(--color-brand)]'
-                                  : i === 1
-                                  ? 'bg-[#94A3B8]'
-                                  : 'bg-[#CBD5E1]'
-                              }`}
-                            />
-                            <span
-                              className={`truncate text-[12px] ${
-                                i === 0
-                                  ? 'font-semibold text-[var(--color-ink)]'
-                                  : 'text-[var(--color-ink-muted)]'
-                              }`}
+                  <div className="flex flex-col gap-2 border-t border-[var(--color-line)] pt-3">
+                    <span className="text-[12px] font-semibold text-[var(--color-ink-subtle)]">
+                      If they ignore you
+                    </span>
+                    <div className="flex flex-col gap-1.5">
+                      {doc.verdict.escalation
+                        .split(/\s*(?:→|->)\s*/)
+                        .filter(Boolean)
+                        .map((step, i) => {
+                          const timing = i === 0 ? 'Start here' : i === 1 ? 'After 15 days' : 'If unresolved';
+                          return (
+                            <div
+                              key={step}
+                              className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--color-line)] bg-white px-2.5 py-[7px]"
                             >
-                              {step}
-                            </span>
-                          </div>
-                          {i < arr.length - 1 && <span className="h-px min-w-[16px] flex-1 bg-[#CBD5E1]" />}
-                        </div>
-                      ))}
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span
+                                  className={`font-mono-num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                                    i === 0
+                                      ? 'bg-[var(--color-brand)] text-white'
+                                      : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
+                                  }`}
+                                >
+                                  {i + 1}
+                                </span>
+                                <span
+                                  className={`break-words text-[12.5px] leading-snug text-[var(--color-ink)] ${
+                                    i === 0 ? 'font-semibold' : 'font-medium'
+                                  }`}
+                                >
+                                  {step}
+                                </span>
+                              </div>
+                              <span
+                                className={`font-mono-num shrink-0 text-[11px] ${
+                                  i === 0
+                                    ? 'font-medium text-[var(--color-brand)]'
+                                    : 'text-[var(--color-ink-subtle)]'
+                                }`}
+                              >
+                                {timing}
+                              </span>
+                            </div>
+                          );
+                        })}
+                    </div>
                   </div>
                 )}
               </div>
