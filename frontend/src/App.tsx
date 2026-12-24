@@ -44,6 +44,7 @@ export default function App() {
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
   const [highlightActive, setHighlightActive] = useState(true);
+  const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
   const [pendingName, setPendingName] = useState('');
   const [inlineError, setInlineError] = useState<ApiErrorDetail | null>(null);
@@ -331,7 +332,7 @@ export default function App() {
 
       {/* S1 · Landing Desk (Option 1 — Headerless) */}
       {screen === 'landing' && (
-        <div className="flex flex-1 flex-col bg-white">
+        <div className="animate-fade-rise flex flex-1 flex-col bg-white">
           <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-8 md:flex-row md:items-center md:gap-16 md:px-14 md:py-12">
             {/* Left column: inline brand, headline, flat sample rows */}
             <div className="flex w-full flex-col gap-6 md:w-[44%] md:max-w-[500px]">
@@ -413,13 +414,17 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center transition-colors ${
+                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center transition-colors ${
                   dragOver
                     ? 'border-[var(--color-ink)] bg-[#EEF2F7]'
                     : 'border-[#B6C1D2] bg-[var(--color-tray)] hover:border-[var(--color-ink)]'
                 }`}
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-[14px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)]">
+                <div
+                  className={`flex h-16 w-16 items-center justify-center rounded-[14px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)] transition-transform duration-200 ${
+                    dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
+                  }`}
+                >
                   <Thappa mood="idle" size={46} />
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
@@ -462,7 +467,7 @@ export default function App() {
 
       {/* S2 · Scanning State */}
       {screen === 'scanning' && (
-        <main className="relative flex flex-1 flex-col items-center justify-center bg-white px-5 py-12">
+        <main className="animate-fade-rise relative flex flex-1 flex-col items-center justify-center bg-white px-5 py-12">
           <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
             <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
               <div className="flex items-center justify-between">
@@ -482,7 +487,7 @@ export default function App() {
 
             <div className="flex w-full flex-col items-center gap-4">
               <div className="flex items-center gap-3">
-                <Thappa mood="scanning" size={40} className="shrink-0" />
+                <Thappa mood="scanning" size={40} className="animate-thappa-rock shrink-0" />
                 <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
               </div>
               <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]">
@@ -499,7 +504,7 @@ export default function App() {
             <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
               <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
                 <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
-                  <Thappa mood="error" size={42} />
+                  <Thappa mood="error" size={42} className="animate-thappa-shake" />
                 </div>
                 <div className="flex flex-col gap-2">
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
@@ -541,7 +546,7 @@ export default function App() {
 
       {/* S3 · Verdict & Closure Split-Desk */}
       {screen === 'verdict' && doc && (
-        <main className="flex flex-1 flex-col bg-white">
+        <main className="animate-fade-rise flex flex-1 flex-col bg-white">
           {/* Mobile segmented tabs */}
           <div className="border-b border-[var(--color-line)] px-4 py-2.5 md:hidden">
             <div className="flex gap-1 rounded-[8px] bg-[var(--color-tray)] p-1">
@@ -632,7 +637,10 @@ export default function App() {
                       {doc.verdict.source_header.body_before}
                     </p>
                     <div
+                      key={citePulseKey}
                       className={`rounded-[4px] border-l-[3px] px-3 py-2.5 transition-colors ${
+                        citePulseKey > 0 ? 'animate-cite-pulse ' : ''
+                      }${
                         highlightActive
                           ? 'border-[var(--color-dispute)] bg-[var(--color-dispute-bg)]'
                           : 'border-[var(--color-line)] bg-[var(--color-tray)]'
@@ -704,7 +712,10 @@ export default function App() {
                 </span>
                 <div className="flex flex-col gap-2">
                   {doc.verdict.summary.map((b, i) => (
-                    <div key={i} className="flex items-start gap-2.5 text-[14px] leading-[21px] text-[var(--color-ink)]">
+                    <div
+                      key={i}
+                      className={`animate-fade-rise stagger-${Math.min(i + 1, 3)} flex items-start gap-2.5 text-[14px] leading-[21px] text-[var(--color-ink)]`}
+                    >
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-ink)]" />
                       <span>
                         {b.text}{' '}
@@ -714,6 +725,7 @@ export default function App() {
                             setSourceTab('original');
                             setMobileTab('original');
                             setHighlightActive(true);
+                            setCitePulseKey((k) => k + 1);
                           }}
                           className="ml-1 inline cursor-pointer text-[12.5px] font-medium text-[var(--color-ink-muted)] underline underline-offset-2 transition-colors hover:text-[var(--color-ink)]"
                         >
@@ -752,7 +764,7 @@ export default function App() {
                 {allDone && (
                   <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
                     <div className="flex items-center gap-3">
-                      <Thappa mood="settled" size={34} className="shrink-0" />
+                      <Thappa mood="settled" size={34} className="animate-thappa-stamp shrink-0" />
                       <span className="font-semibold text-[var(--color-settled)]">
                         All steps cleared. That's off your desk.
                       </span>
@@ -942,10 +954,10 @@ export default function App() {
                   return (
                     <span
                       key={i}
-                      style={{ height: h }}
+                      style={{ height: h, animationDelay: `${(i % 6) * 110}ms` }}
                       className={`w-[3px] shrink-0 rounded-full transition-colors ${
                         active ? 'bg-[var(--color-ink)]' : 'bg-[#CBD4E1]'
-                      }`}
+                      } ${audioPlaying ? 'animate-wave-pulse' : ''}`}
                     />
                   );
                 })}

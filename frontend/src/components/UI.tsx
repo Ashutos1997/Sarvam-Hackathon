@@ -243,7 +243,7 @@ export function ChecklistItem({
       <div
         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] transition-colors ${
           checked
-            ? 'border border-[var(--color-settled)] bg-[var(--color-settled)]'
+            ? 'animate-check-pop border border-[var(--color-settled)] bg-[var(--color-settled)]'
             : 'border-[1.5px] border-[#B9C4D6] bg-white'
         }`}
       >

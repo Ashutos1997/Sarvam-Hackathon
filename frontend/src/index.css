@@ -80,10 +80,93 @@ body {
   animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
 }
 
+@keyframes fadeRise {
+  0% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.animate-fade-rise {
+  animation: fadeRise 240ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+
+.stagger-1 { animation-delay: 0ms; }
+.stagger-2 { animation-delay: 60ms; }
+.stagger-3 { animation-delay: 120ms; }
+
+@keyframes thappaRock {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(3deg) translateY(-2px); }
+}
+
+.animate-thappa-rock {
+  animation: thappaRock 1.6s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+
+@keyframes thappaShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px) rotate(-3deg); }
+  45% { transform: translateX(3px) rotate(3deg); }
+  70% { transform: translateX(-2px) rotate(-1.5deg); }
+  85% { transform: translateX(1px) rotate(1deg); }
+}
+
+.animate-thappa-shake {
+  animation: thappaShake 320ms cubic-bezier(0.25, 0.8, 0.25, 1) both;
+}
+
+@keyframes thappaStampDown {
+  0% { transform: translateY(-9px) scale(1.08); opacity: 0; }
+  55% { transform: translateY(1.5px) scale(0.96); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.animate-thappa-stamp {
+  animation: thappaStampDown 260ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  transform-origin: 50% 90%;
+}
+
+@keyframes citePulse {
+  0% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0.28); }
+  50% { box-shadow: 0 0 0 5px rgba(158, 42, 43, 0.14); }
+  100% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0); }
+}
+
+.animate-cite-pulse {
+  animation: citePulse 620ms ease-out;
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.animate-check-pop {
+  animation: checkPop 180ms cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+@keyframes wavePulse {
+  0%, 100% { transform: scaleY(0.75); }
+  50% { transform: scaleY(1.18); }
+}
+
+.animate-wave-pulse {
+  animation: wavePulse 900ms ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-scan-line,
   .animate-stamp,
-  .animate-sheet {
+  .animate-sheet,
+  .animate-fade-rise,
+  .animate-thappa-rock,
+  .animate-thappa-shake,
+  .animate-thappa-stamp,
+  .animate-cite-pulse,
+  .animate-check-pop,
+  .animate-wave-pulse {
     animation: none !important;
   }
 }
