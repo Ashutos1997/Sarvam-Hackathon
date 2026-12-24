@@ -414,7 +414,9 @@ export default function App() {
                     : 'border-[#B6C1D2] bg-[var(--color-tray)] hover:border-[var(--color-ink)]'
                 }`}
               >
-                <FileArrowUp size={28} className="text-[var(--color-ink)]" />
+                <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.05)]">
+                  <FileArrowUp size={24} className="text-[var(--color-ink)]" />
+                </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <span className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
                     Drop your PDF or photos
@@ -475,7 +477,7 @@ export default function App() {
 
             <div className="flex w-full flex-col items-center gap-4">
               <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
-              <div className="flex w-full flex-col border-t border-[var(--color-line)]">
+              <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]">
                 <StepRow status={scanStep > 0 ? 'done' : 'active'} label="Reading text and tables" meta={scanStep > 0 ? 'Done' : 'Vision'} />
                 <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
                 <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing your summary & reply draft" meta="105B" />
@@ -922,13 +924,13 @@ export default function App() {
               )}
             </div>
 
-            {/* Bulbul v4 Pro Waveform Pill */}
-            <div className="flex w-full items-center gap-3 rounded-full border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-3">
+            {/* Bulbul v4 Pro Audio Player Capsule */}
+            <div className="flex w-full items-center gap-3.5 rounded-full border border-[var(--color-line)] bg-white px-3.5 py-2.5 shadow-[0_1px_3px_rgba(22,32,56,0.05)]">
               <button
                 type="button"
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white disabled:opacity-50"
+                className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white disabled:opacity-50"
               >
                 {audioLoading ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -946,13 +948,15 @@ export default function App() {
                       key={i}
                       style={{ height: h }}
                       className={`w-[3px] shrink-0 rounded-full transition-colors ${
-                        active ? 'bg-[var(--color-ink)]' : 'bg-[#B9C4D6]'
+                        active ? 'bg-[var(--color-ink)]' : 'bg-[#CBD4E1]'
                       }`}
                     />
                   );
                 })}
               </div>
-              <span className="font-mono-num shrink-0 text-[12px] text-[var(--color-ink-muted)]">0:20</span>
+              <span className="font-mono-num shrink-0 pr-1 text-[12px] font-medium text-[var(--color-ink-muted)]">
+                0:{String(Math.round((audioProgress / 100) * 20)).padStart(2, '0')} / 0:20
+              </span>
             </div>
 
             {audioUrl && (

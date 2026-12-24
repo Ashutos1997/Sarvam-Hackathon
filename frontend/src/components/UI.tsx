@@ -193,33 +193,42 @@ export function StepRow({
 }) {
   return (
     <div
-      className={`flex w-full items-center gap-3 px-1 py-4 border-b ${
-        status === 'active' ? 'border-[var(--color-ink)]' : 'border-[var(--color-line)]'
+      className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 border-b border-[#F0F3F7] last:border-b-0 ${
+        status === 'active' ? 'bg-[#F8FAFC]' : 'bg-white'
       }`}
     >
-      <div className="flex h-5 w-5 shrink-0 items-center justify-center">
-        {status === 'done' && <Check size={15} weight="bold" className="text-[var(--color-settled)]" />}
-        {status === 'active' && (
-          <ArrowRight size={15} weight="bold" className="text-[var(--color-ink)] animate-pulse" />
+      <div className="flex min-w-0 items-center gap-3">
+        {status === 'done' && (
+          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-settled-bg)]">
+            <Check size={12} weight="bold" className="text-[var(--color-settled)]" />
+          </div>
         )}
+        {status === 'active' && (
+          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+          </div>
+        )}
+        {status === 'pending' && (
+          <div className="h-5 w-5 shrink-0 rounded-full border-[1.5px] border-[#CBD4E1]" />
+        )}
+        <span
+          className={`truncate text-[14px] ${
+            status === 'active'
+              ? 'font-semibold text-[var(--color-ink)]'
+              : status === 'done'
+              ? 'font-medium text-[var(--color-ink-muted)]'
+              : 'text-[var(--color-ink-subtle)]'
+          }`}
+        >
+          {label}
+        </span>
       </div>
       <span
-        className={`flex-1 text-[15px] ${
-          status === 'active'
-            ? 'font-semibold text-[var(--color-ink)]'
-            : status === 'done'
-            ? 'font-medium text-[var(--color-ink-subtle)]'
-            : 'text-[var(--color-ink-subtle)]'
-        }`}
-      >
-        {label}
-      </span>
-      <span
-        className={`font-mono-num text-[12px] ${
+        className={`font-mono-num shrink-0 text-[12px] ${
           status === 'done'
-            ? 'text-[var(--color-settled)]'
+            ? 'font-medium text-[var(--color-settled)]'
             : status === 'active'
-            ? 'text-[var(--color-ink)]'
+            ? 'font-medium text-[var(--color-ink)]'
             : 'text-[var(--color-ink-subtle)]'
         }`}
       >
