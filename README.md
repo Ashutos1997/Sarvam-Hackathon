@@ -1,5 +1,5 @@
-<p align="center">
-  <img src="./assets/thappa/thappa-idle.svg" alt="Thappa — Niptara mascot" width="76" />
+<p align="left">
+  <img src="./assets/thappa/thappa-idle.svg" alt="Thappa — Niptara mascot" width="68" />
 </p>
 
 # Niptara (निपटारा)
