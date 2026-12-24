@@ -593,7 +593,7 @@ export default function App() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="flex gap-0.5 rounded-[8px] bg-[#E7ECF2] p-[3px]">
+                <div className="flex gap-0.5 rounded-[8px] bg-[#EAE4D9] p-[3px]">
                   <button
                     type="button"
                     onClick={() => setSourceTab('original')}
@@ -806,7 +806,7 @@ export default function App() {
                   <span className="text-[13px] font-semibold text-[var(--color-ink)]">
                     Reply
                   </span>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#E7ECF2] p-[3px]">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#EAE4D9] p-[3px]">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
