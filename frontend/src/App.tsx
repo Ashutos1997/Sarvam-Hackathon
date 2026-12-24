@@ -398,22 +398,20 @@ export default function App() {
         </header>
       )}
 
-      {/* S1 · Landing Desk (Centered 700px editorial stack · desktop & mobile unified) */}
+      {/* S1 · Landing Desk (Centered 680px editorial stack · fits any laptop height with zero scroll) */}
       {screen === 'landing' && (
-        <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col justify-between">
-          <div className="hidden h-6 shrink-0 md:block" aria-hidden="true" />
-
-          <main className="mx-auto flex w-full max-w-[700px] flex-1 flex-col justify-center px-5 py-6 md:items-center md:px-0 md:py-4">
+        <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col items-center justify-center px-5 py-6 md:px-6 md:py-4">
+          <main className="mx-auto flex w-full max-w-[680px] flex-col md:items-center">
             {/* Hero cluster */}
-            <div className="animate-fade-rise stagger-1 flex w-full flex-col gap-3.5 pb-6 md:items-center md:pb-8 md:text-center">
+            <div className="animate-fade-rise stagger-1 flex w-full flex-col gap-2.5 pb-5 md:items-center md:pb-6 md:text-center">
               <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
-                <NiptaraLogo size={28} />
+                <NiptaraLogo size={26} />
               </button>
 
-              <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[52px] md:leading-[55px]">
+              <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[46px] md:leading-[50px]">
                 Stop putting off scary paperwork.
               </h1>
-              <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16px] md:leading-[24px]">
+              <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px] md:leading-[22px]">
                 Drop any notice. Get the verdict &amp; reply in 15s.
               </p>
 
@@ -455,7 +453,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Desktop crisp white dropzone (matches Paper 1:1) */}
+            {/* Desktop crisp white dropzone (matches Paper 1:1, compact for 720–900px laptops) */}
             <div className="animate-fade-rise stagger-2 hidden w-full flex-col items-center md:flex">
               <div
                 role="button"
@@ -478,52 +476,52 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[256px] w-full cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                className={`group flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
                   dragOver
                     ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]'
                 }`}
               >
                 <div
-                  className={`flex h-14 w-14 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] transition-transform duration-200 ${
+                  className={`flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] transition-transform duration-200 ${
                     dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
                   }`}
                 >
-                  <Thappa mood="idle" size={40} />
+                  <Thappa mood="idle" size={34} />
                 </div>
-                <div className="flex flex-col items-center gap-1">
-                  <span className="text-[16.5px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
                     Drop your PDF or photos
                   </span>
-                  <span className="text-[13px] text-[var(--color-ink-subtle)]">
+                  <span className="text-[12.5px] text-[var(--color-ink-subtle)]">
                     PDF, JPG, or PNG · Up to 5 pages · 10 MB max
                   </span>
                 </div>
                 <div onClick={(e) => e.stopPropagation()}>
-                  <Button variant="primary" size="md" onClick={() => fileInputRef.current?.click()}>
+                  <Button variant="primary" size="sm" onClick={() => fileInputRef.current?.click()}>
                     Choose files
                   </Button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 pb-10 pt-3 text-[12px] text-[var(--color-ink-subtle)]">
+              <div className="flex items-center gap-1.5 pb-6 pt-2.5 text-[12px] text-[var(--color-ink-subtle)]">
                 <LockSimple size={13} aria-hidden="true" />
                 <span>Deleted right after decoding. Nothing is stored.</span>
               </div>
             </div>
 
             {/* Samples: stacked on mobile, 2x2 grid on desktop */}
-            <section id="samples" className="animate-fade-rise stagger-3 flex w-full flex-col gap-3 pt-5 md:pt-0">
+            <section id="samples" className="animate-fade-rise stagger-3 flex w-full flex-col gap-2.5 pt-5 md:pt-0">
               <span className="text-[12px] font-semibold text-[var(--color-ink-subtle)]">
                 Try a sample
               </span>
-              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-2.5">
                 {samples.map((s) => (
                   <button
                     key={s.id}
                     type="button"
                     onClick={() => openDoc(s)}
-                    className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)] active:translate-y-0 active:scale-[0.99]"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)] active:translate-y-0 active:scale-[0.99]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <SampleIcon id={s.id} />
@@ -549,17 +547,18 @@ export default function App() {
                 ))}
               </div>
             </section>
-          </main>
 
-          {/* Whisper footer */}
-          <footer className="mx-auto flex w-full max-w-[1280px] shrink-0 items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
-            <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
-            <span className="sm:hidden">Not stored after decode</span>
-            <div className="flex items-center gap-[7px]">
-              <span>Powered by</span>
-              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[12px] w-auto opacity-85" />
-            </div>
-          </footer>
+            {/* Centered attribution — always visible on laptop, desktop & mobile */}
+            <footer className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-6 text-[12px] text-[var(--color-ink-subtle)]">
+              <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
+              <span className="sm:hidden">Not stored after decode</span>
+              <span aria-hidden="true">·</span>
+              <div className="flex items-center gap-1.5">
+                <span>Powered by</span>
+                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11.5px] w-auto opacity-85" />
+              </div>
+            </footer>
+          </main>
         </div>
       )}
 

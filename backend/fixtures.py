@@ -9,7 +9,7 @@ SAMPLES = [
         "title": "Claim rejection notice",
         "subtitle": "Waiting-period denial letter",
         "filename": "claim_denial_p1.pdf",
-        "page_count": 2,
+        "page_count": 1,
         "verdict": {
             "stamp_label": "DISPUTE THIS · 88%",
             "stamp_tone": "dispute",
