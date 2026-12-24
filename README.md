@@ -61,6 +61,17 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 - **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
 - **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (latest TTS model) structured as *what it is → pay/wait reassurance → next step*.
 
+## Real-World Use Cases
+
+| Use Case | What happens in Niptara |
+|---|---|
+| **Family WhatsApp Group ("Beta, dekh ke bata")** | A parent or elder drops a blurry bill or notice photo in the family group. You run it through Niptara, copy the plain-language **WhatsApp summary**, download the **20s voice note MP3**, and drop both straight back into the group — no app install, no squinting at English jargon. |
+| **Health Insurance Claim Rejection** | Flags waiting-period / non-disclosure disputes under IRDAI's 5-year (60-month) moratorium rule, highlights the exact declined clause in yellow, and drafts a written Grievance Officer appeal (`Grievance Officer → Bima Bharosa → Insurance Ombudsman`). |
+| **Credit Card Penalty / Late Fee Notice** | Catches late fees caused by failed auto-debit or bank-end errors under RBI rules and drafts a fee-waiver email (`Nodal Officer → Principal Nodal Officer → RBI Ombudsman`). |
+| **Rent Deposit Deduction Breakdown** | Separates normal wear-and-tear from valid deductions, drafts a firm itemized-bill request before you accept a reduced refund, and tracks your move-out checklist. |
+| **Routine Paid / Monthly Bills (e.g. Airtel Black)** | `Sarvam Prism` tags it **`FYI ONLY`** — **hides the Reply box automatically** and shows a calm *"All clear — nothing to send"* closure card with key dates, amount paid, and clean per-page text. |
+| **Hindi / Regional RWA & Society Circulars** | Parses Devanagari or regional-script PDFs/photos, confirms whether action is required, and translates key dates and rules into everyday language with optional audio. |
+
 ---
 
 ## Positioning Maps

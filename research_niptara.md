@@ -69,6 +69,7 @@ Sourced from common consumer grievances across `r/personalfinanceindia`, `r/Lega
 Key findings on older Indian adults handling health & finance documents:
 
 - **The "JPEG Graveyard":** Families already dump blurry bills, prescriptions, and policy PDFs into WhatsApp groups where they become unreadable and unsearchable.
+- **The family-group reply loop:** When a parent or elder sends a photo asking *"beta, dekh ke bata kya hai,"* the adult child drops it into Niptara, copies the plain-language **WhatsApp summary**, downloads the **20s voice note MP3**, and sends both right back into the family group — closing the loop without forcing parents onto a phone call or a new app.
 - **Avoid new apps for parents:** Don't ask parents to log in or understand dashboards. Produce a **WhatsApp-ready summary + audio note** the adult child can share (or play directly on their phone).
 - **Colloquial > literal translation:** Formal/literal regional translations of terms like *"copayment liability"* alienate elders. Use **`Mayura`'s colloquial / code-mixed tone**:
   - *Bad (literal):* "धारा 4B के अंतर्गत आपका सह-भुगतान दायित्व बढ़ गया है।"
