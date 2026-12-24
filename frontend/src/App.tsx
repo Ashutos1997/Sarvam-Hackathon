@@ -98,6 +98,20 @@ export default function App() {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (parentsOpen) {
+        setParentsOpen(false);
+      } else if (overlayError) {
+        setOverlayError(null);
+        setScreen('landing');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [parentsOpen, overlayError]);
+
   const openDoc = (record: DocRecord) => {
     setDoc(record);
     setChecklist(record.verdict.checklist.map((c) => ({ ...c })));
@@ -388,21 +402,26 @@ export default function App() {
                 </p>
                 <div className="flex items-center gap-2.5 pt-1 text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
                   <span>Upload</span>
-                  <span className="text-[#94A3B8]">→</span>
+                  <span aria-hidden="true" className="text-[var(--color-ink-subtle)]">→</span>
                   <span>Verdict</span>
-                  <span className="text-[#94A3B8]">→</span>
+                  <span aria-hidden="true" className="text-[var(--color-ink-subtle)]">→</span>
                   <span>Reply</span>
                 </div>
               </div>
 
               {inlineError && (
-                <div className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
-                  <WarningCircle size={18} className="mt-0.5 shrink-0 text-[var(--color-action)]" />
+                <div role="alert" className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
+                  <WarningCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--color-action)]" />
                   <div className="flex-1">
                     <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
                     <div className="text-[var(--color-ink)]">{inlineError.body}</div>
                   </div>
-                  <button type="button" onClick={() => setInlineError(null)} className="cursor-pointer text-[var(--color-ink-muted)]">
+                  <button
+                    type="button"
+                    aria-label="Dismiss error"
+                    onClick={() => setInlineError(null)}
+                    className="cursor-pointer rounded-[4px] p-0.5 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+                  >
                     <X size={16} />
                   </button>
                 </div>
@@ -477,6 +496,15 @@ export default function App() {
                   className="pointer-events-none absolute inset-0 translate-y-0.5 rotate-[1.2deg] rounded-[16px] border border-[var(--color-line)] bg-white/90"
                 />
                 <div
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 10 MB max."
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragOver(true);
@@ -488,7 +516,7 @@ export default function App() {
                     handleFiles(e.dataTransfer.files);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`group relative z-10 flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 ${
+                  className={`group relative z-10 flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
                     dragOver
                       ? 'scale-[1.01] border-[var(--color-brand)] bg-[#F0FDF4] shadow-[0_14px_38px_rgba(27,67,50,0.09)]'
                       : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.07)]'
@@ -600,7 +628,10 @@ export default function App() {
                 <Thappa mood="scanning" size={40} className="animate-thappa-rock shrink-0" />
                 <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
               </div>
-              <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]">
+              <div
+                aria-live="polite"
+                className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]"
+              >
                 <StepRow status={scanStep > 0 ? 'done' : 'active'} label="Reading text and tables" meta={scanStep > 0 ? 'Done' : 'Vision'} />
                 <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
                 <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing your summary & reply draft" meta="105B" />
@@ -611,7 +642,12 @@ export default function App() {
 
           {/* S2b · Error Overlay Modal */}
           {overlayError && (
-            <div className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="scan-error-title"
+              className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+            >
               <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
                 <div className="flex items-start justify-between">
                   <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
@@ -619,18 +655,18 @@ export default function App() {
                   </div>
                   <button
                     type="button"
-                    aria-label="Close"
+                    aria-label="Close error dialog"
                     onClick={() => {
                       setOverlayError(null);
                       setScreen('landing');
                     }}
-                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
                   >
                     <X size={16} />
                   </button>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
+                  <h2 id="scan-error-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
                   <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
                 </div>
                 <div className="flex flex-col gap-1 rounded-[12px] bg-[var(--color-dispute-bg)] px-4 py-3">
@@ -975,13 +1011,14 @@ export default function App() {
                   <span className="text-[13px] font-semibold text-[var(--color-ink)]">
                     Reply
                   </span>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1" role="group" aria-label="Reply tone">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
                         type="button"
+                        aria-pressed={replyTone === t}
                         onClick={() => setReplyTone(t)}
-                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[12px] capitalize transition-colors ${
+                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[12px] capitalize transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] ${
                           replyTone === t
                             ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                             : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -1026,6 +1063,9 @@ export default function App() {
       {/* S4 · Share with Parents Sheet */}
       {parentsOpen && doc && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="parents-sheet-title"
           className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 backdrop-blur-[2px] sm:items-center sm:p-6"
           onClick={() => setParentsOpen(false)}
         >
@@ -1035,7 +1075,7 @@ export default function App() {
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
+                <h2 id="parents-sheet-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
                   Share with parents
                 </h2>
                 <p className="text-[13.5px] text-[var(--color-ink-muted)]">
@@ -1044,8 +1084,9 @@ export default function App() {
               </div>
               <button
                 type="button"
+                aria-label="Close share with parents dialog"
                 onClick={() => setParentsOpen(false)}
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
               >
                 <X size={16} />
               </button>
@@ -1055,13 +1096,14 @@ export default function App() {
               <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
                 Language
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Explanation language">
                 {LANGUAGES.map((l) => (
                   <button
                     key={l.code}
                     type="button"
+                    aria-pressed={lang === l.code}
                     onClick={() => loadParents(l.code)}
-                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.96] ${
+                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] ${
                       lang === l.code
                         ? 'bg-[var(--color-brand)] font-semibold text-white'
                         : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#94A3B8]'
@@ -1086,9 +1128,10 @@ export default function App() {
             <div className="flex w-full items-center gap-3.5 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-3.5 py-2.5">
               <button
                 type="button"
+                aria-label={audioPlaying ? 'Pause voice note' : 'Play voice note'}
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className="flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white disabled:opacity-50"
+                className="flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 disabled:opacity-50"
               >
                 {audioLoading ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />

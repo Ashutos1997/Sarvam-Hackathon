@@ -139,7 +139,7 @@ export function SampleCard({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--color-line)] py-3 text-left transition-colors hover:bg-[var(--color-tray)]/60 focus-visible:outline-2 focus-visible:outline-[#2A4B8D] sm:px-1"
+      className="group flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--color-line)] py-3 text-left transition-colors hover:bg-[var(--color-tray)]/60 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:px-1"
     >
       <div className="flex min-w-0 items-center gap-3">
         <Icon
@@ -237,8 +237,10 @@ export function ChecklistItem({
   return (
     <button
       type="button"
+      role="checkbox"
+      aria-checked={checked}
       onClick={onToggle}
-      className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-tray)] focus-visible:outline-2 focus-visible:outline-[#2A4B8D]"
+      className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--color-tray)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
     >
       <div
         className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] transition-colors ${
