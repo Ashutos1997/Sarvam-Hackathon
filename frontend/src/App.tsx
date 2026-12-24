@@ -313,8 +313,14 @@ export default function App() {
               {doc.filename}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <StampBadge tone={allDone ? 'settled' : 'action'} label={allDone ? 'Settled' : 'Pending'} dot />
+          <div className="flex shrink-0 items-center gap-4">
+            <span
+              className={`text-[13px] font-medium ${
+                allDone ? 'text-[var(--color-settled)]' : 'text-[var(--color-ink-subtle)]'
+              }`}
+            >
+              {allDone ? 'Settled' : 'Pending'}
+            </span>
             <Button variant="secondary" size="sm" onClick={openParentsSheet}>
               <Microphone size={14} weight="regular" />
               <span className="hidden sm:inline">Share with parents</span>
@@ -709,15 +715,7 @@ export default function App() {
                             setMobileTab('original');
                             setHighlightActive(true);
                           }}
-                          className={`font-mono-num ml-1 inline-flex cursor-pointer items-center rounded-[5px] border px-[7px] py-[2px] text-[11px] font-medium transition-opacity hover:opacity-80 ${
-                            b.cite_tone === 'dispute'
-                              ? 'border-[var(--color-dispute-br)] bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]'
-                              : b.cite_tone === 'action'
-                              ? 'border-[var(--color-action-br)] bg-[var(--color-action-bg)] text-[var(--color-action)]'
-                              : b.cite_tone === 'settled'
-                              ? 'border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
-                              : 'border-[var(--color-line)] bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
-                          }`}
+                          className="ml-1 inline cursor-pointer text-[12.5px] font-medium text-[var(--color-ink-muted)] underline underline-offset-2 transition-colors hover:text-[var(--color-ink)]"
                         >
                           {b.cite}
                         </button>
@@ -729,12 +727,12 @@ export default function App() {
 
               {/* Checklist + Closure Banner */}
               <div className="flex flex-col gap-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
                   <span className="text-[13px] font-semibold text-[var(--color-ink-muted)]">
                     Next steps
                   </span>
-                  <span className="font-mono-num text-[12px] font-medium text-[var(--color-settled)]">
-                    {doneCount} / {checklist.length} done
+                  <span className="text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
+                    · {doneCount} of {checklist.length}
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
@@ -769,7 +767,7 @@ export default function App() {
                   </div>
                 )}
                 {doc.verdict.escalation && (
-                  <p className="pt-1 text-[12.5px] text-[var(--color-ink-muted)]">
+                  <p className="border-t border-[#F0F3F7] pt-2.5 text-[12.5px] text-[var(--color-ink-muted)]">
                     <span className="font-medium text-[var(--color-ink)]">If they ignore you:</span>{' '}
                     {doc.verdict.escalation}
                   </p>
