@@ -330,24 +330,36 @@ export default function App() {
         </header>
       )}
 
-      {/* S1 · Landing Desk (Option 1 — Headerless unified desk) */}
+      {/* S1 · Landing Desk (Architectural 3-band desktop · stacked mobile) */}
       {screen === 'landing' && (
         <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col">
-          <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-12 md:px-10 md:py-6">
-            {/* Left column: inline brand, headline, flat sample rows */}
-            <div className="flex w-full flex-col gap-5 md:w-[48%] md:max-w-[470px]">
-              <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
+          {/* Quiet floating top edge (desktop) — no border, no box, no pills */}
+          <div className="mx-auto hidden w-full max-w-[1160px] shrink-0 items-center justify-between px-10 pt-7 md:flex">
+            <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
+              <NiptaraLogo size={30} />
+            </button>
+            <div className="flex items-center gap-2 text-[12.5px] text-[var(--color-ink-subtle)]">
+              <span>Powered by</span>
+              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[12px] w-auto opacity-85" />
+            </div>
+          </div>
+
+          {/* Center focal band */}
+          <main className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-14 md:px-10 md:py-4">
+            {/* Left editorial hero */}
+            <div className="flex w-full flex-col gap-5 md:w-[48%] md:max-w-[490px]">
+              <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer md:hidden">
                 <NiptaraLogo size={28} />
               </button>
 
-              <div className="flex flex-col gap-2.5">
-                <h1 className="text-[32px] font-bold leading-[1.08] tracking-[-0.035em] text-[var(--color-ink)] md:text-[42px]">
+              <div className="flex flex-col gap-3">
+                <h1 className="text-[32px] font-bold leading-[1.07] tracking-[-0.035em] text-[var(--color-ink)] md:text-[48px]">
                   Stop putting off scary paperwork.
                 </h1>
-                <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px]">
+                <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16.5px] md:leading-[25px]">
                   Drop any notice. Get the verdict &amp; reply in 15s.
                 </p>
-                <div className="flex items-center gap-2.5 pt-0.5 text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
+                <div className="flex items-center gap-2.5 pt-1 text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
                   <span>Upload</span>
                   <span className="text-[#94A3B8]">→</span>
                   <span>Verdict</span>
@@ -369,7 +381,7 @@ export default function App() {
                 </div>
               )}
 
-              {/* Mobile dropzone sits above sample list */}
+              {/* Mobile dropzone */}
               <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
                 <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#AEBAD0] bg-[var(--color-tray)] px-5 py-6 text-center">
                   <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
@@ -388,7 +400,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div id="samples" className="flex w-full flex-col pt-3">
+              {/* Mobile stacked sample list */}
+              <div id="samples" className="flex w-full flex-col pt-3 md:hidden">
                 <span className="border-b border-[var(--color-line)] pb-2 text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
                   Try a sample
                 </span>
@@ -407,8 +420,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right column: crisp unified desktop dropzone sheet */}
-            <div className="hidden w-full max-w-[440px] flex-col items-center gap-3 md:flex md:w-[46%]">
+            {/* Right crisp dropzone sheet (desktop) */}
+            <div className="hidden w-full max-w-[460px] flex-col items-center gap-3 md:flex md:w-[46%]">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -421,7 +434,7 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[380px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
+                className={`group flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
                   dragOver
                     ? 'border-[var(--color-brand)] bg-[#F0FDF4]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]'
@@ -455,18 +468,47 @@ export default function App() {
             </div>
           </main>
 
+          {/* Bottom band (desktop): 4-column sample shelf */}
+          <section className="mx-auto hidden w-full max-w-[1160px] shrink-0 flex-col gap-3 px-10 pb-5 md:flex">
+            <span className="text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
+              Try a sample
+            </span>
+            <div className="grid grid-cols-4 gap-3.5">
+              {samples.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => openDoc(s)}
+                  className="group flex cursor-pointer flex-col gap-1.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-colors hover:border-[var(--color-brand)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
+                      {s.title || s.filename}
+                    </span>
+                    <span
+                      className={`font-mono-num shrink-0 text-[12px] font-medium ${
+                        s.meta === 'FYI' ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink)]'
+                      }`}
+                    >
+                      {s.meta}
+                    </span>
+                  </div>
+                  <span className="truncate text-[12px] text-[var(--color-ink-subtle)]">
+                    {s.subtitle}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
           {/* Whisper footer */}
-          <footer className="mx-auto flex w-full max-w-[1080px] items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
+          <footer className="mx-auto flex w-full max-w-[1160px] shrink-0 items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
             <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
             <span className="sm:hidden">Not stored after decode</span>
-            <div className="flex items-center gap-5">
-              <a href="#samples" className="hidden text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline">
-                How it works
-              </a>
-              <div className="flex items-center gap-1.5">
-                <span>Powered by</span>
-                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto opacity-85" />
-              </div>
+            <span className="hidden sm:inline">Zero-credit demo samples · Live PDF upload ready</span>
+            <div className="flex items-center gap-1.5 md:hidden">
+              <span>Powered by</span>
+              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto opacity-85" />
             </div>
           </footer>
         </div>
