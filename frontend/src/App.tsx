@@ -93,6 +93,8 @@ export default function App() {
   const [doc, setDoc] = useState<DocRecord | null>(null);
   const [checklist, setChecklist] = useState<ChecklistStep[]>([]);
   const [replyTone, setReplyTone] = useState<ReplyTone>('firm');
+  const [editingReply, setEditingReply] = useState(false);
+  const [customReply, setCustomReply] = useState<string | null>(null);
   const [copied, setCopied] = useState<'reply' | 'wa' | null>(null);
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
@@ -144,6 +146,8 @@ export default function App() {
     setDoc(record);
     setChecklist(record.verdict.checklist.map((c) => ({ ...c })));
     setReplyTone('firm');
+    setEditingReply(false);
+    setCustomReply(null);
     setSourceTab('original');
     setMobileTab('verdict');
     setCurrentPage(1);
@@ -340,19 +344,22 @@ export default function App() {
   const allDone = checklist.length > 0 && doneCount === checklist.length;
 
   const baseReply = doc?.verdict.replies?.[replyTone] || '';
-  const replyText = (() => {
-    if (!baseReply || doneCount === 0) return baseReply;
+  const syncNote = (() => {
+    if (!baseReply || doneCount === 0) return '';
     const doneList = doneItems.map((i) => i.label).join('; ');
     const leftList = remainingItems.map((i) => i.label).join('; ');
     if (allDone) {
       return replyTone === 'whatsapp'
-        ? `${baseReply}\n\nUpdate: I have completed all follow-up steps on my end. Please share final written confirmation.`
-        : `${baseReply}\n\nUpdate: I have completed all listed steps (${doneList}). Kindly share final written confirmation so we can close this.`;
+        ? 'Update: I have completed all follow-up steps on my end. Please share final written confirmation.'
+        : `Update: I have completed all listed steps (${doneList}). Kindly share final written confirmation so we can close this.`;
     }
     return replyTone === 'whatsapp'
-      ? `${baseReply}\n\nAlready done: ${doneList}.`
-      : `${baseReply}\n\nProgress so far: I have completed ${doneList}. Next on my end: ${leftList}.`;
+      ? `Already done: ${doneList}.`
+      : `Progress so far: I have completed ${doneList}. Next on my end: ${leftList}.`;
   })();
+  const autoReplyText = syncNote ? `${baseReply}\n\n${syncNote}` : baseReply;
+  const replyText = customReply !== null ? customReply : autoReplyText;
+  const replyWordCount = replyText.trim() ? replyText.trim().split(/\s+/).length : 0;
 
   const effectiveParentsData = (() => {
     if (!parentsData) return null;
@@ -1044,57 +1051,157 @@ export default function App() {
                 )}
               </div>
 
-              {/* Reply Draft */}
-              <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[13px] font-semibold text-[var(--color-ink)]">
+              {/* Reply Composer v2 (3-zone card, inline edit, live sync strip, channel-smart actions) */}
+              <div className="flex flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                {/* Header Zone */}
+                <div className="flex items-center justify-between gap-2 border-b border-[var(--color-tray)] px-4 py-3">
+                  <div className="flex flex-col gap-0.5">
+                    <span className="text-[13.5px] font-semibold text-[var(--color-ink)]">
                       Reply
                     </span>
-                    {doneCount > 0 && (
-                      <span className="text-[11.5px] font-medium text-[var(--color-brand)]">
-                        {allDone ? '· All done' : `· Synced (${doneCount}/${checklist.length})`}
+                    {doneCount > 0 ? (
+                      <span className="text-[11px] font-medium text-[var(--color-brand)]">
+                        {allDone ? 'Synced · All done' : `Synced · ${doneCount}/${checklist.length} done`}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-[var(--color-ink-subtle)]">
+                        Ready to customize
                       </span>
                     )}
                   </div>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1" role="group" aria-label="Reply tone">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]" role="group" aria-label="Reply tone">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
                         type="button"
                         aria-pressed={replyTone === t}
-                        onClick={() => setReplyTone(t)}
-                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[12px] capitalize transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] ${
+                        onClick={() => {
+                          setReplyTone(t);
+                          setCustomReply(null);
+                          setEditingReply(false);
+                        }}
+                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[11.5px] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:text-[12px] ${
                           replyTone === t
                             ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                             : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                         }`}
                       >
-                        {t}
+                        {t === 'whatsapp' ? 'WhatsApp' : t === 'polite' ? 'Polite' : 'Firm'}
                       </button>
                     ))}
                   </div>
                 </div>
-                <p className="whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]">{replyText}</p>
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
-                    {copied === 'reply' ? (
-                      <Check size={14} weight="bold" className="animate-check-pop" />
-                    ) : (
-                      <Copy size={14} />
-                    )}
-                    <span>{copied === 'reply' ? 'Copied' : 'Copy reply'}</span>
-                  </Button>
-                  {doc.verdict.recipient_email && (
-                    <a
-                      href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
-                        doc.verdict.reply_subject || ''
-                      )}&body=${encodeURIComponent(replyText)}`}
-                      className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-3.5 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
-                    >
-                      <EnvelopeSimple size={14} /> Open in email
-                    </a>
+
+                {/* Body Zone */}
+                <div className="flex flex-col gap-2.5 bg-[var(--color-desk)] px-4 py-3">
+                  {editingReply ? (
+                    <div className="flex flex-col gap-1.5">
+                      <textarea
+                        aria-label="Edit reply draft"
+                        value={replyText}
+                        onChange={(e) => setCustomReply(e.target.value)}
+                        rows={4}
+                        autoFocus
+                        className="w-full resize-y rounded-[8px] border border-[var(--color-brand)] bg-white px-3 py-2 text-[13px] leading-[20px] text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20"
+                      />
+                      <div className="flex items-center justify-end gap-3 text-[11.5px]">
+                        {customReply !== null && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCustomReply(null);
+                              setEditingReply(false);
+                            }}
+                            className="cursor-pointer font-medium text-[var(--color-ink-subtle)] underline hover:text-[var(--color-ink)]"
+                          >
+                            Reset to auto
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingReply(false)}
+                          className="cursor-pointer font-semibold text-[var(--color-brand)]"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <p
+                        onClick={() => setEditingReply(true)}
+                        className="cursor-text whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]"
+                      >
+                        {customReply !== null ? customReply : baseReply}
+                      </p>
+                      {customReply === null && syncNote ? (
+                        <div className="flex items-start justify-between gap-2 rounded-[6px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2.5 py-1.5">
+                          <span className="break-words text-[12px] leading-[17px] text-[var(--color-settled)]">
+                            {syncNote}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setEditingReply(true)}
+                            className="shrink-0 cursor-pointer text-[11px] font-medium text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => setEditingReply(true)}
+                            className="cursor-pointer text-[11.5px] font-medium text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
+                          >
+                            {customReply !== null ? 'Edited · Edit' : 'Tap to edit'}
+                          </button>
+                        </div>
+                      )}
+                    </>
                   )}
+                </div>
+
+                {/* Footer Action Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] bg-white px-4 py-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
+                      {copied === 'reply' ? (
+                        <Check size={14} weight="bold" className="animate-check-pop" />
+                      ) : (
+                        <Copy size={14} />
+                      )}
+                      <span>{copied === 'reply' ? 'Copied' : 'Copy reply'}</span>
+                    </Button>
+                    {replyTone === 'whatsapp' ? (
+                      <a
+                        href={`https://wa.me/?text=${encodeURIComponent(replyText)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
+                      >
+                        <WhatsappLogo size={14} />
+                        <span className="hidden sm:inline">Open WhatsApp</span>
+                        <span className="sm:hidden">WhatsApp</span>
+                      </a>
+                    ) : (
+                      doc.verdict.recipient_email && (
+                        <a
+                          href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
+                            doc.verdict.reply_subject || ''
+                          )}&body=${encodeURIComponent(replyText)}`}
+                          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
+                        >
+                          <EnvelopeSimple size={14} />
+                          <span className="hidden sm:inline">Open in email</span>
+                          <span className="sm:hidden">Email</span>
+                        </a>
+                      )
+                    )}
+                  </div>
+                  <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                    {replyWordCount} words<span className="hidden sm:inline"> · Ready</span>
+                  </span>
                 </div>
               </div>
 
