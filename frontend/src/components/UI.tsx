@@ -46,10 +46,10 @@ export function Button({
   const sizing = size === 'sm' ? 'px-3.5 py-2 text-[13px] rounded-[8px]' : 'px-[18px] py-[11px] text-[14px] rounded-[10px]';
   const styles =
     variant === 'primary'
-      ? 'bg-[var(--color-ink)] text-white border border-[var(--color-ink)] hover:bg-[#213052] active:bg-[#0E1526] font-semibold'
+      ? 'bg-[var(--color-brand)] text-white border border-[var(--color-brand)] hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-active)] font-semibold'
       : variant === 'secondary'
-      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[#EAEEF4] active:bg-[#DFE5EE]'
-      : 'bg-white text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[var(--color-tray)] active:bg-[#EAEEF4]';
+      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[#E2E8F0] active:bg-[#CBD5E1]'
+      : 'bg-white text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[var(--color-tray)] active:bg-[#E2E8F0]';
 
   return (
     <button
@@ -191,7 +191,7 @@ export function StepRow({
           </div>
         )}
         {status === 'active' && (
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-ink)]">
+          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand)]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
           </div>
         )}

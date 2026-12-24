@@ -414,10 +414,10 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_2px_8px_rgba(22,32,56,0.04),0_16px_40px_rgba(22,32,56,0.05)] transition-colors ${
+                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
                   dragOver
-                    ? 'border-[var(--color-ink)] bg-[#FFFDF9]'
-                    : 'border-[#CBC1B1] bg-white hover:border-[var(--color-ink)]'
+                    ? 'border-[var(--color-brand)] bg-[#F0FDF4]'
+                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]'
                 }`}
               >
                 <div
@@ -593,7 +593,7 @@ export default function App() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="flex gap-0.5 rounded-[8px] bg-[#EAE4D9] p-[3px]">
+                <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]">
                   <button
                     type="button"
                     onClick={() => setSourceTab('original')}
@@ -806,7 +806,7 @@ export default function App() {
                   <span className="text-[13px] font-semibold text-[var(--color-ink)]">
                     Reply
                   </span>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#EAE4D9] p-[3px]">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
@@ -890,8 +890,8 @@ export default function App() {
                     onClick={() => loadParents(l.code)}
                     className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors ${
                       lang === l.code
-                        ? 'bg-[var(--color-ink)] font-semibold text-white'
-                        : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#9BA9BF]'
+                        ? 'bg-[var(--color-brand)] font-semibold text-white'
+                        : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#94A3B8]'
                     }`}
                   >
                     {l.label}
@@ -952,7 +952,7 @@ export default function App() {
                 type="button"
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white disabled:opacity-50"
+                className="flex h-[38px] w-[38px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white disabled:opacity-50"
               >
                 {audioLoading ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />

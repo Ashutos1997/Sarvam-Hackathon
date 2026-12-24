@@ -1,27 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  /* Warm stationery paper palette — tactile, calm, non-corporate */
+  /* Crisp Neutral + Deep Pine — high-trust legal / fintech / calm reading palette */
   --color-surface: #FFFFFF;
-  --color-desk: #F8F6F1;
-  --color-tray: #F3EFE7;
-  --color-line: #E6E0D6;
-  --color-line-strong: #DCD4C7;
-  --color-ink: #162038;
-  --color-ink-muted: #555D6E;
-  --color-ink-subtle: #7B8291;
+  --color-desk: #F8FAFC;
+  --color-tray: #F1F5F9;
+  --color-line: #E2E8F0;
+  --color-line-strong: #CBD5E1;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748B;
+
+  --color-brand: #1B4332;
+  --color-brand-hover: #143326;
+  --color-brand-active: #0E241B;
 
   --color-dispute: #9E2A2B;
-  --color-dispute-bg: #FCF2F1;
-  --color-dispute-br: #EAC8C5;
+  --color-dispute-bg: #FEF2F2;
+  --color-dispute-br: #FECACA;
 
-  --color-action: #8F5300;
-  --color-action-bg: #FCF5E7;
-  --color-action-br: #ECDCB9;
+  --color-action: #92400E;
+  --color-action-bg: #FFFBEB;
+  --color-action-br: #FDE68A;
 
-  --color-settled: #1B6347;
-  --color-settled-bg: #EDF6F1;
-  --color-settled-br: #C6DFD2;
+  --color-settled: #1B4332;
+  --color-settled-bg: #ECFDF5;
+  --color-settled-br: #A7F3D0;
 
   /* Typography tokens */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -31,8 +35,8 @@
 
 .desk-grid {
   background-color: var(--color-desk);
-  background-image: radial-gradient(rgba(22, 32, 56, 0.055) 1px, transparent 1px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 * {
