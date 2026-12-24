@@ -529,6 +529,7 @@ export default function App() {
                   </Button>
                   <Button
                     variant="ghost"
+                    className="shrink-0 whitespace-nowrap"
                     onClick={() => {
                       setOverlayError(null);
                       setScreen('landing');
