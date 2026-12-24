@@ -4,7 +4,6 @@ import {
   Copy,
   DownloadSimple,
   EnvelopeSimple,
-  FileArrowUp,
   LockSimple,
   Microphone,
   Pause,
@@ -414,8 +413,8 @@ export default function App() {
                     : 'border-[#B6C1D2] bg-[var(--color-tray)] hover:border-[var(--color-ink)]'
                 }`}
               >
-                <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.05)]">
-                  <FileArrowUp size={24} className="text-[var(--color-ink)]" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-[14px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)]">
+                  <Thappa mood="idle" size={46} />
                 </div>
                 <div className="flex flex-col items-center gap-1.5">
                   <span className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">

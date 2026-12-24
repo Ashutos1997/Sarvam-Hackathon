@@ -8,29 +8,16 @@ import {
 } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Tone } from '../types';
+import { Thappa } from './Thappa';
 
-export function NiptaraLogo({ size = 28 }: { size?: number }) {
+export function NiptaraLogo({ size = 32 }: { size?: number }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <div
-        className="flex shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-ink)]"
-        style={{ width: size, height: size }}
-      >
-        <svg width={size * 0.57} height={size * 0.57} viewBox="0 0 24 24" fill="none">
-          <path d="M6 3h8l4 4v14H6V3z" stroke="#FFFFFF" strokeWidth="1.8" strokeLinejoin="round" />
-          <path
-            d="M9 14l2.2 2.2L15.5 11.5"
-            stroke="#6FD39C"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
+    <div className="flex items-center gap-2">
+      <Thappa mood="idle" size={size} className="shrink-0" />
       <span className="text-[20px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">
         Niptara
       </span>
-      <span className="font-indic pt-[3px] text-[13px] font-medium leading-[16px] text-[var(--color-ink-muted)]">
+      <span className="font-indic pt-[2px] text-[13px] font-medium leading-[16px] text-[var(--color-ink-muted)]">
         निपटारा
       </span>
     </div>
