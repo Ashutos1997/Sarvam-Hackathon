@@ -41,6 +41,7 @@ export interface Verdict {
   headline: string;
   source_header?: SourceHeader;
   extracted_markdown: string;
+  pages?: string[];
   highlight_text?: string;
   summary: SummaryBullet[];
   checklist: ChecklistStep[];

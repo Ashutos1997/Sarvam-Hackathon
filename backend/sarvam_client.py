@@ -75,20 +75,51 @@ async def _async_sleep(sec: float) -> None:
     await asyncio.sleep(sec)
 
 
+def _extract_pages_from_results(payload: dict[str, Any]) -> list[str]:
+    """Extract clean human-readable markdown/text per page from Document AI results.
+
+    Never returns raw JSON or signed S3 URLs.
+    """
+    if isinstance(payload.get("markdown"), str) and payload["markdown"].strip():
+        return [payload["markdown"].strip()]
+    if isinstance(payload.get("text"), str) and payload["text"].strip():
+        return [payload["text"].strip()]
+
+    # Sarvam Document AI may return top-level `pages` or nested `results.pages`
+    pages_obj = payload.get("pages")
+    if not pages_obj and isinstance(payload.get("results"), dict):
+        pages_obj = payload["results"].get("pages")
+    if not pages_obj and isinstance(payload.get("results"), list):
+        pages_obj = payload["results"]
+
+    extracted: list[str] = []
+    if isinstance(pages_obj, list):
+        for p in pages_obj:
+            if isinstance(p, str) and p.strip():
+                extracted.append(p.strip())
+                continue
+            if not isinstance(p, dict):
+                continue
+            direct = p.get("markdown") or p.get("md") or p.get("text")
+            if isinstance(direct, str) and direct.strip():
+                extracted.append(direct.strip())
+                continue
+            blocks = p.get("blocks")
+            if isinstance(blocks, list):
+                block_texts = [
+                    str(b.get("markdown") or b.get("md") or b.get("text") or "").strip()
+                    for b in blocks
+                    if isinstance(b, dict)
+                ]
+                joined = "\n\n".join(t for t in block_texts if t)
+                if joined:
+                    extracted.append(joined)
+    return extracted
+
+
 def _extract_text_from_results(payload: dict[str, Any]) -> str:
-    if isinstance(payload.get("markdown"), str):
-        return payload["markdown"]
-    if isinstance(payload.get("text"), str):
-        return payload["text"]
-    pages = payload.get("pages") or payload.get("results") or []
-    parts: list[str] = []
-    if isinstance(pages, list):
-        for p in pages:
-            if isinstance(p, str):
-                parts.append(p)
-            elif isinstance(p, dict):
-                parts.append(p.get("markdown") or p.get("md") or p.get("text") or json.dumps(p))
-    return "\n\n".join(parts).strip() or json.dumps(payload)[:4000]
+    pages = _extract_pages_from_results(payload)
+    return "\n\n---\n\n".join(pages).strip()
 
 
 async def triage_with_prism(text: str) -> dict[str, Any]:

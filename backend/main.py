@@ -122,6 +122,9 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
         md_parts.append(parsed)
 
     combined_md = "\n\n---\n\n".join(md_parts).strip()
+    page_texts = [part.strip() for chunk in md_parts for part in chunk.split("\n\n---\n\n") if part.strip()]
+    if page_texts:
+        page_count = max(page_count, len(page_texts))
     if len(combined_md) < 25:
         raise HTTPException(status_code=422, detail={"code": "unreadable", "title": "Couldn't read that clearly", "body": "Try taking the photo on a flat surface in good light, cropped close to the text."})
 
@@ -152,6 +155,7 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
             "category": decoded.get("category", prism.get("category", "Notice")),
             "headline": decoded.get("headline", "Here is what this document actually asks for."),
             "extracted_markdown": combined_md,
+            "pages": page_texts,
             "highlight_text": decoded.get("highlight_text", ""),
             "summary": decoded.get("summary", []),
             "checklist": decoded.get("checklist", []),

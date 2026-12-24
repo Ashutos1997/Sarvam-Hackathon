@@ -96,6 +96,7 @@ export default function App() {
   const [copied, setCopied] = useState<'reply' | 'wa' | null>(null);
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
+  const [currentPage, setCurrentPage] = useState(1);
   const [highlightActive, setHighlightActive] = useState(true);
   const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
@@ -145,6 +146,7 @@ export default function App() {
     setReplyTone('firm');
     setSourceTab('original');
     setMobileTab('verdict');
+    setCurrentPage(1);
     setHighlightActive(true);
     setParentsOpen(false);
     setParentsData(null);
@@ -732,7 +734,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="notice-paper flex h-full flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] p-5">
+              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
@@ -788,25 +790,50 @@ export default function App() {
                     </div>
                   </>
                 ) : (
-                  <pre className="whitespace-pre-wrap font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
-                    {doc.verdict.extracted_markdown}
+                  <pre className="whitespace-pre-wrap break-words font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
+                    {(doc.verdict.pages && doc.verdict.pages.length > 0
+                      ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
+                      : doc.verdict.extracted_markdown)}
                   </pre>
                 )}
               </div>
 
-              <div className="flex items-center justify-between border-t border-[var(--color-line)] pt-2.5">
-                <span className="text-[12px] font-medium text-[#9BA9BF]">‹ Previous</span>
-                <span className="font-mono-num text-[12px] font-medium text-[var(--color-ink)]">
-                  Page 1 of {doc.page_count}
-                </span>
-                <span
-                  className={`text-[12px] font-semibold ${
-                    doc.page_count > 1 ? 'text-[var(--color-ink)]' : 'text-[#9BA9BF]'
-                  }`}
-                >
-                  Next ›
-                </span>
-              </div>
+              {(() => {
+                const totalPages = Math.max(doc.page_count, doc.verdict.pages?.length || 1);
+                const canPrev = currentPage > 1;
+                const canNext = currentPage < totalPages;
+                return (
+                  <div className="flex shrink-0 items-center justify-between border-t border-[var(--color-line)] pt-2.5">
+                    <button
+                      type="button"
+                      disabled={!canPrev}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className={`text-[12px] font-medium transition-colors ${
+                        canPrev
+                          ? 'cursor-pointer text-[var(--color-ink)] hover:text-[var(--color-brand)]'
+                          : 'cursor-not-allowed text-[#9BA9BF]'
+                      }`}
+                    >
+                      ‹ Previous
+                    </button>
+                    <span className="font-mono-num text-[12px] font-medium text-[var(--color-ink)]">
+                      Page {currentPage} of {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!canNext}
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      className={`text-[12px] font-semibold transition-colors ${
+                        canNext
+                          ? 'cursor-pointer text-[var(--color-ink)] hover:text-[var(--color-brand)]'
+                          : 'cursor-not-allowed text-[#9BA9BF]'
+                      }`}
+                    >
+                      Next ›
+                    </button>
+                  </div>
+                );
+              })()}
             </section>
 
             {/* Right Verdict & Closure Pane */}
