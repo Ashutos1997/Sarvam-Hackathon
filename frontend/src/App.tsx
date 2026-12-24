@@ -489,26 +489,19 @@ export default function App() {
           {/* S2b · Error Overlay Modal */}
           {overlayError && (
             <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
-              <div className="animate-sheet flex w-full max-w-[500px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--color-dispute-br)] bg-[var(--color-dispute-bg)]">
-                    <CameraSlash size={20} className="text-[var(--color-dispute)]" />
-                  </div>
-                  <StampBadge tone="dispute" label="UNREADABLE SCAN" />
+              <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
+                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-dispute-bg)]">
+                  <CameraSlash size={20} className="text-[var(--color-dispute)]" />
                 </div>
                 <div className="flex flex-col gap-2">
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
                   <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
                 </div>
-                <div className="flex flex-wrap gap-2 rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] p-3">
-                  {['1. Flat surface', '2. Good light', '3. Crop to text'].map((tip) => (
-                    <span
-                      key={tip}
-                      className="font-mono-num rounded-[6px] border border-[var(--color-line)] bg-white px-2.5 py-1 text-[11px] text-[var(--color-ink)]"
-                    >
-                      {tip}
-                    </span>
-                  ))}
+                <div className="flex flex-col gap-1 rounded-[10px] bg-[var(--color-dispute-bg)] px-4 py-3">
+                  <span className="text-[12.5px] font-semibold text-[var(--color-dispute)]">Quick tips</span>
+                  <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
+                    Place the page on a flat surface · Avoid glare · Crop close to the text
+                  </span>
                 </div>
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <Button
@@ -529,7 +522,7 @@ export default function App() {
                       fileInputRef.current?.click();
                     }}
                   >
-                    Upload PDF instead
+                    Upload PDF
                   </Button>
                 </div>
               </div>
