@@ -407,6 +407,7 @@ export default function App() {
               <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
                 <NiptaraLogo size={26} />
               </button>
+              <span aria-hidden="true" className="h-px w-8 bg-[var(--color-line-strong)]" />
 
               <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[46px] md:leading-[50px]">
                 Stop putting off scary paperwork.
