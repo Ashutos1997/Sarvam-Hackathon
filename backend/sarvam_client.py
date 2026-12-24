@@ -194,7 +194,7 @@ async def decode_with_105b(text: str, prism: dict[str, Any]) -> dict[str, Any]:
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
-        "max_tokens": 2048,
+        "max_tokens": 6144,
         "temperature": 0.2,
     }
     async with httpx.AsyncClient(timeout=60.0) as client:
@@ -204,8 +204,28 @@ async def decode_with_105b(text: str, prism: dict[str, Any]) -> dict[str, Any]:
             json=body,
         )
         r.raise_for_status()
-        content = r.json().get("choices", [{}])[0].get("message", {}).get("content") or ""
-        return _parse_json_block(content)
+        choice = r.json().get("choices", [{}])[0]
+        content = choice.get("message", {}).get("content") or ""
+        try:
+            return _parse_json_block(content)
+        except Exception:
+            # One quick retry with higher token headroom if reasoning consumed the budget
+            retry_body = {
+                **body,
+                "max_tokens": 8192,
+                "messages": [
+                    {"role": "system", "content": system_prompt + " Keep reasoning brief and output valid JSON immediately."},
+                    {"role": "user", "content": user_prompt},
+                ],
+            }
+            r2 = await client.post(
+                f"{BASE_URL}/v2/chat/completions",
+                headers={**_headers(), "Content-Type": "application/json"},
+                json=retry_body,
+            )
+            r2.raise_for_status()
+            content2 = r2.json().get("choices", [{}])[0].get("message", {}).get("content") or ""
+            return _parse_json_block(content2)
 
 
 def _parse_json_block(text: str) -> dict[str, Any]:
