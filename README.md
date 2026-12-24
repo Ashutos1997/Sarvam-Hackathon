@@ -39,6 +39,21 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 |---|---|---|---|
 | ![Mobile S1 Landing](./assets/screens/mobile-s1-landing.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
 
+### Adaptive FYI / Paid Bill State *(Reply hidden automatically)*
+
+![S3 FYI / Paid Bill State (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
+
+### UX Flow & UI Kit
+
+![Niptara UX Flow](./assets/screens/ux-flow.jpg)
+
+<details>
+<summary><strong>Components · Niptara UI Kit (full sheet)</strong></summary>
+
+![Components · Niptara UI Kit](./assets/screens/components-ui-kit.jpg)
+
+</details>
+
 ---
 
 ## Target Audiences
