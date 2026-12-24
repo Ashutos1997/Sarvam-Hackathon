@@ -330,9 +330,9 @@ export default function App() {
         </header>
       )}
 
-      {/* S1 · Landing Desk (Option 1 — Headerless) */}
+      {/* S1 · Landing Desk (Option 1 — Headerless warm paper desk) */}
       {screen === 'landing' && (
-        <div className="animate-fade-rise flex flex-1 flex-col bg-white">
+        <div className="animate-fade-rise desk-grid flex flex-1 flex-col">
           <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-8 md:flex-row md:items-center md:gap-16 md:px-14 md:py-12">
             {/* Left column: inline brand, headline, flat sample rows */}
             <div className="flex w-full flex-col gap-6 md:w-[44%] md:max-w-[500px]">
@@ -414,10 +414,10 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center transition-colors ${
+                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_2px_8px_rgba(22,32,56,0.04),0_16px_40px_rgba(22,32,56,0.05)] transition-colors ${
                   dragOver
-                    ? 'border-[var(--color-ink)] bg-[#EEF2F7]'
-                    : 'border-[#B6C1D2] bg-[var(--color-tray)] hover:border-[var(--color-ink)]'
+                    ? 'border-[var(--color-ink)] bg-[#FFFDF9]'
+                    : 'border-[#CBC1B1] bg-white hover:border-[var(--color-ink)]'
                 }`}
               >
                 <div

@@ -1,32 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  /* Palette tokens synced 1:1 with Paper */
+  /* Warm stationery paper palette — tactile, calm, non-corporate */
   --color-surface: #FFFFFF;
-  --color-desk: #F2F4F8;
-  --color-tray: #F4F6F9;
-  --color-line: #E1E6EE;
-  --color-line-strong: #DCE2EB;
+  --color-desk: #F8F6F1;
+  --color-tray: #F3EFE7;
+  --color-line: #E6E0D6;
+  --color-line-strong: #DCD4C7;
   --color-ink: #162038;
-  --color-ink-muted: #526078;
-  --color-ink-subtle: #8A96AB;
+  --color-ink-muted: #555D6E;
+  --color-ink-subtle: #7B8291;
 
   --color-dispute: #9E2A2B;
-  --color-dispute-bg: #FBEFEF;
-  --color-dispute-br: #E8C5C5;
+  --color-dispute-bg: #FCF2F1;
+  --color-dispute-br: #EAC8C5;
 
   --color-action: #8F5300;
-  --color-action-bg: #FDF6E8;
-  --color-action-br: #EFE0BE;
+  --color-action-bg: #FCF5E7;
+  --color-action-br: #ECDCB9;
 
   --color-settled: #1B6347;
-  --color-settled-bg: #EDF7F2;
-  --color-settled-br: #C9E3D5;
+  --color-settled-bg: #EDF6F1;
+  --color-settled-br: #C6DFD2;
 
   /* Typography tokens */
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --font-indic: "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Plus Jakarta Sans", sans-serif;
+}
+
+.desk-grid {
+  background-color: var(--color-desk);
+  background-image: radial-gradient(rgba(22, 32, 56, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 * {
