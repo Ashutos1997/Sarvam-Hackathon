@@ -347,7 +347,7 @@ export default function App() {
           {/* Center focal band */}
           <main className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-14 md:px-10 md:py-4">
             {/* Left editorial hero */}
-            <div className="flex w-full flex-col gap-5 md:w-[48%] md:max-w-[490px]">
+            <div className="animate-fade-rise stagger-1 flex w-full flex-col gap-5 md:w-[48%] md:max-w-[490px]">
               <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer md:hidden">
                 <NiptaraLogo size={28} />
               </button>
@@ -411,7 +411,7 @@ export default function App() {
                       key={s.id}
                       type="button"
                       onClick={() => openDoc(s)}
-                      className="flex w-full cursor-pointer flex-col gap-[3px] rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-[11px] text-left transition-colors active:border-[var(--color-brand)]"
+                      className="flex w-full cursor-pointer flex-col gap-[3px] rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-[11px] text-left transition-all duration-150 active:scale-[0.99] active:border-[var(--color-brand)]"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
@@ -435,7 +435,7 @@ export default function App() {
             </div>
 
             {/* Right crisp dropzone sheet (desktop) */}
-            <div className="hidden w-full max-w-[460px] flex-col items-center gap-3 md:flex md:w-[46%]">
+            <div className="animate-fade-rise stagger-2 hidden w-full max-w-[460px] flex-col items-center gap-3 md:flex md:w-[46%]">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -448,10 +448,10 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
+                className={`group flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 ${
                   dragOver
-                    ? 'border-[var(--color-brand)] bg-[#F0FDF4]'
-                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]'
+                    ? 'scale-[1.01] border-[var(--color-brand)] bg-[#F0FDF4] shadow-[0_14px_38px_rgba(27,67,50,0.09)]'
+                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.07)]'
                 }`}
               >
                 <div
@@ -483,7 +483,7 @@ export default function App() {
           </main>
 
           {/* Bottom band (desktop): 4-column sample shelf */}
-          <section className="mx-auto hidden w-full max-w-[1160px] shrink-0 flex-col gap-3 px-10 pb-5 md:flex">
+          <section className="animate-fade-rise stagger-3 mx-auto hidden w-full max-w-[1160px] shrink-0 flex-col gap-3 px-10 pb-5 md:flex">
             <span className="text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
               Try a sample
             </span>
@@ -493,7 +493,7 @@ export default function App() {
                   key={s.id}
                   type="button"
                   onClick={() => openDoc(s)}
-                  className="group flex cursor-pointer flex-col gap-1.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-colors hover:border-[var(--color-brand)]"
+                  className="group flex cursor-pointer flex-col gap-1.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-all duration-150 hover:-translate-y-[2px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] active:translate-y-0 active:scale-[0.99]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
@@ -542,7 +542,10 @@ export default function App() {
               <div className="h-1.5 w-[76%] rounded-full bg-[#CBD4E1]" />
               <div className="h-1.5 w-[84%] rounded-full bg-[var(--color-line)]" />
               <div className="h-1.5 w-[60%] rounded-full bg-[var(--color-line)]" />
-              <div className="animate-scan-line absolute left-0 right-0 top-3 h-[2px] bg-[var(--color-ink)]" />
+              <div className="animate-scan-line pointer-events-none absolute left-0 right-0 top-3 flex flex-col">
+                <div className="h-[2px] w-full bg-[var(--color-brand)] shadow-[0_0_8px_rgba(27,67,50,0.45)]" />
+                <div className="h-5 w-full bg-gradient-to-b from-[var(--color-brand)]/15 to-transparent" />
+              </div>
               <span className="font-mono-num truncate pt-2 text-center text-[11px] text-[var(--color-ink-muted)]">
                 {pendingName}
               </span>
@@ -564,7 +567,7 @@ export default function App() {
 
           {/* S2b · Error Overlay Modal */}
           {overlayError && (
-            <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
+            <div className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
               <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
                 <div className="flex items-start justify-between">
                   <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
@@ -792,7 +795,7 @@ export default function App() {
                     setHighlightActive(true);
                     setCitePulseKey((k) => k + 1);
                   }}
-                  className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#94A3B8]"
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[#94A3B8] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] active:translate-y-0"
                 >
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-dispute)]">
                     {doc.meta || doc.verdict.category}
@@ -948,15 +951,19 @@ export default function App() {
                 <p className="whitespace-pre-line text-[13px] leading-[20px] text-[var(--color-ink)]">{replyText}</p>
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
-                    {copied === 'reply' ? <Check size={14} weight="bold" /> : <Copy size={14} />}
-                    <span>{copied === 'reply' ? 'Copied ✓' : 'Copy reply'}</span>
+                    {copied === 'reply' ? (
+                      <Check size={14} weight="bold" className="animate-check-pop" />
+                    ) : (
+                      <Copy size={14} />
+                    )}
+                    <span>{copied === 'reply' ? 'Copied' : 'Copy reply'}</span>
                   </Button>
                   {doc.verdict.recipient_email && (
                     <a
                       href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
                         doc.verdict.reply_subject || ''
                       )}&body=${encodeURIComponent(replyText)}`}
-                      className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-3.5 py-2 text-[13px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
+                      className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-3.5 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
                     >
                       <EnvelopeSimple size={14} /> Open in email
                     </a>
@@ -975,7 +982,7 @@ export default function App() {
       {/* S4 · Share with Parents Sheet */}
       {parentsOpen && doc && (
         <div
-          className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 backdrop-blur-[2px] sm:items-center sm:p-6"
+          className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 backdrop-blur-[2px] sm:items-center sm:p-6"
           onClick={() => setParentsOpen(false)}
         >
           <div
@@ -1010,7 +1017,7 @@ export default function App() {
                     key={l.code}
                     type="button"
                     onClick={() => loadParents(l.code)}
-                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors ${
+                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.96] ${
                       lang === l.code
                         ? 'bg-[var(--color-brand)] font-semibold text-white'
                         : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#94A3B8]'

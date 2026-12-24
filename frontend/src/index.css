@@ -62,32 +62,42 @@ body {
 
 /* Signature Niptara animations */
 @keyframes scanSweep {
-  0% { transform: translateY(0%); opacity: 0.2; }
-  20% { opacity: 1; }
-  80% { opacity: 1; }
-  100% { transform: translateY(112px); opacity: 0.2; }
+  0% { transform: translateY(0%); opacity: 0.25; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translateY(108px); opacity: 0.25; }
 }
 
 .animate-scan-line {
-  animation: scanSweep 2.1s ease-in-out infinite;
+  animation: scanSweep 2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 @keyframes stampSettle {
-  0% { transform: scale(1.08) rotate(-3deg); opacity: 0; }
+  0% { transform: scale(1.1) rotate(-3.5deg); opacity: 0; }
+  65% { transform: scale(0.98) rotate(-1.5deg); opacity: 1; }
   100% { transform: scale(1) rotate(-1.8deg); opacity: 1; }
 }
 
 .animate-stamp {
-  animation: stampSettle 200ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  animation: stampSettle 240ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
 }
 
 @keyframes sheetUp {
-  0% { transform: translateY(18px); opacity: 0; }
-  100% { transform: translateY(0); opacity: 1; }
+  0% { transform: translateY(20px) scale(0.985); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }
 
 .animate-sheet {
-  animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  animation: sheetUp 240ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes backdropFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.animate-backdrop {
+  animation: backdropFade 180ms ease-out forwards;
 }
 
 @keyframes fadeRise {
@@ -96,16 +106,17 @@ body {
 }
 
 .animate-fade-rise {
-  animation: fadeRise 240ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
+  animation: fadeRise 260ms cubic-bezier(0.2, 0.85, 0.25, 1) both;
 }
 
 .stagger-1 { animation-delay: 0ms; }
-.stagger-2 { animation-delay: 60ms; }
-.stagger-3 { animation-delay: 120ms; }
+.stagger-2 { animation-delay: 65ms; }
+.stagger-3 { animation-delay: 130ms; }
+.stagger-4 { animation-delay: 195ms; }
 
 @keyframes thappaRock {
   0%, 100% { transform: rotate(-4deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-2px); }
+  50% { transform: rotate(3.5deg) translateY(-2.5px); }
 }
 
 .animate-thappa-rock {
@@ -137,8 +148,8 @@ body {
 }
 
 @keyframes citePulse {
-  0% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0.28); }
-  50% { box-shadow: 0 0 0 5px rgba(158, 42, 43, 0.14); }
+  0% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0.3); }
+  50% { box-shadow: 0 0 0 6px rgba(158, 42, 43, 0.14); }
   100% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0); }
 }
 
@@ -147,8 +158,8 @@ body {
 }
 
 @keyframes checkPop {
-  0% { transform: scale(0.86); }
-  60% { transform: scale(1.08); }
+  0% { transform: scale(0.84); }
+  60% { transform: scale(1.1); }
   100% { transform: scale(1); }
 }
 
@@ -157,12 +168,12 @@ body {
 }
 
 @keyframes wavePulse {
-  0%, 100% { transform: scaleY(0.75); }
-  50% { transform: scaleY(1.18); }
+  0%, 100% { transform: scaleY(0.72); }
+  50% { transform: scaleY(1.22); }
 }
 
 .animate-wave-pulse {
-  animation: wavePulse 900ms ease-in-out infinite;
+  animation: wavePulse 860ms ease-in-out infinite;
   transform-origin: 50% 50%;
 }
 
@@ -170,6 +181,7 @@ body {
   .animate-scan-line,
   .animate-stamp,
   .animate-sheet,
+  .animate-backdrop,
   .animate-fade-rise,
   .animate-thappa-rock,
   .animate-thappa-shake,
