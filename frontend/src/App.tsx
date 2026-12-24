@@ -821,19 +821,19 @@ export default function App() {
                     </p>
                     <div
                       key={citePulseKey}
-                      className={`rounded-[4px] border-l-[3px] px-3 py-2.5 transition-colors ${
+                      className={`rounded-[4px] px-2.5 py-2 transition-colors ${
                         citePulseKey > 0 ? 'animate-cite-pulse ' : ''
                       }${
                         highlightActive
-                          ? 'border-[var(--color-dispute)] bg-[var(--color-dispute-bg)]'
-                          : 'border-[var(--color-line)] bg-[var(--color-tray)]'
+                          ? 'bg-[#FEF3C7]'
+                          : 'bg-[var(--color-tray)]'
                       }`}
                     >
-                      <div className="font-mono-num text-[10px] font-semibold text-[var(--color-dispute)]">
-                        {doc.verdict.source_header.highlight_label}
-                      </div>
-                      <p className="mt-1 text-[12.5px] font-medium leading-[19px] text-[var(--color-ink)]">
-                        {doc.verdict.source_header.highlight_text}
+                      <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)]">
+                        {doc.verdict.source_header.highlight_text}{' '}
+                        <span className="font-mono-num text-[10.5px] font-normal text-[#92400E]">
+                          Line 4
+                        </span>
                       </p>
                     </div>
                     <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
