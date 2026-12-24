@@ -907,8 +907,8 @@ export default function App() {
                 </h1>
               </div>
 
-              {/* 3-Column Visual Key-Fact Strip (with inline citations — replaces text-heavy bullet list) */}
-              <div className="grid grid-cols-3 gap-2.5">
+              {/* 3-Column Visual Key-Fact Strip (with inline citations on desktop, 2nd line on mobile) */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -917,44 +917,47 @@ export default function App() {
                     setHighlightActive(true);
                     setCitePulseKey((k) => k + 1);
                   }}
-                  className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[#94A3B8] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] active:translate-y-0"
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-2.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[#94A3B8] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] active:translate-y-0 sm:px-3.5"
                 >
-                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-dispute)]">
+                  <span className="font-mono-num break-words text-[13.5px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-dispute)] sm:text-[16px]">
                     {doc.meta || doc.verdict.category}
                   </span>
-                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                  <span className="text-[11px] leading-[15px] text-[var(--color-ink-subtle)] sm:text-[11.5px]">
                     {doc.meta && doc.meta.includes('₹') ? 'At stake' : 'Notice'}
                     {doc.verdict.summary[0]?.cite && (
                       <>
-                        {' · '}
+                        <span className="hidden sm:inline"> · </span>
+                        <br className="sm:hidden" />
                         <span className="underline underline-offset-2">{doc.verdict.summary[0].cite}</span>
                       </>
                     )}
                   </span>
                 </button>
-                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
-                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
+                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-2.5 py-2.5 text-left sm:px-3.5">
+                  <span className="font-mono-num break-words text-[13.5px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-ink)] sm:text-[16px]">
                     {doc.verdict.urgency}/5
                   </span>
-                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                  <span className="text-[11px] leading-[15px] text-[var(--color-ink-subtle)] sm:text-[11.5px]">
                     Urgency
                     {doc.verdict.summary[1]?.cite && (
                       <>
-                        {' · '}
+                        <span className="hidden sm:inline"> · </span>
+                        <br className="sm:hidden" />
                         <span className="underline underline-offset-2">{doc.verdict.summary[1].cite}</span>
                       </>
                     )}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
-                  <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-action)]">
+                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-2.5 py-2.5 text-left sm:px-3.5">
+                  <span className="font-mono-num break-words text-[13.5px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-action)] sm:text-[16px]">
                     {doc.verdict.due.replace(/^Due\s+/i, '')}
                   </span>
-                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                  <span className="text-[11px] leading-[15px] text-[var(--color-ink-subtle)] sm:text-[11.5px]">
                     Deadline
                     {doc.verdict.summary[2]?.cite && (
                       <>
-                        {' · '}
+                        <span className="hidden sm:inline"> · </span>
+                        <br className="sm:hidden" />
                         <span className="underline underline-offset-2">{doc.verdict.summary[2].cite}</span>
                       </>
                     )}
@@ -993,8 +996,9 @@ export default function App() {
                   <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
                     <div className="flex items-center gap-3">
                       <Thappa mood="settled" size={34} className="animate-thappa-stamp shrink-0" />
-                      <span className="font-semibold text-[var(--color-settled)]">
-                        All steps cleared. That's off your desk.
+                      <span className="font-semibold leading-snug text-[var(--color-settled)]">
+                        All steps cleared.
+                        <br className="sm:hidden" /> That's off your desk.
                       </span>
                     </div>
                     <button
