@@ -1,28 +1,117 @@
 # Niptara (निपटारा)
 
-**Settle any scary paper in 15 seconds.**
+**Stop putting off scary paperwork.**  
+Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in 15 seconds.
 
+**Live:** [https://niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [github.com/Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**.
 
-Most people avoid dense, intimidating, or multilingual Indian paperwork — insurance claim rejections, credit card penalty notices, rent deposit deductions, and RWA circulars. Niptara turns any PDF or photo into:
+---
 
-1. **Bounded Verdict & Triage (`Sarvam Prism`)** — calibrated probabilities (`DISPUTE THIS · 88%`, urgency pips, money & deadline at stake)
-2. **Plain-Language Decode & Reply (`Document AI` + `Sarvam 105B`)** — 3 cited bullets, micro-step checklist, real Indian escalation ladders (`IRDAI` / `RBI` / rent norms), and `Polite` / `Firm` / `WhatsApp` reply drafts
-3. **Share with Parents (`Mayura` + `Bulbul v4 Pro`)** — colloquial regional summary + calm 20-second voice note ready for WhatsApp
+## Why Niptara?
 
-## Stack
-- **Frontend:** Vite + React + TypeScript + Phosphor Icons (`Plus Jakarta Sans`, `IBM Plex Mono`, `Noto Sans Devanagari`)
-- **Backend:** Python FastAPI + `sarvamai==0.1.54a1`
-- **Design:** Paper (`Components · Niptara UI Kit`, `UX Flow · Niptara`, Desktop & Mobile flows)
+People avoid intimidating or multilingual paperwork — health insurance rejections, credit card penalty notices, rent deposit deductions, and Hindi/regional RWA circulars. Niptara lowers the activation energy to zero:
+
+1. **Upload once (S1 → S2):** Drop a PDF or photo (up to 5 pages, 10 MB max) — or click one of **4 zero-credit instant samples**. Nothing is stored after decoding.
+2. **Bounded verdict & closure (S3):**
+   - Calibrated verdict stamp (`DISPUTE THIS · 88%`, urgency, deadline)
+   - Split-view **original notice** with soft yellow inline highlighter (`#FEF3C7`) tied to the matched clause
+   - 3-column key-fact strip (`At stake`, `Urgency`, `Deadline`) with inline citation links
+   - Micro-step checklist ending in a calm **`Settled`** state + **Thappa** rubber-stamp animation
+   - Real Indian escalation ladders (`IRDAI` / `RBI` / rent deposit norms) and `Polite` / `Firm` / `WhatsApp` reply drafts
+3. **Share with parents (S4):** On-demand colloquial translation + **20-second voice note** in **Hindi, Tamil, Telugu, Marathi, Bengali, or Kannada**, ready to forward on WhatsApp.
+
+---
+
+## Sarvam AI Pipeline (5 Products)
+
+| Stage | Sarvam Product | Endpoint | Notes |
+|---|---|---|---|
+| **1. Parse** | **Document AI Parse** | `POST /doc-ai/v1/job/parse` | Uses `output_format: "md"` (fast PDF/image OCR to markdown) |
+| **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
+| **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Plain-language verdict, escalation ladder, checklist, replies & `parents_en` script |
+| **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
+| **5. Voice Note** | **Bulbul v4 Pro** (`bulbul:v4-pro`) | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, cached on demand |
+
+### Live API Integration Findings
+- **`sarvam-prism`:** `score` expects `criteria` as an **array**, and `choice` expects `criteria` as a **dictionary `{key: description}`** (not `options`).
+- **`sarvam-105b`:** Emits ~2,000–2,500 `reasoning_tokens` on structured JSON extraction; `max_tokens` is set to `6144` with an automatic `8192` retry so JSON output isn't truncated. (`reasoning_effort: "low"` did not lower reasoning token usage.)
+- **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
+- **`bulbul:v4-pro`:** Early preview REST endpoint capped at 500 chars with longer timeout headroom (`90s`).
+
+---
+
+## Design System & Craft
+
+- **Palette:** Crisp Neutral + **Deep Pine (`#1B4332`)** across every primary CTA, focus ring, and active state.
+  - Desk `#F8FAFC` · Surface `#FFFFFF` · Tray `#F1F5F9` · Hairline `#E2E8F0`
+  - Ink `#0F172A` · Muted `#475569` · Subtle `#526074`
+  - Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`
+- **Typography:** `Newsreader` editorial serif headlines + `Inter` UI + `IBM Plex Mono` numbers/citations + `Noto Sans Devanagari` *(other Indic scripts load lazily when opening Share with parents)*.
+- **Radius & spacing:** Strict even scale (`4 / 8 / 12 / 16 / full`), single-viewport desktop framing (`0` page scroll).
+- **Mascot — Thappa:** Hand-authored pure geometric vector SVG rubber-stamp mascot (`idle`, `scanning`, `error`, `settled`) — **zero genAI**.
+- **Motion:** Pure GPU-accelerated CSS (`transform`/`opacity`) respecting `prefers-reduced-motion` — staggered S1 entrance, luminous Deep Pine scan beam, smooth modal backdrop fades, tactile button presses, and rubber-stamp `Settled` reveal.
+- **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
+- **Lightweight bundle:** `~65 KB` JS gzipped · `~7.3 KB` CSS gzipped · `1.6 KB` SVG favicon.
+
+---
+
+## Tech Stack
+
+- **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
+- **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper for Vercel)
+- **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAMVQ0ATJPPRP61PY3QQV5Q6/Pa1) — UI Kit, UX Flow, Desktop & Mobile screens
+
+---
+
+## Project Structure
+
+```text
+├── api/                  # Vercel serverless FastAPI entrypoint & requirements
+├── assets/thappa/        # Hand-crafted vector SVG mascot states (idle, scanning, error, settled)
+├── backend/              # FastAPI app, Sarvam API client & zero-credit demo fixtures
+├── frontend/             # Vite + React + TypeScript + Tailwind v4 app
+├── project_plan_track05.md
+├── research_niptara.md
+├── ux_flow_niptara.md
+├── ux_writing_niptara.md
+└── mobbin_research_niptara.md
+```
+
+---
+
+## Local Setup
+
+```bash
+# 1. Configure environment
+cp .env.example .env      # add your SARVAM_API_KEY
+
+# 2. Run FastAPI backend
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --reload --port 8000
+
+# 3. Run Vite frontend (in a second terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and `Bulbul v4 Pro` audio use `SARVAM_API_KEY`.
+
+---
 
 ## Docs
+
 - [Project Spec & API Budget](./project_plan_track05.md)
 - [Product & User Research](./research_niptara.md)
 - [UX Flow](./ux_flow_niptara.md)
 - [UX Writing & Microcopy](./ux_writing_niptara.md)
 - [Mobbin UI References](./mobbin_research_niptara.md)
+- [Hackathon Notes](./sarvam_year_end_hackathon.md)
 
-## Setup
-```bash
-cp .env.example .env  # add your SARVAM_API_KEY from Indus
-```
+---
+
+*Informational guide, not legal or financial advice.*
