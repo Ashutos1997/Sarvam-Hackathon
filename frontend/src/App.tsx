@@ -299,11 +299,13 @@ export default function App() {
       }
       return;
     }
-    if (!doc || !parentsData) return;
+    if (!doc || !effectiveParentsData) return;
     setAudioLoading(true);
     setParentsError(null);
     try {
-      const script = parentsData.voice_script || `${parentsData.what_it_is} ${parentsData.next_steps.join(' ')}`;
+      const script =
+        effectiveParentsData.voice_script ||
+        `${effectiveParentsData.what_it_is} ${effectiveParentsData.next_steps.join(' ')}`;
       const res = await fetch('/api/parents/audio', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -332,9 +334,59 @@ export default function App() {
     setTimeout(() => setCopied(null), 1800);
   };
 
-  const doneCount = checklist.filter((c) => c.done).length;
+  const doneItems = checklist.filter((c) => c.done);
+  const remainingItems = checklist.filter((c) => !c.done);
+  const doneCount = doneItems.length;
   const allDone = checklist.length > 0 && doneCount === checklist.length;
-  const replyText = doc?.verdict.replies?.[replyTone] || '';
+
+  const baseReply = doc?.verdict.replies?.[replyTone] || '';
+  const replyText = (() => {
+    if (!baseReply || doneCount === 0) return baseReply;
+    const doneList = doneItems.map((i) => i.label).join('; ');
+    const leftList = remainingItems.map((i) => i.label).join('; ');
+    if (allDone) {
+      return replyTone === 'whatsapp'
+        ? `${baseReply}\n\nUpdate: I have completed all follow-up steps on my end. Please share final written confirmation.`
+        : `${baseReply}\n\nUpdate: I have completed all listed steps (${doneList}). Kindly share final written confirmation so we can close this.`;
+    }
+    return replyTone === 'whatsapp'
+      ? `${baseReply}\n\nAlready done: ${doneList}.`
+      : `${baseReply}\n\nProgress so far: I have completed ${doneList}. Next on my end: ${leftList}.`;
+  })();
+
+  const effectiveParentsData = (() => {
+    if (!parentsData) return null;
+    if (doneCount === 0) return parentsData;
+    const isHindi = lang === 'hi-IN';
+    if (allDone) {
+      return {
+        ...parentsData,
+        status_pill: isHindi ? 'सब पूरा हो गया ✓' : 'All settled ✓',
+        next_steps: [
+          isHindi
+            ? 'सारे ज़रूरी कदम पूरे हो गए हैं — अब घबराने या कुछ pay करने की ज़रूरत नहीं है।'
+            : 'All steps are completed — nothing left to pay or worry about.',
+        ],
+        voice_script: isHindi
+          ? `${parentsData.what_it_is} खुशखबरी — सारे ज़रूरी कदम पूरे हो गए हैं। अब घबराने या कुछ pay करने की ज़रूरत नहीं है।`
+          : `${parentsData.what_it_is} Good news — all steps are taken care of. Nothing left to pay or worry about.`,
+      };
+    }
+    const leftSummary = remainingItems.map((i) => i.label).join(', ');
+    const doneSummary = doneItems.map((i) => i.label).join(', ');
+    return {
+      ...parentsData,
+      status_pill: isHindi ? `${doneCount}/${checklist.length} कदम पूरे` : `${doneCount} of ${checklist.length} done`,
+      next_steps: [
+        isHindi
+          ? `हो गया: ${doneSummary}. बाकी: ${leftSummary}.`
+          : `Done: ${doneSummary}. Still left: ${leftSummary}.`,
+      ],
+      voice_script: isHindi
+        ? `${parentsData.what_it_is} ${doneCount} कदम पूरे हो चुके हैं। अब बस यह बाकी है: ${leftSummary}।`
+        : `${parentsData.what_it_is} ${doneCount} of ${checklist.length} steps are already done. Only this is left: ${leftSummary}.`,
+    };
+  })();
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--color-desk)] text-[var(--color-ink)] md:h-screen md:overflow-hidden">
@@ -411,7 +463,7 @@ export default function App() {
               </button>
               <span aria-hidden="true" className="h-px w-8 bg-[var(--color-line-strong)]" />
 
-              <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[46px] md:leading-[50px]">
+              <h1 className="font-serif-display text-balance text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[46px] md:leading-[50px]">
                 Stop putting off scary paperwork.
               </h1>
               <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px] md:leading-[22px]">
@@ -529,10 +581,10 @@ export default function App() {
                     <div className="flex min-w-0 items-center gap-2.5">
                       <SampleIcon id={s.id} />
                       <div className="flex min-w-0 flex-col gap-0.5">
-                        <span className="truncate text-[13px] font-semibold text-[var(--color-ink)]">
+                        <span className="line-clamp-2 break-words text-[13px] font-semibold leading-snug text-[var(--color-ink)]">
                           {s.title || s.filename}
                         </span>
-                        <span className="truncate text-[11.5px] text-[var(--color-ink-subtle)]">
+                        <span className="line-clamp-1 break-words text-[11.5px] text-[var(--color-ink-subtle)]">
                           {s.tag
                             ? s.tag.charAt(0) + s.tag.slice(1).toLowerCase()
                             : s.subtitle}
@@ -850,7 +902,7 @@ export default function App() {
                     {doc.verdict.due} · {doc.verdict.category} · Urgency {doc.verdict.urgency}/5
                   </span>
                 </div>
-                <h1 className="font-serif-display text-[22px] font-medium leading-[1.22] tracking-[-0.015em] text-[var(--color-ink)] md:text-[26px] md:leading-[1.2]">
+                <h1 className="font-serif-display text-balance text-[22px] font-medium leading-[1.22] tracking-[-0.015em] text-[var(--color-ink)] md:text-[26px] md:leading-[1.2]">
                   {doc.verdict.headline}
                 </h1>
               </div>
@@ -926,11 +978,14 @@ export default function App() {
                       key={item.id}
                       checked={item.done}
                       label={item.label}
-                      onToggle={() =>
+                      onToggle={() => {
                         setChecklist((prev) =>
                           prev.map((x) => (x.id === item.id ? { ...x, done: !x.done } : x))
-                        )
-                      }
+                        );
+                        setAudioUrl(null);
+                        setAudioPlaying(false);
+                        setAudioProgress(0);
+                      }}
                     />
                   ))}
                 </div>
@@ -987,10 +1042,17 @@ export default function App() {
 
               {/* Reply Draft */}
               <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                <div className="flex items-center justify-between">
-                  <span className="text-[13px] font-semibold text-[var(--color-ink)]">
-                    Reply
-                  </span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[13px] font-semibold text-[var(--color-ink)]">
+                      Reply
+                    </span>
+                    {doneCount > 0 && (
+                      <span className="text-[11.5px] font-medium text-[var(--color-brand)]">
+                        {allDone ? '· All done' : `· Synced (${doneCount}/${checklist.length})`}
+                      </span>
+                    )}
+                  </div>
                   <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1" role="group" aria-label="Reply tone">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
@@ -1009,7 +1071,7 @@ export default function App() {
                     ))}
                   </div>
                 </div>
-                <p className="whitespace-pre-line text-[13px] leading-[20px] text-[var(--color-ink)]">{replyText}</p>
+                <p className="whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]">{replyText}</p>
                 <div className="flex flex-wrap items-center gap-2.5 pt-1">
                   <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
                     {copied === 'reply' ? (
@@ -1141,21 +1203,21 @@ export default function App() {
             </div>
 
             <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-5">
-              {parentsLoading || !parentsData ? (
+              {parentsLoading || !effectiveParentsData ? (
                 <div className="py-5 text-center text-[14px] text-[var(--color-ink-muted)]">
                   Translating in everyday language…
                 </div>
               ) : (
                 <>
-                  <div className="font-indic text-[18px] font-bold text-[var(--color-action)]">
-                    {parentsData.status_pill}
+                  <div className="font-indic break-words text-[18px] font-bold text-[var(--color-action)]">
+                    {effectiveParentsData.status_pill}
                   </div>
-                  <p className="font-indic text-[15.5px] leading-[26px] text-[var(--color-ink)]">
-                    {parentsData.what_it_is}
+                  <p className="font-indic break-words text-[15.5px] leading-[26px] text-[var(--color-ink)]">
+                    {effectiveParentsData.what_it_is}
                   </p>
-                  {parentsData.next_steps[0] && (
-                    <p className="font-indic text-[14px] leading-[23px] text-[var(--color-ink-muted)]">
-                      {parentsData.next_steps[0]}
+                  {effectiveParentsData.next_steps[0] && (
+                    <p className="font-indic break-words text-[14px] leading-[23px] text-[var(--color-ink-muted)]">
+                      {effectiveParentsData.next_steps[0]}
                     </p>
                   )}
                 </>
@@ -1181,10 +1243,10 @@ export default function App() {
               <Button
                 variant="primary"
                 fullWidth
-                disabled={!parentsData}
+                disabled={!effectiveParentsData}
                 onClick={() => {
-                  if (!parentsData) return;
-                  const msg = `*${parentsData.status_pill}*\n\n${parentsData.what_it_is}\n\n${parentsData.next_steps
+                  if (!effectiveParentsData) return;
+                  const msg = `*${effectiveParentsData.status_pill}*\n\n${effectiveParentsData.what_it_is}\n\n${effectiveParentsData.next_steps
                     .map((s, i) => `${i + 1}. ${s}`)
                     .join('\n')}`;
                   copyText(msg, 'wa');
