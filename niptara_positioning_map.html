@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 min-w-0">
+    <!-- Top lens toggle -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="text-xs font-semibold tracking-tight text-[var(--foreground)]">
+        Niptara · 2×2 Positioning Map
+      </div>
+      <div class="inline-flex items-center gap-1 text-xs">
+        <button id="lensA" type="button" class="px-2.5 py-1 rounded-md border transition-colors cursor-pointer"></button>
+        <button id="lensB" type="button" class="px-2.5 py-1 rounded-md border transition-colors cursor-pointer"></button>
+      </div>
+    </div>
+
+    <!-- SVG Chart -->
+    <div class="w-full overflow-x-auto">
+      <svg id="mapSvg" viewBox="0 0 640 310" class="w-full h-auto block select-none" role="img" aria-label="Niptara 2x2 positioning map"></svg>
+    </div>
+
+    <!-- Selected detail strip -->
+    <div id="detailBar" class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs min-w-0">
+      <div class="min-w-0">
+        <span id="dName" class="font-semibold text-[var(--foreground)]"></span>
+        <span id="dCat" class="ml-2 text-[var(--muted-foreground)]"></span>
+      </div>
+      <div id="dNote" class="text-[var(--muted-foreground)] leading-snug"></div>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        id: 'niptara',
+        name: 'Niptara',
+        cat: 'Anti-procrastination closure',
+        note: 'Verdict stamp + 3 bullets + checklist + IRDAI/RBI reply + colloquial parent voice note.',
+        highlight: true,
+        a: [0.80, 0.78], // x: -1..1, y: -1..1
+        b: [0.82, 0.80],
+        colorVar: '--primary'
+      },
+      {
+        id: 'chatgpt',
+        name: 'ChatGPT / Claude',
+        cat: 'General LLMs',
+        note: 'Flexible Q&A, but chatbot wall of text, no triage stamp, weak Indian OCR & escalation.',
+        a: [-0.72, 0.58],
+        b: [-0.25, -0.58],
+        colorVar: '--chart-2'
+      },
+      {
+        id: 'legalaware',
+        name: 'LegalAware / Kanoon-AI',
+        cat: 'Consumer legal Q&A',
+        note: 'Helps citizens ask legal questions, but stays in Q&A instead of closing the loop.',
+        a: [-0.36, 0.36],
+        b: [-0.30, 0.25],
+        colorVar: '--chart-3'
+      },
+      {
+        id: 'vidur',
+        name: 'Vidur AI / Lexlegis',
+        cat: 'Lawyer & CA workspaces',
+        note: 'Deep drafting & statutory research, built for professionals rather than anxious consumers.',
+        a: [0.46, -0.64],
+        b: [-0.42, 0.68],
+        colorVar: '--chart-4'
+      },
+      {
+        id: 'juniorlawyer',
+        name: 'JuniorLawyer / NyayaAI',
+        cat: 'Practitioner suites',
+        note: 'Handles court formats & scanned regional PDFs, still dense & lawyer-centric.',
+        a: [0.30, -0.46],
+        b: [0.35, 0.48],
+        colorVar: '--chart-4'
+      },
+      {
+        id: 'docupliance',
+        name: 'Enterprise Notice CLMs',
+        cat: 'B2B compliance',
+        note: 'Routes GST/SEBI/EPFO notices for corporate legal teams; enterprise pricing.',
+        a: [0.68, -0.78],
+        b: [-0.68, 0.56],
+        colorVar: '--chart-5'
+      },
+      {
+        id: 'rawdocs',
+        name: 'PDF Translators',
+        cat: 'Literal translation',
+        note: 'Word-for-word translation without calm triage, action checklist, or voice note.',
+        a: [-0.74, -0.10],
+        b: [0.18, -0.74],
+        colorVar: '--chart-6'
+      }
+    ];
+
+    const LENSES = {
+      a: {
+        label: 'Audience × Closure',
+        left: 'Chat / Q&A',
+        right: 'Verdict & Closure',
+        top: 'Consumers & Parents',
+        bottom: 'Lawyers / Enterprise',
+        winTitle: 'Winning zone'
+      },
+      b: {
+        label: 'India × Domain Depth',
+        left: 'English / Literal',
+        right: 'Colloquial Indic + Voice',
+        top: 'Regulator-Aware (IRDAI / RBI)',
+        bottom: 'Generic / Untailored',
+        winTitle: 'Sarvam moat'
+      }
+    };
+
+    let activeLens = 'a';
+    let selectedId = 'niptara';
+
+    const svg = document.getElementById('mapSvg');
+    const NS = 'http://www.w3.org/2000/svg';
+
+    function el(tag, attrs = {}, text = '') {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      if (text) node.textContent = text;
+      return node;
+    }
+
+    function updateButtons() {
+      ['a', 'b'].forEach(key => {
+        const btn = document.getElementById(key === 'a' ? 'lensA' : 'lensB');
+        btn.textContent = LENSES[key].label;
+        if (activeLens === key) {
+          btn.className = 'px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+        }
+      });
+    }
+
+    function updateDetail() {
+      const item = ITEMS.find(x => x.id === selectedId) || ITEMS[0];
+      document.getElementById('dName').textContent = item.name;
+      document.getElementById('dCat').textContent = '· ' + item.cat;
+      document.getElementById('dNote').textContent = item.note;
+    }
+
+    function render() {
+      updateButtons();
+      updateDetail();
+      svg.innerHTML = '';
+
+      const W = 640, H = 310;
+      const padX = 112, padY = 34;
+      const plotW = W - padX * 2;
+      const plotH = H - padY * 2;
+      const cx = padX + plotW / 2;
+      const cy = padY + plotH / 2;
+      const lens = LENSES[activeLens];
+
+      // Subtle top-right winning quadrant highlight
+      svg.appendChild(el('rect', {
+        x: cx, y: padY, width: plotW / 2, height: plotH / 2, rx: 6,
+        fill: 'var(--primary)', 'fill-opacity': '0.07'
+      }));
+
+      // Outer border
+      svg.appendChild(el('rect', {
+        x: padX, y: padY, width: plotW, height: plotH, rx: 8,
+        fill: 'none', stroke: 'var(--border)', 'stroke-width': '1'
+      }));
+
+      // Center axes (x, -x, y, -y)
+      svg.appendChild(el('line', {
+        x1: padX, y1: cy, x2: padX + plotW, y2: cy,
+        stroke: 'var(--border)', 'stroke-width': '1.25', 'stroke-dasharray': '4 4'
+      }));
+      svg.appendChild(el('line', {
+        x1: cx, y1: padY, x2: cx, y2: padY + plotH,
+        stroke: 'var(--border)', 'stroke-width': '1.25', 'stroke-dasharray': '4 4'
+      }));
+
+      // Winning corner tag
+      svg.appendChild(el('text', {
+        x: padX + plotW - 10, y: padY + 18,
+        'text-anchor': 'end', 'font-size': '12', 'font-weight': '600',
+        fill: 'var(--primary)', opacity: '0.85'
+      }, lens.winTitle));
+
+      // Axis labels (+Y, -Y, -X, +X)
+      svg.appendChild(el('text', {
+        x: cx, y: 20, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '600',
+        fill: 'var(--foreground)'
+      }, lens.top));
+      svg.appendChild(el('text', {
+        x: cx, y: H - 10, 'text-anchor': 'middle', 'font-size': '12',
+        fill: 'var(--muted-foreground)'
+      }, lens.bottom));
+      svg.appendChild(el('text', {
+        x: padX - 12, y: cy + 4, 'text-anchor': 'end', 'font-size': '12',
+        fill: 'var(--muted-foreground)'
+      }, lens.left));
+      svg.appendChild(el('text', {
+        x: padX + plotW + 12, y: cy + 4, 'text-anchor': 'start', 'font-size': '12', 'font-weight': '600',
+        fill: 'var(--foreground)'
+      }, lens.right));
+
+      // Plot dots
+      ITEMS.forEach(item => {
+        const [nx, ny] = item[activeLens];
+        const x = cx + nx * (plotW / 2 - 22);
+        const y = cy - ny * (plotH / 2 - 20);
+        const isSel = item.id === selectedId;
+        const g = el('g', { style: 'cursor: pointer;' });
+
+        if (item.highlight) {
+          g.appendChild(el('circle', {
+            cx: x, cy: y, r: isSel ? 17 : 14,
+            fill: 'var(--primary)', 'fill-opacity': '0.18'
+          }));
+        }
+
+        g.appendChild(el('circle', {
+          cx: x, cy: y, r: item.highlight ? 8 : (isSel ? 7 : 5.5),
+          fill: `var(${item.colorVar})`,
+          stroke: 'var(--background)',
+          'stroke-width': '2'
+        }));
+
+        const labelAnchor = nx > 0.35 ? 'end' : 'start';
+        const lx = nx > 0.35 ? x - 13 : x + 11;
+        const ly = item.highlight ? y + 4 : y + 4;
+
+        g.appendChild(el('text', {
+          x: lx, y: ly,
+          'text-anchor': labelAnchor,
+          'font-size': item.highlight ? '13' : '12',
+          'font-weight': item.highlight || isSel ? '700' : '500',
+          fill: item.highlight ? 'var(--foreground)' : (isSel ? 'var(--foreground)' : 'var(--muted-foreground)')
+        }, item.name));
+
+        g.addEventListener('click', () => {
+          selectedId = item.id;
+          render();
+        });
+        g.addEventListener('mouseenter', () => {
+          selectedId = item.id;
+          updateDetail();
+        });
+
+        svg.appendChild(g);
+      });
+    }
+
+    document.getElementById('lensA').addEventListener('click', () => {
+      activeLens = 'a';
+      render();
+    });
+    document.getElementById('lensB').addEventListener('click', () => {
+      activeLens = 'b';
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
