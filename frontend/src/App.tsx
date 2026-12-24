@@ -330,12 +330,12 @@ export default function App() {
         </header>
       )}
 
-      {/* S1 · Landing Desk (Option 1 — Headerless warm paper desk) */}
+      {/* S1 · Landing Desk (Option 1 — Headerless unified desk) */}
       {screen === 'landing' && (
         <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col">
-          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:gap-14 md:px-14 md:py-6">
+          <main className="mx-auto flex w-full max-w-[1080px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-12 md:px-10 md:py-6">
             {/* Left column: inline brand, headline, flat sample rows */}
-            <div className="flex w-full flex-col gap-5 md:w-[44%] md:max-w-[500px]">
+            <div className="flex w-full flex-col gap-5 md:w-[48%] md:max-w-[470px]">
               <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
                 <NiptaraLogo size={28} />
               </button>
@@ -388,8 +388,8 @@ export default function App() {
                 </div>
               </div>
 
-              <div id="samples" className="flex w-full flex-col pt-1">
-                <span className="border-b border-[var(--color-line)] pb-2.5 text-[13px] font-semibold text-[var(--color-ink-muted)]">
+              <div id="samples" className="flex w-full flex-col pt-3">
+                <span className="border-b border-[var(--color-line)] pb-2 text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
                   Try a sample
                 </span>
                 <div className="flex flex-col">
@@ -407,8 +407,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right column: generous desktop dropzone sheet */}
-            <div className="hidden flex-1 flex-col items-center gap-3.5 md:flex">
+            {/* Right column: crisp unified desktop dropzone sheet */}
+            <div className="hidden w-full max-w-[440px] flex-col items-center gap-3 md:flex md:w-[46%]">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -421,7 +421,7 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[360px] lg:h-[400px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
+                className={`group flex h-[380px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
                   dragOver
                     ? 'border-[var(--color-brand)] bg-[#F0FDF4]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]'
@@ -456,7 +456,7 @@ export default function App() {
           </main>
 
           {/* Whisper footer */}
-          <footer className="mx-auto flex w-full max-w-[1280px] items-center justify-between border-t border-[var(--color-line)] px-5 py-4 text-[12px] text-[var(--color-ink-subtle)] md:px-14">
+          <footer className="mx-auto flex w-full max-w-[1080px] items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
             <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
             <span className="sm:hidden">Not stored after decode</span>
             <div className="flex items-center gap-5">
