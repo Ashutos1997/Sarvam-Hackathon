@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+:root {
+  /* Palette tokens synced 1:1 with Paper */
+  --color-surface: #FFFFFF;
+  --color-desk: #F2F4F8;
+  --color-tray: #F4F6F9;
+  --color-line: #E1E6EE;
+  --color-line-strong: #DCE2EB;
+  --color-ink: #162038;
+  --color-ink-muted: #526078;
+  --color-ink-subtle: #8A96AB;
+
+  --color-dispute: #9E2A2B;
+  --color-dispute-bg: #FBEFEF;
+  --color-dispute-br: #E8C5C5;
+
+  --color-action: #8F5300;
+  --color-action-bg: #FDF6E8;
+  --color-action-br: #EFE0BE;
+
+  --color-settled: #1B6347;
+  --color-settled-bg: #EDF7F2;
+  --color-settled-br: #C9E3D5;
+
+  /* Typography tokens */
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-indic: "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Bengali", "Noto Sans Kannada", "Plus Jakarta Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-desk);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.font-indic {
+  font-family: var(--font-indic);
+}
+
+/* Signature Niptara animations */
+@keyframes scanSweep {
+  0% { transform: translateY(0%); opacity: 0.2; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(112px); opacity: 0.2; }
+}
+
+.animate-scan-line {
+  animation: scanSweep 2.1s ease-in-out infinite;
+}
+
+@keyframes stampSettle {
+  0% { transform: scale(1.08) rotate(-3deg); opacity: 0; }
+  100% { transform: scale(1) rotate(-1.8deg); opacity: 1; }
+}
+
+.animate-stamp {
+  animation: stampSettle 200ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+@keyframes sheetUp {
+  0% { transform: translateY(18px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.animate-sheet {
+  animation: sheetUp 220ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan-line,
+  .animate-stamp,
+  .animate-sheet {
+    animation: none !important;
+  }
+}

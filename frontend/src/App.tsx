@@ -1,0 +1,1007 @@
+import {
+  ArrowLeft,
+  CameraSlash,
+  Check,
+  Copy,
+  DownloadSimple,
+  EnvelopeSimple,
+  FileArrowUp,
+  LockSimple,
+  Microphone,
+  Pause,
+  Play,
+  WarningCircle,
+  WhatsappLogo,
+  X,
+} from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
+import { Button, ChecklistItem, NiptaraLogo, SampleCard, StampBadge, StepRow } from './components/UI';
+import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
+
+type Screen = 'landing' | 'scanning' | 'verdict';
+type ReplyTone = 'polite' | 'firm' | 'whatsapp';
+
+const LANGUAGES = [
+  { code: 'hi-IN', label: 'हिन्दी' },
+  { code: 'ta-IN', label: 'தமிழ்' },
+  { code: 'te-IN', label: 'తెలుగు' },
+  { code: 'mr-IN', label: 'मराठी' },
+  { code: 'bn-IN', label: 'বাংলা' },
+  { code: 'kn-IN', label: 'ಕನ್ನಡ' },
+];
+
+const WAVE_BARS = [
+  10, 18, 24, 14, 20, 12, 22, 16, 26, 14, 19, 11, 23, 15, 20, 12, 17, 10, 22, 13, 18, 11, 24, 16,
+  12, 20, 14, 25, 15, 10, 21, 17, 13, 19, 11, 23,
+];
+
+export default function App() {
+  const [screen, setScreen] = useState<Screen>('landing');
+  const [samples, setSamples] = useState<DocRecord[]>([]);
+  const [doc, setDoc] = useState<DocRecord | null>(null);
+  const [checklist, setChecklist] = useState<ChecklistStep[]>([]);
+  const [replyTone, setReplyTone] = useState<ReplyTone>('firm');
+  const [copied, setCopied] = useState<'reply' | 'wa' | null>(null);
+  const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
+  const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
+  const [highlightActive, setHighlightActive] = useState(true);
+  const [scanStep, setScanStep] = useState(0);
+  const [pendingName, setPendingName] = useState('');
+  const [inlineError, setInlineError] = useState<ApiErrorDetail | null>(null);
+  const [overlayError, setOverlayError] = useState<ApiErrorDetail | null>(null);
+  const [dragOver, setDragOver] = useState(false);
+
+  // Share with Parents sheet state
+  const [parentsOpen, setParentsOpen] = useState(false);
+  const [lang, setLang] = useState('hi-IN');
+  const [parentsData, setParentsData] = useState<ParentsSummary | null>(null);
+  const [parentsLoading, setParentsLoading] = useState(false);
+  const [parentsError, setParentsError] = useState<string | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioLoading, setAudioLoading] = useState(false);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const [audioProgress, setAudioProgress] = useState(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    fetch('/api/samples')
+      .then((r) => r.json())
+      .then((data) => setSamples(data))
+      .catch(() => {});
+  }, []);
+
+  const openDoc = (record: DocRecord) => {
+    setDoc(record);
+    setChecklist(record.verdict.checklist.map((c) => ({ ...c })));
+    setReplyTone('firm');
+    setSourceTab('original');
+    setMobileTab('verdict');
+    setHighlightActive(true);
+    setParentsOpen(false);
+    setParentsData(null);
+    setAudioUrl(null);
+    setAudioPlaying(false);
+    setAudioProgress(0);
+    setScreen('verdict');
+  };
+
+  const handleFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    setInlineError(null);
+    setOverlayError(null);
+    const files = Array.from(fileList);
+
+    if (files.length > 5) {
+      setInlineError({
+        code: 'too_many_pages',
+        title: 'Too many pages',
+        body: 'Niptara handles up to 5 pages right now. Upload just the main notice or bill page.',
+      });
+      return;
+    }
+
+    const allowed = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (files.some((f) => !allowed.includes(f.type))) {
+      setInlineError({
+        code: 'unsupported',
+        title: 'Unsupported file type',
+        body: 'Please upload a PDF, JPG, or PNG file.',
+      });
+      return;
+    }
+
+    if (files.some((f) => f.size > 10 * 1024 * 1024)) {
+      setInlineError({
+        code: 'too_large',
+        title: 'File is too large',
+        body: 'Keep each file under 10 MB. A normal phone photo or screenshot works great.',
+      });
+      return;
+    }
+
+    if (files.some((f) => f.type === 'application/pdf') && files.length > 1) {
+      setInlineError({
+        code: 'mixed_types',
+        title: 'Pick PDF or photos',
+        body: 'Upload either one PDF (up to 5 pages) or up to 5 photos of the same document.',
+      });
+      return;
+    }
+
+    setPendingName(files[0].name);
+    setScanStep(0);
+    setScreen('scanning');
+    const t1 = setTimeout(() => setScanStep(1), 2200);
+    const t2 = setTimeout(() => setScanStep(2), 4800);
+
+    try {
+      const form = new FormData();
+      files.forEach((f) => form.append('files', f));
+      const res = await fetch('/api/analyze', { method: 'POST', body: form });
+      clearTimeout(t1);
+      clearTimeout(t2);
+      const data = await res.json();
+      if (!res.ok) {
+        const detail = data?.detail || {
+          code: 'parse_failed',
+          title: "Couldn't read that clearly",
+          body: 'Try taking the photo on a flat surface in good light, cropped close to the text.',
+        };
+        if (['rate_limit', 'too_many_pages', 'too_large', 'unsupported'].includes(detail.code)) {
+          setScreen('landing');
+          setInlineError(detail);
+        } else {
+          setOverlayError(detail);
+        }
+        return;
+      }
+      openDoc(data);
+    } catch {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      setOverlayError({
+        code: 'timeout',
+        title: 'Taking longer than usual',
+        body: "Your document didn't finish decoding in time. Please try again.",
+      });
+    }
+  };
+
+  const loadParents = async (targetLang: string) => {
+    if (!doc) return;
+    setLang(targetLang);
+    setParentsError(null);
+    setAudioUrl(null);
+    setAudioPlaying(false);
+    setAudioProgress(0);
+
+    if (targetLang === 'hi-IN' && doc.verdict.parents_hi) {
+      setParentsData(doc.verdict.parents_hi);
+      return;
+    }
+
+    const base = doc.verdict.parents_hi || doc.verdict.parents_en || {
+      status_pill: 'Wait — review first',
+      what_it_is: doc.verdict.headline,
+      next_steps: checklist.slice(0, 2).map((c) => c.label),
+      voice_script: doc.verdict.headline,
+    };
+
+    setParentsLoading(true);
+    try {
+      const res = await fetch('/api/parents/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          doc_id: doc.id,
+          language_code: targetLang,
+          status_pill: base.status_pill,
+          what_it_is: base.what_it_is,
+          next_steps: base.next_steps,
+          voice_script: base.voice_script || '',
+        }),
+      });
+      if (!res.ok) throw new Error('Translation failed');
+      const data = await res.json();
+      setParentsData(data);
+    } catch {
+      setParentsError("Your English summary is safe. Try this language again in a moment.");
+    } finally {
+      setParentsLoading(false);
+    }
+  };
+
+  const openParentsSheet = () => {
+    setParentsOpen(true);
+    if (!parentsData) loadParents('hi-IN');
+  };
+
+  const playVoiceNote = async () => {
+    if (audioUrl && audioRef.current) {
+      if (audioPlaying) {
+        audioRef.current.pause();
+        setAudioPlaying(false);
+      } else {
+        await audioRef.current.play();
+        setAudioPlaying(true);
+      }
+      return;
+    }
+    if (!doc || !parentsData) return;
+    setAudioLoading(true);
+    setParentsError(null);
+    try {
+      const script = parentsData.voice_script || `${parentsData.what_it_is} ${parentsData.next_steps.join(' ')}`;
+      const res = await fetch('/api/parents/audio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc_id: doc.id, language_code: lang, text: script }),
+      });
+      if (!res.ok) throw new Error('Audio failed');
+      const data = await res.json();
+      const src = `data:${data.mime};base64,${data.audio_base64}`;
+      setAudioUrl(src);
+      setTimeout(() => {
+        if (audioRef.current) {
+          audioRef.current.play().catch(() => {});
+          setAudioPlaying(true);
+        }
+      }, 60);
+    } catch {
+      setParentsError("Couldn't load voice note right now. Your summary is safe.");
+    } finally {
+      setAudioLoading(false);
+    }
+  };
+
+  const copyText = (text: string, which: 'reply' | 'wa') => {
+    navigator.clipboard.writeText(text).catch(() => {});
+    setCopied(which);
+    setTimeout(() => setCopied(null), 1800);
+  };
+
+  const doneCount = checklist.filter((c) => c.done).length;
+  const allDone = checklist.length > 0 && doneCount === checklist.length;
+  const replyText = doc?.verdict.replies?.[replyTone] || '';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--color-desk)] text-[var(--color-ink)]">
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept=".pdf,.jpg,.jpeg,.png"
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => handleFiles(e.target.files)}
+      />
+
+      {/* Top Bar */}
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--color-line)] bg-white px-5 py-3.5 md:px-10 md:py-4">
+        <div className="flex items-center gap-4">
+          <button type="button" onClick={() => setScreen('landing')} className="cursor-pointer">
+            <NiptaraLogo size={screen === 'verdict' ? 26 : 28} />
+          </button>
+          {screen === 'verdict' && doc && (
+            <>
+              <span className="hidden h-4 w-px bg-[var(--color-line)] md:block" />
+              <button
+                type="button"
+                onClick={() => setScreen('landing')}
+                className="hidden cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] md:inline-flex"
+              >
+                <ArrowLeft size={14} /> New paper
+              </button>
+              <span className="font-mono-num hidden text-[12px] text-[var(--color-ink-subtle)] lg:inline">
+                {doc.filename}
+              </span>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-3">
+          {screen === 'landing' && (
+            <>
+              <a
+                href="#samples"
+                className="hidden text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline"
+              >
+                Samples
+              </a>
+              <div className="flex items-center gap-1.5 rounded-full border border-[var(--color-line)] bg-[var(--color-tray)] px-3 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-settled)]" />
+                <span className="text-[12px] font-medium text-[var(--color-ink-muted)]">Powered by</span>
+                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto" />
+              </div>
+            </>
+          )}
+          {screen === 'scanning' && (
+            <button
+              type="button"
+              onClick={() => {
+                setOverlayError(null);
+                setScreen('landing');
+              }}
+              className="cursor-pointer text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+            >
+              Cancel
+            </button>
+          )}
+          {screen === 'verdict' && (
+            <>
+              <StampBadge tone={allDone ? 'settled' : 'action'} label={allDone ? 'Settled ✓' : 'Pending'} dot />
+              <Button variant="secondary" size="sm" onClick={openParentsSheet}>
+                <Microphone size={14} weight="regular" />
+                <span className="hidden sm:inline">Share with parents</span>
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
+
+      {/* S1 · Landing Desk */}
+      {screen === 'landing' && (
+        <main className="flex flex-1 flex-col items-center px-5 py-10 md:px-12 md:py-14">
+          <div className="flex w-full max-w-[680px] flex-col items-center gap-7">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <div className="flex items-center gap-2 rounded-full border border-[var(--color-line-strong)] bg-white px-3 py-1 shadow-[0_1px_2px_rgba(22,32,56,0.04)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ink)]" />
+                <span className="font-mono-num text-[11px] font-semibold tracking-[0.03em] text-[var(--color-ink-muted)]">
+                  VERDICT · CHECKLIST · REPLY · PARENT AUDIO
+                </span>
+              </div>
+              <h1 className="text-[32px] font-bold leading-[1.14] tracking-[-0.035em] text-[var(--color-ink)] md:text-[44px]">
+                Stop putting off scary paperwork.
+              </h1>
+              <p className="max-w-[540px] text-[15px] leading-[24px] text-[var(--color-ink-muted)] md:text-[16px]">
+                Drop a photo or PDF of any Indian notice, bill, or letter. Get the verdict, next steps, and reply in 15 seconds.
+              </p>
+            </div>
+
+            {inlineError && (
+              <div className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
+                <WarningCircle size={18} className="mt-0.5 shrink-0 text-[var(--color-action)]" />
+                <div className="flex-1">
+                  <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
+                  <div className="text-[var(--color-ink)]">{inlineError.body}</div>
+                </div>
+                <button type="button" onClick={() => setInlineError(null)} className="cursor-pointer text-[var(--color-ink-muted)]">
+                  <X size={16} />
+                </button>
+              </div>
+            )}
+
+            <div className="flex w-full flex-col items-center gap-3">
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  handleFiles(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[14px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center shadow-[0_1px_3px_rgba(22,32,56,0.05),0_12px_32px_rgba(22,32,56,0.05)] transition-colors ${
+                  dragOver ? 'border-[var(--color-ink)] bg-[#FAFBFD]' : 'border-[#AEBAD0] hover:border-[var(--color-ink)]'
+                }`}
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)]">
+                  <FileArrowUp size={24} className="text-[var(--color-ink)]" />
+                </div>
+                <div className="hidden flex-col items-center gap-1 md:flex">
+                  <span className="text-[16px] font-semibold text-[var(--color-ink)]">Drop your PDF or photos here</span>
+                  <span className="text-[14px] font-medium text-[var(--color-ink)] underline">or browse files</span>
+                </div>
+                <div className="flex w-full flex-col items-center gap-2.5 md:hidden" onClick={(e) => e.stopPropagation()}>
+                  <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
+                    Take a photo
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="cursor-pointer text-[13px] font-medium text-[var(--color-ink)] underline"
+                  >
+                    Upload PDF or gallery image
+                  </button>
+                </div>
+                <span className="font-mono-num text-[12px] text-[var(--color-ink-muted)]">
+                  PDF, JPG, or PNG · Up to 5 pages or photos · 10 MB max
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-ink-muted)]">
+                <LockSimple size={13} />
+                <span>Deleted right after decoding. Nothing is stored.</span>
+              </div>
+            </div>
+
+            <div id="samples" className="flex w-full flex-col gap-3 pt-2">
+              <span className="font-mono-num text-[11px] font-semibold tracking-[0.03em] text-[var(--color-ink-muted)]">
+                NO NOTICE HANDY? TRY A SAMPLE
+              </span>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {samples.map((s) => (
+                  <SampleCard
+                    key={s.id}
+                    tone={s.tone || 'neutral'}
+                    meta={s.meta || ''}
+                    title={s.title || s.filename}
+                    subtitle={s.subtitle || ''}
+                    onClick={() => openDoc(s)}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* S2 · Scanning State */}
+      {screen === 'scanning' && (
+        <main className="relative flex flex-1 flex-col items-center justify-center bg-white px-5 py-12">
+          <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
+            <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
+              <div className="flex items-center justify-between">
+                <span className="h-1.5 w-14 rounded-full bg-[var(--color-ink)] opacity-70" />
+                <span className="font-mono-num text-[10px] text-[var(--color-ink-muted)]">DOC</span>
+              </div>
+              <div className="h-px w-full bg-[var(--color-line)]" />
+              <div className="h-1.5 w-[92%] rounded-full bg-[#CBD4E1]" />
+              <div className="h-1.5 w-[76%] rounded-full bg-[#CBD4E1]" />
+              <div className="h-1.5 w-[84%] rounded-full bg-[var(--color-line)]" />
+              <div className="h-1.5 w-[60%] rounded-full bg-[var(--color-line)]" />
+              <div className="animate-scan-line absolute left-0 right-0 top-3 h-[2px] bg-[var(--color-ink)]" />
+              <span className="font-mono-num truncate pt-2 text-center text-[11px] text-[var(--color-ink-muted)]">
+                {pendingName}
+              </span>
+            </div>
+
+            <div className="flex w-full flex-col items-center gap-4">
+              <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
+              <div className="flex w-full flex-col border-t border-[var(--color-line)]">
+                <StepRow status={scanStep > 0 ? 'done' : 'active'} label="Reading text and tables" meta={scanStep > 0 ? 'Done' : 'Vision'} />
+                <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
+                <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing your summary & reply draft" meta="105B" />
+              </div>
+              <span className="text-[13px] text-[var(--color-ink-muted)]">Usually takes 8–12 seconds.</span>
+            </div>
+          </div>
+
+          {/* S2b · Error Overlay Modal */}
+          {overlayError && (
+            <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
+              <div className="animate-sheet flex w-full max-w-[500px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8">
+                <div className="flex items-center justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-[var(--color-dispute-br)] bg-[var(--color-dispute-bg)]">
+                    <CameraSlash size={20} className="text-[var(--color-dispute)]" />
+                  </div>
+                  <StampBadge tone="dispute" label="UNREADABLE SCAN" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
+                  <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
+                </div>
+                <div className="flex flex-wrap gap-2 rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] p-3">
+                  {['1. Flat surface', '2. Good light', '3. Crop to text'].map((tip) => (
+                    <span
+                      key={tip}
+                      className="font-mono-num rounded-[6px] border border-[var(--color-line)] bg-white px-2.5 py-1 text-[11px] text-[var(--color-ink)]"
+                    >
+                      {tip}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-2.5 sm:flex-row">
+                  <Button
+                    variant="primary"
+                    fullWidth
+                    onClick={() => {
+                      setOverlayError(null);
+                      setScreen('landing');
+                    }}
+                  >
+                    Retake photo
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setOverlayError(null);
+                      setScreen('landing');
+                      fileInputRef.current?.click();
+                    }}
+                  >
+                    Upload PDF instead
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </main>
+      )}
+
+      {/* S3 · Verdict & Closure Split-Desk */}
+      {screen === 'verdict' && doc && (
+        <main className="flex flex-1 flex-col bg-white">
+          {/* Mobile segmented tabs */}
+          <div className="border-b border-[var(--color-line)] px-4 py-2.5 md:hidden">
+            <div className="flex gap-1 rounded-[8px] bg-[var(--color-tray)] p-1">
+              <button
+                type="button"
+                onClick={() => setMobileTab('verdict')}
+                className={`flex-1 rounded-[6px] py-1.5 text-[13px] font-semibold ${
+                  mobileTab === 'verdict' ? 'bg-white text-[var(--color-ink)] shadow-xs' : 'text-[var(--color-ink-muted)]'
+                }`}
+              >
+                Verdict
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileTab('original')}
+                className={`flex-1 rounded-[6px] py-1.5 text-[13px] font-semibold ${
+                  mobileTab === 'original' ? 'bg-white text-[var(--color-ink)] shadow-xs' : 'text-[var(--color-ink-muted)]'
+                }`}
+              >
+                Original
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-1 flex-col md:flex-row">
+            {/* Left Source Paper Tray */}
+            <section
+              className={`w-full shrink-0 flex-col gap-4 border-r border-[var(--color-line)] bg-[var(--color-tray)] px-5 py-5 md:flex md:w-[42%] md:max-w-[600px] md:px-7 ${
+                mobileTab === 'original' ? 'flex' : 'hidden'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex gap-1 rounded-[8px] bg-[#E7ECF2] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => setSourceTab('original')}
+                    className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12px] font-semibold ${
+                      sourceTab === 'original' ? 'bg-white text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'
+                    }`}
+                  >
+                    Original
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSourceTab('text')}
+                    className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12px] font-semibold ${
+                      sourceTab === 'text' ? 'bg-white text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'
+                    }`}
+                  >
+                    Extracted text
+                  </button>
+                </div>
+                <span className="font-mono-num text-[12px] text-[var(--color-ink-muted)]">
+                  Page 1 of {doc.page_count}
+                </span>
+              </div>
+
+              <div className="flex flex-1 flex-col gap-4 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-6 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
+                {sourceTab === 'original' && doc.verdict.source_header ? (
+                  <>
+                    <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
+                      <div>
+                        <div className="font-mono-num text-[13px] font-semibold tracking-[0.02em] text-[var(--color-ink)]">
+                          {doc.verdict.source_header.org}
+                        </div>
+                        <div className="text-[12px] text-[var(--color-ink-muted)]">{doc.verdict.source_header.dept}</div>
+                      </div>
+                      <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
+                        {doc.verdict.source_header.date}
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      {doc.verdict.source_header.meta_lines.map((line) => (
+                        <span key={line} className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
+                          {line}
+                        </span>
+                      ))}
+                      <div className="pt-2 text-[13px] font-semibold text-[var(--color-ink)]">
+                        {doc.verdict.source_header.subject}
+                      </div>
+                    </div>
+                    <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
+                      {doc.verdict.source_header.body_before}
+                    </p>
+                    <div
+                      className={`rounded-[4px] border-l-[3px] px-3 py-2.5 transition-colors ${
+                        highlightActive
+                          ? 'border-[var(--color-dispute)] bg-[var(--color-dispute-bg)]'
+                          : 'border-[var(--color-line)] bg-[var(--color-tray)]'
+                      }`}
+                    >
+                      <div className="font-mono-num text-[10px] font-semibold text-[var(--color-dispute)]">
+                        {doc.verdict.source_header.highlight_label}
+                      </div>
+                      <p className="mt-1 text-[12.5px] font-medium leading-[19px] text-[var(--color-ink)]">
+                        {doc.verdict.source_header.highlight_text}
+                      </p>
+                    </div>
+                    <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
+                      {doc.verdict.source_header.body_after}
+                    </p>
+                    <div className="mt-auto border-t border-[#F0F3F7] pt-3">
+                      {doc.verdict.source_header.footer_lines.map((line) => (
+                        <div key={line} className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                          {line}
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <pre className="whitespace-pre-wrap font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
+                    {doc.verdict.extracted_markdown}
+                  </pre>
+                )}
+              </div>
+            </section>
+
+            {/* Right Verdict & Closure Pane */}
+            <section
+              className={`flex-1 flex-col gap-5 bg-white px-5 py-6 md:flex md:px-10 ${
+                mobileTab === 'verdict' ? 'flex' : 'hidden'
+              }`}
+            >
+              {/* Verdict Bar */}
+              <div className="flex flex-col gap-3 border-b border-[var(--color-line)] pb-4.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <StampBadge tone={doc.verdict.stamp_tone} label={doc.verdict.stamp_label} stamped />
+                  <div className="flex items-center gap-1.5 rounded-[5px] border border-[var(--color-line)] bg-[var(--color-tray)] px-2.5 py-1">
+                    <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">URGENCY</span>
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((pip) => (
+                        <span
+                          key={pip}
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            pip <= doc.verdict.urgency ? 'bg-[var(--color-dispute)]' : 'bg-[#D5DCE6]'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink)]">
+                      {doc.verdict.urgency}/5
+                    </span>
+                  </div>
+                  <StampBadge tone="action" label={doc.verdict.due} />
+                  <StampBadge tone="neutral" label={doc.verdict.category} />
+                </div>
+                <h1 className="text-[20px] font-semibold leading-[28px] tracking-[-0.025em] text-[var(--color-ink)] md:text-[23px] md:leading-[31px]">
+                  {doc.verdict.headline}
+                </h1>
+              </div>
+
+              {/* 3-Bullet Decode */}
+              <div className="flex flex-col gap-2.5">
+                <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
+                  WHAT THIS ACTUALLY SAYS
+                </span>
+                <div className="flex flex-col gap-2">
+                  {doc.verdict.summary.map((b, i) => (
+                    <div key={i} className="flex items-start gap-2.5 text-[14px] leading-[21px] text-[var(--color-ink)]">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-ink)]" />
+                      <span>
+                        {b.text}{' '}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSourceTab('original');
+                            setMobileTab('original');
+                            setHighlightActive(true);
+                          }}
+                          className={`font-mono-num ml-0.5 inline-flex cursor-pointer rounded-[4px] px-1.5 py-[1px] text-[11px] font-medium ${
+                            b.cite_tone === 'dispute'
+                              ? 'bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]'
+                              : b.cite_tone === 'action'
+                              ? 'bg-[var(--color-action-bg)] text-[var(--color-action)]'
+                              : b.cite_tone === 'settled'
+                              ? 'bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
+                              : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
+                          }`}
+                        >
+                          {b.cite}
+                        </button>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Checklist + Closure Banner */}
+              <div className="flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
+                    CLEAR THIS IN ~8 MINUTES
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <div className="h-[5px] w-[72px] overflow-hidden rounded-full bg-[var(--color-line)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--color-settled)] transition-all duration-300"
+                        style={{ width: `${checklist.length ? (doneCount / checklist.length) * 100 : 0}%` }}
+                      />
+                    </div>
+                    <span className="font-mono-num text-[12px] font-semibold text-[var(--color-settled)]">
+                      {doneCount}/{checklist.length}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {checklist.map((item) => (
+                    <ChecklistItem
+                      key={item.id}
+                      checked={item.done}
+                      label={item.label}
+                      onToggle={() =>
+                        setChecklist((prev) =>
+                          prev.map((x) => (x.id === item.id ? { ...x, done: !x.done } : x))
+                        )
+                      }
+                    />
+                  ))}
+                </div>
+                {allDone && (
+                  <div className="animate-sheet flex items-center justify-between rounded-[10px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
+                    <span className="font-semibold text-[var(--color-settled)]">
+                      All steps cleared. That's off your desk.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setScreen('landing')}
+                      className="cursor-pointer text-[13px] font-medium text-[var(--color-settled)] underline"
+                    >
+                      Settle another
+                    </button>
+                  </div>
+                )}
+                {doc.verdict.escalation && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-tray)] px-3 py-2">
+                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-muted)]">
+                      ESCALATION
+                    </span>
+                    <span className="text-[12px] text-[var(--color-ink)]">{doc.verdict.escalation}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Reply Draft */}
+              <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-tray)] p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
+                    REPLY DRAFT
+                  </span>
+                  <div className="flex gap-1">
+                    {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => setReplyTone(t)}
+                        className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] capitalize transition-colors ${
+                          replyTone === t
+                            ? 'border border-[var(--color-line)] bg-white font-semibold text-[var(--color-ink)]'
+                            : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <p className="whitespace-pre-line text-[13px] leading-[20px] text-[var(--color-ink)]">{replyText}</p>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
+                    {copied === 'reply' ? <Check size={14} weight="bold" /> : <Copy size={14} />}
+                    <span>{copied === 'reply' ? 'Copied ✓' : 'Copy reply'}</span>
+                  </Button>
+                  {doc.verdict.recipient_email && (
+                    <a
+                      href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
+                        doc.verdict.reply_subject || ''
+                      )}&body=${encodeURIComponent(replyText)}`}
+                      className="inline-flex items-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-3.5 py-2 text-[13px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
+                    >
+                      <EnvelopeSimple size={14} /> Open in email
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <span className="text-[12px] text-[var(--color-ink-subtle)]">
+                Informational guide, not legal or financial advice.
+              </span>
+            </section>
+          </div>
+        </main>
+      )}
+
+      {/* S4 · Share with Parents Sheet */}
+      {parentsOpen && doc && (
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 backdrop-blur-[2px] sm:items-center sm:p-6"
+          onClick={() => setParentsOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[20px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
+                  Share with parents
+                </h2>
+                <p className="text-[13.5px] text-[var(--color-ink-muted)]">
+                  Simple, everyday explanation — ready to play aloud or send on WhatsApp.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setParentsOpen(false)}
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
+                CHOOSE LANGUAGE
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {LANGUAGES.map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    onClick={() => loadParents(l.code)}
+                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-colors ${
+                      lang === l.code
+                        ? 'bg-[var(--color-ink)] font-semibold text-white'
+                        : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#9BA9BF]'
+                    }`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {parentsError && (
+              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px] text-[var(--color-action)]">
+                <span>{parentsError}</span>
+                <button type="button" onClick={() => loadParents(lang)} className="cursor-pointer font-semibold underline">
+                  Retry
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-4 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)] p-5">
+              {parentsLoading || !parentsData ? (
+                <div className="py-6 text-center text-[14px] text-[var(--color-ink-muted)]">
+                  Translating in everyday language…
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-muted)]">
+                      PAY OR WAIT?
+                    </span>
+                    <span className="font-indic rounded-[6px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--color-action)]">
+                      {parentsData.status_pill}
+                    </span>
+                  </div>
+                  <div>
+                    <div className="font-mono-num mb-1 text-[11px] text-[var(--color-ink-muted)]">
+                      WHAT THIS PAPER IS
+                    </div>
+                    <p className="font-indic text-[17px] font-medium leading-[28px] text-[var(--color-ink)]">
+                      {parentsData.what_it_is}
+                    </p>
+                  </div>
+                  <div className="border-t border-[var(--color-line)] pt-3">
+                    <div className="font-mono-num mb-1.5 text-[11px] text-[var(--color-ink-muted)]">
+                      WHAT TO DO NEXT
+                    </div>
+                    {parentsData.next_steps.map((step, i) => (
+                      <p key={i} className="font-indic mb-1.5 text-[15.5px] leading-[26px] text-[var(--color-ink)]">
+                        {i + 1}. {step}
+                      </p>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Bulbul v4 Pro Waveform Pill */}
+            <div className="flex w-full items-center gap-3 rounded-full border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-3">
+              <button
+                type="button"
+                disabled={audioLoading || !parentsData}
+                onClick={playVoiceNote}
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-ink)] text-white disabled:opacity-50"
+              >
+                {audioLoading ? (
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : audioPlaying ? (
+                  <Pause size={15} weight="fill" />
+                ) : (
+                  <Play size={15} weight="fill" />
+                )}
+              </button>
+              <div className="flex flex-1 items-center gap-[3px] overflow-hidden">
+                {WAVE_BARS.map((h, i) => {
+                  const active = (i / WAVE_BARS.length) * 100 <= audioProgress;
+                  return (
+                    <span
+                      key={i}
+                      style={{ height: h }}
+                      className={`w-[3px] shrink-0 rounded-full transition-colors ${
+                        active ? 'bg-[var(--color-ink)]' : 'bg-[#B9C4D6]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="font-mono-num shrink-0 text-[12px] text-[var(--color-ink-muted)]">0:20</span>
+              <span className="font-mono-num hidden shrink-0 rounded-full border border-[var(--color-line)] bg-white px-2.5 py-0.5 text-[11px] text-[var(--color-ink-muted)] sm:inline">
+                v4 Pro
+              </span>
+            </div>
+
+            {audioUrl && (
+              <audio
+                ref={audioRef}
+                src={audioUrl}
+                onTimeUpdate={(e) => {
+                  const el = e.currentTarget;
+                  if (el.duration) setAudioProgress((el.currentTime / el.duration) * 100);
+                }}
+                onEnded={() => {
+                  setAudioPlaying(false);
+                  setAudioProgress(100);
+                }}
+              />
+            )}
+
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Button
+                variant="primary"
+                fullWidth
+                disabled={!parentsData}
+                onClick={() => {
+                  if (!parentsData) return;
+                  const msg = `*${parentsData.status_pill}*\n\n${parentsData.what_it_is}\n\n${parentsData.next_steps
+                    .map((s, i) => `${i + 1}. ${s}`)
+                    .join('\n')}`;
+                  copyText(msg, 'wa');
+                }}
+              >
+                {copied === 'wa' ? <Check size={15} weight="bold" /> : <WhatsappLogo size={16} />}
+                <span>{copied === 'wa' ? 'Copied for WhatsApp ✓' : 'Copy for WhatsApp'}</span>
+              </Button>
+              {audioUrl && (
+                <a
+                  href={audioUrl}
+                  download={`niptara-${lang}.mp3`}
+                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
+                >
+                  <DownloadSimple size={15} /> MP3
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

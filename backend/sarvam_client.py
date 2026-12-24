@@ -1,0 +1,268 @@
+"""Sarvam AI pipeline client verified live against production & preview endpoints."""
+
+import base64
+import json
+import os
+import re
+import time
+from typing import Any
+import httpx
+from dotenv import load_dotenv
+
+load_dotenv(os.path.expanduser("~/Desktop/Projects/Sarvam Hackathon/.env"))
+
+BASE_URL = "https://api.sarvam.ai"
+
+# Language -> Bulbul v4 Pro speaker + BCP-47 code
+LANG_CONFIG: dict[str, dict[str, str]] = {
+    "hi-IN": {"name": "हिन्दी", "speaker": "ritu_hi_insurance"},
+    "ta-IN": {"name": "தமிழ்", "speaker": "sanchita_en_insurance"},
+    "te-IN": {"name": "తెలుగు", "speaker": "sanchita_en_insurance"},
+    "mr-IN": {"name": "मराठी", "speaker": "ritu_hi_insurance"},
+    "bn-IN": {"name": "বাংলা", "speaker": "ritu_hi_customer_warm"},
+    "kn-IN": {"name": "ಕನ್ನಡ", "speaker": "sanchita_en_insurance"},
+}
+
+
+def _api_key() -> str:
+    key = os.getenv("SARVAM_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("SARVAM_API_KEY is not set in .env")
+    return key
+
+
+def _headers() -> dict[str, str]:
+    return {
+        "api-subscription-key": _api_key(),
+        "User-Agent": "Niptara/1.0",
+    }
+
+
+async def parse_document_ai(file_bytes: bytes, filename: str, content_type: str, language: str = "en-IN") -> str:
+    """Async 3-step Document AI parse returning Markdown text."""
+    async with httpx.AsyncClient(timeout=45.0) as client:
+        files = [("file", (filename, file_bytes, content_type))]
+        data = {
+            "language": language,
+            "output_format": "md",  # Must be "md", not "markdown"
+            "content_type": "mixed",
+            "model": "sarvam-vision-v1",
+        }
+        r = await client.post(f"{BASE_URL}/doc-ai/v1/job/parse", headers=_headers(), files=files, data=data)
+        r.raise_for_status()
+        job_id = r.json().get("job_id")
+        if not job_id:
+            raise RuntimeError("Document AI did not return a job_id")
+
+        deadline = time.monotonic() + 45.0
+        while time.monotonic() < deadline:
+            await _async_sleep(1.5)
+            sr = await client.get(f"{BASE_URL}/doc-ai/v1/job/{job_id}/status", headers=_headers())
+            sr.raise_for_status()
+            status = (sr.json().get("status") or "").lower()
+            if status in ("completed", "partially_completed"):
+                rr = await client.get(f"{BASE_URL}/doc-ai/v1/job/{job_id}/results", headers=_headers())
+                rr.raise_for_status()
+                return _extract_text_from_results(rr.json())
+            if status in ("failed", "rejected"):
+                raise RuntimeError(f"Document AI job {status}")
+
+        raise TimeoutError("Document AI parse timed out after 45s")
+
+
+async def _async_sleep(sec: float) -> None:
+    import asyncio
+    await asyncio.sleep(sec)
+
+
+def _extract_text_from_results(payload: dict[str, Any]) -> str:
+    if isinstance(payload.get("markdown"), str):
+        return payload["markdown"]
+    if isinstance(payload.get("text"), str):
+        return payload["text"]
+    pages = payload.get("pages") or payload.get("results") or []
+    parts: list[str] = []
+    if isinstance(pages, list):
+        for p in pages:
+            if isinstance(p, str):
+                parts.append(p)
+            elif isinstance(p, dict):
+                parts.append(p.get("markdown") or p.get("md") or p.get("text") or json.dumps(p))
+    return "\n\n".join(parts).strip() or json.dumps(payload)[:4000]
+
+
+async def triage_with_prism(text: str) -> dict[str, Any]:
+    """Sarvam Prism System-1 decision scoring (uses `criteria`, 0-indexed score)."""
+    body = {
+        "model": "sarvam-prism",
+        "state": text[:16000],
+        "questions": {
+            "action_required": {
+                "type": "noul",
+                "instructions": "Does the recipient need to take a specific action or reply?",
+            },
+            "financial_risk": {
+                "type": "noul",
+                "instructions": "Is there a late fee, penalty, claim denial, or money at stake?",
+            },
+            "hard_deadline": {
+                "type": "noul",
+                "instructions": "Does the document state a specific deadline or expiry date?",
+            },
+            "urgency": {
+                "type": "score",
+                "instructions": "How urgently must the recipient act?",
+                "criteria": [
+                    "FYI only, no action needed",
+                    "Low urgency, handle this month",
+                    "Moderate, handle this week",
+                    "High, reply within 3 days",
+                    "Critical, act today",
+                ],
+            },
+            "category": {
+                "type": "choice",
+                "instructions": "What kind of Indian document is this?",
+                "options": [
+                    "bank_notice",
+                    "insurance_claim",
+                    "hospital_bill",
+                    "lease_property",
+                    "rwa_circular",
+                    "govt_tax",
+                    "school_office",
+                    "other",
+                ],
+            },
+            "recommended_mode": {
+                "type": "choice",
+                "instructions": "Best immediate next step?",
+                "options": [
+                    "pay_now",
+                    "dispute_reply",
+                    "submit_docs",
+                    "schedule_call",
+                    "read_and_ignore",
+                ],
+            },
+        },
+    }
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/v2/systemone",
+            headers={**_headers(), "Content-Type": "application/json"},
+            json=body,
+        )
+        r.raise_for_status()
+        answers = r.json().get("answers", {})
+        return {
+            "action_required": answers.get("action_required", {}).get("noul", 0.5),
+            "financial_risk": answers.get("financial_risk", {}).get("noul", 0.5),
+            "hard_deadline": answers.get("hard_deadline", {}).get("noul", 0.5),
+            "urgency": answers.get("urgency", {}).get("score", 2.0),
+            "category": answers.get("category", {}).get("choice", "other"),
+            "recommended_mode": answers.get("recommended_mode", {}).get("choice", "dispute_reply"),
+        }
+
+
+async def decode_with_105b(text: str, prism: dict[str, Any]) -> dict[str, Any]:
+    """Sarvam 105B plain-language decode + Indian escalation + reply drafts.
+
+    Note: sarvam-105b uses reasoning_content, so max_tokens is set generously (2048).
+    """
+    system_prompt = (
+        "You are Niptara, a calm, sharp Indian paperwork assistant. "
+        "Break down notices to relieve anxiety (anti-Ostrich tone: bounded, practical, never scary). "
+        "Use Indian consumer rules when applicable:\n"
+        "- Health insurance: 60-month IRDAI moratorium rule; Grievance Officer -> Bima Bharosa (IRDAI) -> Insurance Ombudsman.\n"
+        "- Credit cards: RBI rules bar late fees for bank-end failures; Nodal Officer -> Principal Nodal Officer -> RBI Ombudsman.\n"
+        "- Rent deposit: normal wear and tear is not arbitrarily deductible; request itemized GST invoices.\n"
+        "Return STRICT JSON ONLY with keys:\n"
+        "headline (1 calm sentence), due (e.g. 'Due 3 Jan' or 'No deadline'), category (short label), "
+        "summary (array of 3 objects: {text (<=15 words), cite (short ref), cite_tone: 'dispute'|'action'|'settled'|'neutral'}), "
+        "checklist (array of 3 objects: {id, label, done: false}), "
+        "escalation (string ladder or empty string), "
+        "replies ({polite, firm, whatsapp}), "
+        "highlight_text (exact key sentence quoted from the doc), "
+        "parents_en ({status_pill, what_it_is, next_steps: [2 short strings], voice_script (<=350 chars, 3 beats: what it is, pay/wait reassurance, next step)})."
+    )
+    user_prompt = f"Prism triage:\n{json.dumps(prism)}\n\nDocument text:\n{text[:12000]}"
+
+    body = {
+        "model": "sarvam-105b",
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "max_tokens": 2048,
+        "temperature": 0.2,
+    }
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/v2/chat/completions",
+            headers={**_headers(), "Content-Type": "application/json"},
+            json=body,
+        )
+        r.raise_for_status()
+        content = r.json().get("choices", [{}])[0].get("message", {}).get("content") or ""
+        return _parse_json_block(content)
+
+
+def _parse_json_block(text: str) -> dict[str, Any]:
+    cleaned = text.strip()
+    m = re.search(r"\{.*\}", cleaned, flags=re.S)
+    if m:
+        return json.loads(m.group(0))
+    return json.loads(cleaned)
+
+
+async def translate_mayura(text: str, target_lang: str, source_lang: str = "en-IN") -> str:
+    """Mayura translation using modern-colloquial style (1,000 char chunk cap)."""
+    if target_lang == source_lang or not text.strip():
+        return text
+    chunk = text[:980]
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/translate",
+            headers={**_headers(), "Content-Type": "application/json"},
+            json={
+                "input": chunk,
+                "source_language_code": source_lang,
+                "target_language_code": target_lang,
+                "model": "mayura:v1",
+                "mode": "modern-colloquial",
+            },
+        )
+        r.raise_for_status()
+        return r.json().get("translated_text", chunk)
+
+
+async def synthesize_bulbul_v4_pro(text: str, language_code: str = "hi-IN") -> dict[str, Any]:
+    """Bulbul v4 Pro REST synthesis (early preview, 500-char limit, timeout=90)."""
+    cfg = LANG_CONFIG.get(language_code, LANG_CONFIG["hi-IN"])
+    safe_text = text[:480]
+    async with httpx.AsyncClient(timeout=90.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/text-to-speech",
+            headers={**_headers(), "Content-Type": "application/json"},
+            json={
+                "text": safe_text,
+                "language_code": language_code,
+                "model": "bulbul:v4-pro",
+                "speaker": cfg["speaker"],
+                "output_audio_codec": "mp3",
+            },
+        )
+        r.raise_for_status()
+        payload = r.json()
+        audios = payload.get("audios") or []
+        if not audios:
+            raise RuntimeError("Bulbul v4 Pro returned no audio")
+        return {
+            "audio_base64": audios[0],
+            "mime": "audio/mpeg",
+            "warnings": payload.get("warnings"),
+            "request_id": payload.get("request_id"),
+            "speaker": cfg["speaker"],
+            "model": "bulbul:v4-pro",
+        }

@@ -1,0 +1,226 @@
+"""Niptara FastAPI backend — credit-guarded Sarvam AI pipeline + instant cached presets."""
+
+import hashlib
+import io
+import time
+from collections import defaultdict
+from typing import Any
+
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+from pypdf import PdfReader
+
+from fixtures import SAMPLE_MAP, SAMPLES
+from sarvam_client import (
+    LANG_CONFIG,
+    decode_with_105b,
+    parse_document_ai,
+    synthesize_bulbul_v4_pro,
+    translate_mayura,
+    triage_with_prism,
+)
+
+app = FastAPI(title="Niptara API", version="1.0.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Guardrails: 5 live uploads per IP per hour
+MAX_FILES = 5
+MAX_FILE_BYTES = 10 * 1024 * 1024
+ALLOWED_TYPES = {"application/pdf", "image/jpeg", "image/png"}
+_rate_buckets: dict[str, list[float]] = defaultdict(list)
+
+# In-memory cache so repeat Mayura/Bulbul clicks cost 0 credits
+_translate_cache: dict[tuple[str, str], dict[str, Any]] = {}
+_audio_cache: dict[tuple[str, str], dict[str, Any]] = {}
+
+
+def _check_rate_limit(ip: str) -> None:
+    now = time.time()
+    recent = [t for t in _rate_buckets[ip] if now - t < 3600]
+    if len(recent) >= 5:
+        raise HTTPException(
+            status_code=429,
+            detail={
+                "code": "rate_limit",
+                "title": "Hourly upload limit reached",
+                "body": "You can try again shortly, or explore any of the 4 instant sample notices below.",
+            },
+        )
+    recent.append(now)
+    _rate_buckets[ip] = recent
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": "niptara-backend"}
+
+
+@app.get("/api/samples")
+def list_samples() -> list[dict[str, Any]]:
+    return SAMPLES
+
+
+@app.get("/api/samples/{sample_id}")
+def get_sample(sample_id: str) -> dict[str, Any]:
+    s = SAMPLE_MAP.get(sample_id)
+    if not s:
+        raise HTTPException(status_code=404, detail="Sample not found")
+    return s
+
+
+@app.post("/api/analyze")
+async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict[str, Any]:
+    if not files:
+        raise HTTPException(status_code=400, detail={"code": "no_file", "title": "No file selected", "body": "Drop a PDF or up to 5 photos."})
+    if len(files) > MAX_FILES:
+        raise HTTPException(status_code=400, detail={"code": "too_many_pages", "title": "Too many pages", "body": "Niptara handles up to 5 pages right now. Upload just the main notice or bill page."})
+
+    has_pdf = any(f.content_type == "application/pdf" for f in files)
+    if has_pdf and len(files) > 1:
+        raise HTTPException(status_code=400, detail={"code": "mixed_types", "title": "Pick PDF or photos", "body": "Upload either one PDF (up to 5 pages) or up to 5 photos of the same document."})
+
+    client_ip = request.client.host if request.client else "local"
+    _check_rate_limit(client_ip)
+
+    total_bytes = 0
+    md_parts: list[str] = []
+    first_name = files[0].filename or "document"
+    page_count = len(files)
+
+    for uf in files:
+        ctype = uf.content_type or ""
+        if ctype not in ALLOWED_TYPES:
+            raise HTTPException(status_code=400, detail={"code": "unsupported", "title": "Unsupported file type", "body": "Please upload a PDF, JPG, or PNG file."})
+        raw = await uf.read()
+        if len(raw) > MAX_FILE_BYTES:
+            raise HTTPException(status_code=400, detail={"code": "too_large", "title": "File is too large", "body": "Keep each file under 10 MB. A normal phone photo or screenshot works great."})
+        total_bytes += len(raw)
+
+        if ctype == "application/pdf":
+            try:
+                pages = len(PdfReader(io.BytesIO(raw)).pages)
+            except Exception:
+                pages = 1
+            if pages > MAX_FILES:
+                raise HTTPException(status_code=400, detail={"code": "too_many_pages", "title": "Too many pages", "body": "Niptara handles up to 5 pages right now. Upload just the main notice or bill page."})
+            page_count = pages
+
+        try:
+            parsed = await parse_document_ai(raw, uf.filename or "page", ctype)
+        except TimeoutError:
+            raise HTTPException(status_code=504, detail={"code": "timeout", "title": "Taking longer than usual", "body": "Your document didn't finish decoding in time. Please try again."})
+        except Exception as e:
+            raise HTTPException(status_code=502, detail={"code": "parse_failed", "title": "Couldn't read that clearly", "body": f"Try taking the photo on a flat surface in good light. ({e})"})
+        md_parts.append(parsed)
+
+    combined_md = "\n\n---\n\n".join(md_parts).strip()
+    if len(combined_md) < 25:
+        raise HTTPException(status_code=422, detail={"code": "unreadable", "title": "Couldn't read that clearly", "body": "Try taking the photo on a flat surface in good light, cropped close to the text."})
+
+    prism = await triage_with_prism(combined_md)
+    decoded = await decode_with_105b(combined_md, prism)
+
+    doc_hash = hashlib.sha256(combined_md.encode("utf-8")).hexdigest()[:12]
+    mode = prism.get("recommended_mode", "dispute_reply")
+    pct = int(round(max(prism.get("financial_risk", 0.5), prism.get("action_required", 0.5)) * 100))
+    if mode == "read_and_ignore":
+        stamp_label, stamp_tone = f"FYI ONLY · {max(70, 100 - pct)}%", "settled"
+    elif mode == "dispute_reply":
+        stamp_label, stamp_tone = f"DISPUTE THIS · {pct}%", "dispute"
+    else:
+        stamp_label, stamp_tone = f"ACTION NEEDED · {pct}%", "action"
+
+    urgency_pip = min(5, max(1, int(round(prism.get("urgency", 2.0) + 1))))
+
+    return {
+        "id": f"live-{doc_hash}",
+        "filename": first_name,
+        "page_count": page_count,
+        "verdict": {
+            "stamp_label": stamp_label,
+            "stamp_tone": stamp_tone,
+            "urgency": urgency_pip,
+            "due": decoded.get("due", "No deadline"),
+            "category": decoded.get("category", prism.get("category", "Notice")),
+            "headline": decoded.get("headline", "Here is what this document actually asks for."),
+            "extracted_markdown": combined_md,
+            "highlight_text": decoded.get("highlight_text", ""),
+            "summary": decoded.get("summary", []),
+            "checklist": decoded.get("checklist", []),
+            "escalation": decoded.get("escalation", ""),
+            "replies": decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
+            "parents_en": decoded.get("parents_en", {}),
+            "prism_raw": prism,
+        },
+    }
+
+
+class ParentsRequest(BaseModel):
+    doc_id: str
+    language_code: str = "hi-IN"
+    status_pill: str
+    what_it_is: str
+    next_steps: list[str]
+    voice_script: str = ""
+
+
+@app.post("/api/parents/translate")
+async def parents_translate(req: ParentsRequest) -> dict[str, Any]:
+    cache_key = (req.doc_id, req.language_code)
+    if cache_key in _translate_cache:
+        return {**_translate_cache[cache_key], "cached": True}
+
+    sample = SAMPLE_MAP.get(req.doc_id)
+    if sample and req.language_code == "hi-IN" and sample["verdict"].get("parents_hi"):
+        hi = sample["verdict"]["parents_hi"]
+        _translate_cache[cache_key] = hi
+        return {**hi, "cached": True}
+
+    if req.language_code not in LANG_CONFIG:
+        raise HTTPException(status_code=400, detail="Unsupported language")
+
+    status_t = await translate_mayura(req.status_pill, req.language_code)
+    what_t = await translate_mayura(req.what_it_is, req.language_code)
+    steps_t = [await translate_mayura(s, req.language_code) for s in req.next_steps[:2]]
+    script_src = req.voice_script or f"{req.what_it_is} {' '.join(req.next_steps[:2])}"
+    script_t = await translate_mayura(script_src, req.language_code)
+
+    result = {
+        "status_pill": status_t,
+        "what_it_is": what_t,
+        "next_steps": steps_t,
+        "voice_script": script_t,
+    }
+    _translate_cache[cache_key] = result
+    return {**result, "cached": False}
+
+
+class AudioRequest(BaseModel):
+    doc_id: str
+    language_code: str = "hi-IN"
+    text: str
+
+
+@app.post("/api/parents/audio")
+async def parents_audio(req: AudioRequest) -> dict[str, Any]:
+    cache_key = (req.doc_id, req.language_code)
+    if cache_key in _audio_cache:
+        return {**_audio_cache[cache_key], "cached": True}
+
+    try:
+        res = await synthesize_bulbul_v4_pro(req.text, req.language_code)
+    except Exception as e:
+        raise HTTPException(
+            status_code=502,
+            detail={"code": "audio_failed", "title": "Couldn't load voice note", "body": f"Your summary is safe. Try again in a moment. ({e})"},
+        )
+    _audio_cache[cache_key] = res
+    return {**res, "cached": False}
