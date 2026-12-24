@@ -93,8 +93,6 @@ export default function App() {
   const [doc, setDoc] = useState<DocRecord | null>(null);
   const [checklist, setChecklist] = useState<ChecklistStep[]>([]);
   const [replyTone, setReplyTone] = useState<ReplyTone>('firm');
-  const [editingReply, setEditingReply] = useState(false);
-  const [customReply, setCustomReply] = useState<string | null>(null);
   const [copied, setCopied] = useState<'reply' | 'wa' | null>(null);
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
@@ -146,8 +144,6 @@ export default function App() {
     setDoc(record);
     setChecklist(record.verdict.checklist.map((c) => ({ ...c })));
     setReplyTone('firm');
-    setEditingReply(false);
-    setCustomReply(null);
     setSourceTab('original');
     setMobileTab('verdict');
     setCurrentPage(1);
@@ -357,8 +353,7 @@ export default function App() {
       ? `Already done: ${doneList}.`
       : `Progress so far: I have completed ${doneList}. Next on my end: ${leftList}.`;
   })();
-  const autoReplyText = syncNote ? `${baseReply}\n\n${syncNote}` : baseReply;
-  const replyText = customReply !== null ? customReply : autoReplyText;
+  const replyText = syncNote ? `${baseReply}\n\n${syncNote}` : baseReply;
   const replyWordCount = replyText.trim() ? replyText.trim().split(/\s+/).length : 0;
 
   const effectiveParentsData = (() => {
@@ -1051,8 +1046,8 @@ export default function App() {
                 )}
               </div>
 
-              {/* Reply Composer v2 (3-zone card, inline edit, live sync strip, channel-smart actions) */}
-              <div className="flex flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              {/* Reply Composer v2 (3-zone card, live sync strip, channel-smart actions) */}
+              <div className="flex shrink-0 flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                 {/* Header Zone */}
                 <div className="flex items-center justify-between gap-2 border-b border-[var(--color-tray)] px-4 py-3">
                   <div className="flex flex-col gap-0.5">
@@ -1065,7 +1060,7 @@ export default function App() {
                       </span>
                     ) : (
                       <span className="text-[11px] text-[var(--color-ink-subtle)]">
-                        Ready to customize
+                        Ready to send
                       </span>
                     )}
                   </div>
@@ -1075,11 +1070,7 @@ export default function App() {
                         key={t}
                         type="button"
                         aria-pressed={replyTone === t}
-                        onClick={() => {
-                          setReplyTone(t);
-                          setCustomReply(null);
-                          setEditingReply(false);
-                        }}
+                        onClick={() => setReplyTone(t)}
                         className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[11.5px] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:text-[12px] ${
                           replyTone === t
                             ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
@@ -1094,71 +1085,15 @@ export default function App() {
 
                 {/* Body Zone */}
                 <div className="flex flex-col gap-2.5 bg-[var(--color-desk)] px-4 py-3">
-                  {editingReply ? (
-                    <div className="flex flex-col gap-1.5">
-                      <textarea
-                        aria-label="Edit reply draft"
-                        value={replyText}
-                        onChange={(e) => setCustomReply(e.target.value)}
-                        rows={4}
-                        autoFocus
-                        className="w-full resize-y rounded-[8px] border border-[var(--color-brand)] bg-white px-3 py-2 text-[13px] leading-[20px] text-[var(--color-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/20"
-                      />
-                      <div className="flex items-center justify-end gap-3 text-[11.5px]">
-                        {customReply !== null && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCustomReply(null);
-                              setEditingReply(false);
-                            }}
-                            className="cursor-pointer font-medium text-[var(--color-ink-subtle)] underline hover:text-[var(--color-ink)]"
-                          >
-                            Reset to auto
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setEditingReply(false)}
-                          className="cursor-pointer font-semibold text-[var(--color-brand)]"
-                        >
-                          Done
-                        </button>
-                      </div>
+                  <p className="whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]">
+                    {baseReply}
+                  </p>
+                  {syncNote && (
+                    <div className="rounded-[6px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2.5 py-1.5">
+                      <span className="break-words text-[12px] leading-[17px] text-[var(--color-settled)]">
+                        {syncNote}
+                      </span>
                     </div>
-                  ) : (
-                    <>
-                      <p
-                        onClick={() => setEditingReply(true)}
-                        className="cursor-text whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]"
-                      >
-                        {customReply !== null ? customReply : baseReply}
-                      </p>
-                      {customReply === null && syncNote ? (
-                        <div className="flex items-start justify-between gap-2 rounded-[6px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2.5 py-1.5">
-                          <span className="break-words text-[12px] leading-[17px] text-[var(--color-settled)]">
-                            {syncNote}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setEditingReply(true)}
-                            className="shrink-0 cursor-pointer text-[11px] font-medium text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
-                          >
-                            Edit
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => setEditingReply(true)}
-                            className="cursor-pointer text-[11.5px] font-medium text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
-                          >
-                            {customReply !== null ? 'Edited · Edit' : 'Tap to edit'}
-                          </button>
-                        </div>
-                      )}
-                    </>
                   )}
                 </div>
 
