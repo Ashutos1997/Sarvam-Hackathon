@@ -98,6 +98,7 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
   const [currentPage, setCurrentPage] = useState(1);
   const [escalationOpen, setEscalationOpen] = useState(false);
+  const [showReplyOnFyi, setShowReplyOnFyi] = useState(false);
   const [highlightActive, setHighlightActive] = useState(true);
   const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
@@ -149,6 +150,7 @@ export default function App() {
     setMobileTab('verdict');
     setCurrentPage(1);
     setEscalationOpen(false);
+    setShowReplyOnFyi(false);
     setHighlightActive(true);
     setParentsOpen(false);
     setParentsData(null);
@@ -1075,103 +1077,148 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Reply Composer v2 (3-zone card, live sync strip, channel-smart actions) */}
-              <div className="flex shrink-0 flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                {/* Header Zone */}
-                <div className="flex items-center justify-between gap-2 border-b border-[var(--color-tray)] px-4 py-3">
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-[13.5px] font-semibold text-[var(--color-ink)]">
-                      Reply
-                    </span>
-                    {doneCount > 0 ? (
-                      <span className="text-[11px] font-medium text-[var(--color-brand)]">
-                        {allDone ? 'Synced · All done' : `Synced · ${doneCount}/${checklist.length} done`}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-[var(--color-ink-subtle)]">
-                        Ready to send
-                      </span>
+              {/* Smart Bottom Card: Calm closure on FYI/paid bills, full Reply Composer on disputes/actions */}
+              {doc.verdict.stamp_tone === 'settled' && !showReplyOnFyi ? (
+                <div className="flex shrink-0 flex-col gap-3">
+                  <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3.5">
+                      <Thappa mood="settled" size={38} className="animate-thappa-stamp shrink-0" />
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[14px] font-semibold text-[var(--color-settled)]">
+                          All clear — nothing to send.
+                        </span>
+                        <span className="text-[12.5px] text-[var(--color-ink-muted)]">
+                          No dispute or email reply needed for this notice.
+                        </span>
+                      </div>
+                    </div>
+                    <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="w-full sm:w-fit">
+                      Settle another
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
+                    <span>Informational guide, not legal or financial advice.</span>
+                    {baseReply && (
+                      <button
+                        type="button"
+                        onClick={() => setShowReplyOnFyi(true)}
+                        className="cursor-pointer font-medium text-[var(--color-ink-muted)] underline underline-offset-2 hover:text-[var(--color-ink)]"
+                      >
+                        Need to write a reply anyway? Show
+                      </button>
                     )}
                   </div>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]" role="group" aria-label="Reply tone">
-                    {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
-                      <button
-                        key={t}
-                        type="button"
-                        aria-pressed={replyTone === t}
-                        onClick={() => setReplyTone(t)}
-                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[11.5px] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:text-[12px] ${
-                          replyTone === t
-                            ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
-                            : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-                        }`}
-                      >
-                        {t === 'whatsapp' ? 'WhatsApp' : t === 'polite' ? 'Polite' : 'Firm'}
-                      </button>
-                    ))}
-                  </div>
                 </div>
+              ) : (
+                <>
+                  {/* Reply Composer v2 (3-zone card, live sync strip, channel-smart actions) */}
+                  <div className="flex shrink-0 flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                    {/* Header Zone */}
+                    <div className="flex items-center justify-between gap-2 border-b border-[var(--color-tray)] px-4 py-3">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[13.5px] font-semibold text-[var(--color-ink)]">
+                          Reply
+                        </span>
+                        {doneCount > 0 ? (
+                          <span className="text-[11px] font-medium text-[var(--color-brand)]">
+                            {allDone ? 'Synced · All done' : `Synced · ${doneCount}/${checklist.length} done`}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-[var(--color-ink-subtle)]">
+                            Ready to send
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]" role="group" aria-label="Reply tone">
+                        {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            aria-pressed={replyTone === t}
+                            onClick={() => setReplyTone(t)}
+                            className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[11.5px] transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:text-[12px] ${
+                              replyTone === t
+                                ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
+                                : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                            }`}
+                          >
+                            {t === 'whatsapp' ? 'WhatsApp' : t === 'polite' ? 'Polite' : 'Firm'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
 
-                {/* Body Zone */}
-                <div className="flex flex-col gap-2.5 bg-[var(--color-desk)] px-4 py-3">
-                  <p className="whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]">
-                    {baseReply}
-                  </p>
-                  {syncNote && (
-                    <div className="rounded-[6px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2.5 py-1.5">
-                      <span className="break-words text-[12px] leading-[17px] text-[var(--color-settled)]">
-                        {syncNote}
+                    {/* Body Zone */}
+                    <div className="flex flex-col gap-2.5 bg-[var(--color-desk)] px-4 py-3">
+                      <p className="whitespace-pre-line break-words text-[13px] leading-[20px] text-[var(--color-ink)]">
+                        {baseReply}
+                      </p>
+                      {syncNote && (
+                        <div className="rounded-[6px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2.5 py-1.5">
+                          <span className="break-words text-[12px] leading-[17px] text-[var(--color-settled)]">
+                            {syncNote}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Footer Action Bar */}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] bg-white px-4 py-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
+                          {copied === 'reply' ? (
+                            <Check size={14} weight="bold" className="animate-check-pop" />
+                          ) : (
+                            <Copy size={14} />
+                          )}
+                          <span>{copied === 'reply' ? 'Copied' : 'Copy reply'}</span>
+                        </Button>
+                        {replyTone === 'whatsapp' ? (
+                          <a
+                            href={`https://wa.me/?text=${encodeURIComponent(replyText)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
+                          >
+                            <WhatsappLogo size={14} />
+                            <span className="hidden sm:inline">Open WhatsApp</span>
+                            <span className="sm:hidden">WhatsApp</span>
+                          </a>
+                        ) : (
+                          doc.verdict.recipient_email && (
+                            <a
+                              href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
+                                doc.verdict.reply_subject || ''
+                              )}&body=${encodeURIComponent(replyText)}`}
+                              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
+                            >
+                              <EnvelopeSimple size={14} />
+                              <span className="hidden sm:inline">Open in email</span>
+                              <span className="sm:hidden">Email</span>
+                            </a>
+                          )
+                        )}
+                      </div>
+                      <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                        {replyWordCount} words<span className="hidden sm:inline"> · Ready</span>
                       </span>
                     </div>
-                  )}
-                </div>
+                  </div>
 
-                {/* Footer Action Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] bg-white px-4 py-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button variant="primary" size="sm" onClick={() => copyText(replyText, 'reply')}>
-                      {copied === 'reply' ? (
-                        <Check size={14} weight="bold" className="animate-check-pop" />
-                      ) : (
-                        <Copy size={14} />
-                      )}
-                      <span>{copied === 'reply' ? 'Copied' : 'Copy reply'}</span>
-                    </Button>
-                    {replyTone === 'whatsapp' ? (
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(replyText)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
+                    <span>Informational guide, not legal or financial advice.</span>
+                    {doc.verdict.stamp_tone === 'settled' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowReplyOnFyi(false)}
+                        className="cursor-pointer font-medium text-[var(--color-ink-muted)] underline underline-offset-2 hover:text-[var(--color-ink)]"
                       >
-                        <WhatsappLogo size={14} />
-                        <span className="hidden sm:inline">Open WhatsApp</span>
-                        <span className="sm:hidden">WhatsApp</span>
-                      </a>
-                    ) : (
-                      doc.verdict.recipient_email && (
-                        <a
-                          href={`mailto:${doc.verdict.recipient_email}?subject=${encodeURIComponent(
-                            doc.verdict.reply_subject || ''
-                          )}&body=${encodeURIComponent(replyText)}`}
-                          className="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--color-line)] bg-white px-3 py-2 text-[13px] font-medium text-[var(--color-ink)] transition-all duration-150 hover:bg-[var(--color-tray)] active:scale-[0.98]"
-                        >
-                          <EnvelopeSimple size={14} />
-                          <span className="hidden sm:inline">Open in email</span>
-                          <span className="sm:hidden">Email</span>
-                        </a>
-                      )
+                        Hide reply
+                      </button>
                     )}
                   </div>
-                  <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
-                    {replyWordCount} words<span className="hidden sm:inline"> · Ready</span>
-                  </span>
-                </div>
-              </div>
-
-              <span className="text-[12px] text-[var(--color-ink-subtle)]">
-                Informational guide, not legal or financial advice.
-              </span>
+                </>
+              )}
             </section>
           </div>
         </main>
