@@ -23,6 +23,59 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ---
 
+## Target Audiences
+
+- **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
+- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (`Bulbul v4 Pro`) structured as *what it is → pay/wait reassurance → next step*.
+
+---
+
+## Positioning Maps
+
+*Interactive version: [niptara_positioning_map.html](./niptara_positioning_map.html)*
+
+### 1. Audience × Closure
+
+```mermaid
+quadrantChart
+    title Audience vs Closure
+    x-axis Chat / Q&A --> Verdict & Closure
+    y-axis Lawyers / Enterprise --> Consumers & Parents
+    quadrant-1 Winning zone
+    quadrant-2 Q&A only
+    quadrant-3 Literal tools
+    quadrant-4 Pro / B2B
+    Niptara: [0.90, 0.89]
+    "ChatGPT / Claude": [0.14, 0.79]
+    "LegalAware / Kanoon-AI": [0.32, 0.68]
+    "PDF Translators": [0.13, 0.45]
+    "JuniorLawyer / NyayaAI": [0.65, 0.27]
+    "Vidur AI / Lexlegis": [0.73, 0.18]
+    "Enterprise Notice CLMs": [0.84, 0.11]
+```
+
+### 2. India × Domain Depth
+
+```mermaid
+quadrantChart
+    title India vs Domain Depth
+    x-axis English / Literal --> Colloquial Indic + Voice
+    y-axis Generic / Untailored --> Regulator-Aware (IRDAI / RBI)
+    quadrant-1 Sarvam moat
+    quadrant-2 English legal
+    quadrant-3 Untailored
+    quadrant-4 Literal Indic
+    Niptara: [0.91, 0.90]
+    "Enterprise Notice CLMs": [0.16, 0.78]
+    "Vidur AI / Lexlegis": [0.29, 0.84]
+    "JuniorLawyer / NyayaAI": [0.68, 0.74]
+    "LegalAware / Kanoon-AI": [0.35, 0.63]
+    "ChatGPT / Claude": [0.38, 0.21]
+    "PDF Translators": [0.59, 0.13]
+```
+
+---
+
 ## Sarvam AI Pipeline (5 Products)
 
 | Stage | Sarvam Product | Endpoint | Notes |
