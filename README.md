@@ -104,7 +104,7 @@ quadrantChart
 quadrantChart
     title India vs Domain Depth
     x-axis English / Literal --> Colloquial Indic + Voice
-    y-axis Generic / Untailored --> Regulator-Aware (IRDAI / RBI)
+    y-axis Generic / Untailored --> Regulator-Aware IRDAI / RBI
     quadrant-1 Sarvam moat
     quadrant-2 English legal
     quadrant-3 Untailored
