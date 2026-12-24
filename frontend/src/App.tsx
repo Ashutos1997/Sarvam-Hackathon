@@ -398,46 +398,27 @@ export default function App() {
         </header>
       )}
 
-      {/* S1 · Landing Desk (Architectural 3-band desktop · stacked mobile) */}
+      {/* S1 · Landing Desk (Centered 700px editorial stack · desktop & mobile unified) */}
       {screen === 'landing' && (
-        <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col">
-          {/* Quiet floating top edge (desktop) — no border, no box, no pills */}
-          <div className="mx-auto hidden w-full max-w-[1160px] shrink-0 items-center justify-between px-10 pt-7 md:flex">
-            <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
-              <NiptaraLogo size={30} />
-            </button>
-            <div className="flex items-center gap-2 text-[12.5px] text-[var(--color-ink-subtle)]">
-              <span>Powered by</span>
-              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[12px] w-auto opacity-85" />
-            </div>
-          </div>
+        <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col justify-between">
+          <div className="hidden h-6 shrink-0 md:block" aria-hidden="true" />
 
-          {/* Center focal band */}
-          <main className="mx-auto flex w-full max-w-[1160px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:justify-between md:gap-14 md:px-10 md:py-4">
-            {/* Left editorial hero */}
-            <div className="animate-fade-rise stagger-1 flex w-full flex-col gap-5 md:w-[48%] md:max-w-[490px]">
-              <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer md:hidden">
+          <main className="mx-auto flex w-full max-w-[700px] flex-1 flex-col justify-center px-5 py-6 md:items-center md:px-0 md:py-4">
+            {/* Hero cluster */}
+            <div className="animate-fade-rise stagger-1 flex w-full flex-col gap-3.5 pb-6 md:items-center md:pb-8 md:text-center">
+              <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
                 <NiptaraLogo size={28} />
               </button>
 
-              <div className="flex flex-col gap-3">
-                <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[56px] md:leading-[1.06]">
-                  Stop putting off scary paperwork.
-                </h1>
-                <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16.5px] md:leading-[25px]">
-                  Drop any notice. Get the verdict &amp; reply in 15s.
-                </p>
-                <div className="flex items-center gap-2.5 pt-1 text-[12.5px] font-medium text-[var(--color-ink-subtle)]">
-                  <span>Upload</span>
-                  <span aria-hidden="true" className="text-[var(--color-ink-subtle)]">→</span>
-                  <span>Verdict</span>
-                  <span aria-hidden="true" className="text-[var(--color-ink-subtle)]">→</span>
-                  <span>Reply</span>
-                </div>
-              </div>
+              <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[52px] md:leading-[55px]">
+                Stop putting off scary paperwork.
+              </h1>
+              <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16px] md:leading-[24px]">
+                Drop any notice. Get the verdict &amp; reply in 15s.
+              </p>
 
               {inlineError && (
-                <div role="alert" className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
+                <div role="alert" className="mt-1 flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-left text-[13px]">
                   <WarningCircle size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--color-action)]" />
                   <div className="flex-1">
                     <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
@@ -453,146 +434,109 @@ export default function App() {
                   </button>
                 </div>
               )}
+            </div>
 
-              {/* Mobile dropzone */}
-              <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
-                <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#CBD5E1] bg-white px-[18px] py-[22px] text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.035)]">
-                  <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
-                    Take a photo
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="cursor-pointer text-[13.5px] font-medium text-[var(--color-ink)] underline"
-                  >
-                    Upload PDF or gallery image
-                  </button>
-                  <span className="font-mono-num text-[11.5px] text-[var(--color-ink-subtle)]">
-                    Up to 5 pages · 10 MB max
-                  </span>
-                </div>
-              </div>
-
-              {/* Mobile stacked sample cards */}
-              <div id="samples" className="flex w-full flex-col gap-2.5 pt-2 md:hidden">
-                <span className="text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
-                  Try a sample
+            {/* Mobile dropzone */}
+            <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
+              <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#CBD5E1] bg-white px-[18px] py-[22px] text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.035)]">
+                <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
+                  Take a photo
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="cursor-pointer text-[13.5px] font-medium text-[var(--color-ink)] underline"
+                >
+                  Upload PDF or gallery image
+                </button>
+                <span className="font-mono-num text-[11.5px] text-[var(--color-ink-subtle)]">
+                  Up to 5 pages · 10 MB max
                 </span>
-                <div className="flex flex-col gap-2">
-                  {samples.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => openDoc(s)}
-                      className="flex w-full cursor-pointer flex-col gap-[3px] rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-[11px] text-left transition-all duration-150 active:scale-[0.99] active:border-[var(--color-brand)]"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <SampleIcon id={s.id} />
-                          <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
-                            {s.title || s.filename}
-                          </span>
-                        </div>
-                        <span
-                          className={`font-mono-num shrink-0 text-[12px] font-medium ${
-                            s.meta === 'FYI' ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink)]'
-                          }`}
-                        >
-                          {s.meta}
-                        </span>
-                      </div>
-                      <span className="truncate text-[12px] text-[var(--color-ink-subtle)]">
-                        {s.subtitle}
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </div>
             </div>
 
-            {/* Right dropzone framed in rich Deep Pine desk mat (desktop) */}
-            <div className="animate-fade-rise stagger-2 hidden w-full max-w-[480px] flex-col items-center gap-3 md:flex md:w-[47%]">
-              <div className="pine-desk-mat relative w-full rounded-[16px] p-5 shadow-[0_18px_42px_rgba(20,51,38,0.16)]">
-                {/* Hairline corner registration marks */}
-                <span aria-hidden="true" className="pointer-events-none absolute left-2.5 top-2.5 h-3 w-3 border-l border-t border-white/25" />
-                <span aria-hidden="true" className="pointer-events-none absolute right-2.5 top-2.5 h-3 w-3 border-r border-t border-white/25" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 border-b border-l border-white/25" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 right-2.5 h-3 w-3 border-b border-r border-white/25" />
-                <div
-                  role="button"
-                  tabIndex={0}
-                  aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 10 MB max."
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  onDragOver={(e) => {
+            {/* Desktop crisp white dropzone (matches Paper 1:1) */}
+            <div className="animate-fade-rise stagger-2 hidden w-full flex-col items-center md:flex">
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 10 MB max."
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    setDragOver(true);
-                  }}
-                  onDragLeave={() => setDragOver(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setDragOver(false);
-                    handleFiles(e.dataTransfer.files);
-                  }}
-                  onClick={() => fileInputRef.current?.click()}
-                  className={`group relative z-10 flex h-[324px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[12px] border border-dashed px-8 text-center transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[#6FD39C] focus-visible:outline-offset-2 ${
-                    dragOver
-                      ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5] shadow-[0_12px_30px_rgba(0,0,0,0.2)]'
-                      : 'border-[#CBD5E1] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.14)] hover:border-[var(--color-brand)]'
-                  }`}
-                >
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setDragOver(true);
+                }}
+                onDragLeave={() => setDragOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  handleFiles(e.dataTransfer.files);
+                }}
+                onClick={() => fileInputRef.current?.click()}
+                className={`group flex h-[256px] w-full cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                  dragOver
+                    ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5]'
+                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]'
+                }`}
+              >
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)] transition-transform duration-200 ${
+                  className={`flex h-14 w-14 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] transition-transform duration-200 ${
                     dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
                   }`}
                 >
-                  <Thappa mood="idle" size={46} />
+                  <Thappa mood="idle" size={40} />
                 </div>
-                <div className="flex flex-col items-center gap-1.5">
-                  <span className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+                <div className="flex flex-col items-center gap-1">
+                  <span className="text-[16.5px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
                     Drop your PDF or photos
                   </span>
-                  <span className="text-[13.5px] text-[var(--color-ink-muted)]">
+                  <span className="text-[13px] text-[var(--color-ink-subtle)]">
                     PDF, JPG, or PNG · Up to 5 pages · 10 MB max
                   </span>
                 </div>
-                <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                <div onClick={(e) => e.stopPropagation()}>
                   <Button variant="primary" size="md" onClick={() => fileInputRef.current?.click()}>
                     Choose files
                   </Button>
                 </div>
               </div>
-              </div>
-              <div className="flex items-center gap-1.5 text-[12.5px] text-[var(--color-ink-subtle)]">
-                <LockSimple size={13} />
+
+              <div className="flex items-center gap-1.5 pb-10 pt-3 text-[12px] text-[var(--color-ink-subtle)]">
+                <LockSimple size={13} aria-hidden="true" />
                 <span>Deleted right after decoding. Nothing is stored.</span>
               </div>
             </div>
-          </main>
 
-          {/* Bottom band (desktop): 4-column sample shelf */}
-          <section className="animate-fade-rise stagger-3 mx-auto hidden w-full max-w-[1160px] shrink-0 flex-col gap-3 px-10 pb-5 md:flex">
-            <span className="text-[12.5px] font-semibold text-[var(--color-ink-subtle)]">
-              Try a sample
-            </span>
-            <div className="grid grid-cols-4 gap-3.5">
-              {samples.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => openDoc(s)}
-                  className="group flex cursor-pointer flex-col gap-1.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-all duration-150 hover:-translate-y-[2px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] active:translate-y-0 active:scale-[0.99]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
+            {/* Samples: stacked on mobile, 2x2 grid on desktop */}
+            <section id="samples" className="animate-fade-rise stagger-3 flex w-full flex-col gap-3 pt-5 md:pt-0">
+              <span className="text-[12px] font-semibold text-[var(--color-ink-subtle)]">
+                Try a sample
+              </span>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2 md:gap-3">
+                {samples.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => openDoc(s)}
+                    className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)] active:translate-y-0 active:scale-[0.99]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <SampleIcon id={s.id} />
-                      <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
-                        {s.title || s.filename}
-                      </span>
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate text-[13px] font-semibold text-[var(--color-ink)]">
+                          {s.title || s.filename}
+                        </span>
+                        <span className="truncate text-[11.5px] text-[var(--color-ink-subtle)]">
+                          {s.tag
+                            ? s.tag.charAt(0) + s.tag.slice(1).toLowerCase()
+                            : s.subtitle}
+                        </span>
+                      </div>
                     </div>
                     <span
                       className={`font-mono-num shrink-0 text-[12px] font-medium ${
@@ -601,23 +545,19 @@ export default function App() {
                     >
                       {s.meta}
                     </span>
-                  </div>
-                  <span className="truncate text-[12px] text-[var(--color-ink-subtle)]">
-                    {s.subtitle}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </section>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </main>
 
           {/* Whisper footer */}
-          <footer className="mx-auto flex w-full max-w-[1160px] shrink-0 items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
+          <footer className="mx-auto flex w-full max-w-[1280px] shrink-0 items-center justify-between border-t border-[var(--color-line)] px-5 py-3.5 text-[12px] text-[var(--color-ink-subtle)] md:px-10">
             <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
             <span className="sm:hidden">Not stored after decode</span>
-            <span className="hidden sm:inline">Zero-credit demo samples · Live PDF upload ready</span>
-            <div className="flex items-center gap-1.5 md:hidden">
+            <div className="flex items-center gap-[7px]">
               <span>Powered by</span>
-              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto opacity-85" />
+              <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[12px] w-auto opacity-85" />
             </div>
           </footer>
         </div>
@@ -1019,7 +959,7 @@ export default function App() {
               </div>
 
               {/* Reply Draft */}
-              <div className="flex flex-col gap-2.5 rounded-[12px] bg-[var(--color-tray)] p-4">
+              <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
                 <div className="flex items-center justify-between">
                   <span className="text-[13px] font-semibold text-[var(--color-ink)]">
                     Reply
