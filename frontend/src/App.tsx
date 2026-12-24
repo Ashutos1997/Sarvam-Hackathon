@@ -287,7 +287,7 @@ export default function App() {
 
       {/* Minimal logo-free utility bar (S2 & S3 only — S1 is headerless) */}
       {screen === 'scanning' && !overlayError && (
-        <header className="flex items-center justify-end bg-white px-5 py-4 md:px-8">
+        <header className="flex items-center justify-end bg-[var(--color-desk)] px-5 py-4 md:px-8">
           <button
             type="button"
             onClick={() => {
@@ -301,7 +301,7 @@ export default function App() {
         </header>
       )}
       {screen === 'verdict' && doc && (
-        <header className="flex items-center justify-between bg-white px-5 py-3.5 md:px-8 md:py-4">
+        <header className="flex items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-desk)] px-5 py-3.5 md:px-8 md:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -467,7 +467,7 @@ export default function App() {
 
       {/* S2 · Scanning State */}
       {screen === 'scanning' && (
-        <main className="animate-fade-rise relative flex flex-1 flex-col items-center justify-center bg-white px-5 py-12">
+        <main className="animate-fade-rise desk-grid relative flex flex-1 flex-col items-center justify-center px-5 py-12">
           <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
             <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
               <div className="flex items-center justify-between">
@@ -560,7 +560,7 @@ export default function App() {
 
       {/* S3 · Verdict & Closure Split-Desk */}
       {screen === 'verdict' && doc && (
-        <main className="animate-fade-rise flex flex-1 flex-col bg-white">
+        <main className="animate-fade-rise flex flex-1 flex-col bg-[var(--color-desk)]">
           {/* Mobile segmented tabs */}
           <div className="border-b border-[var(--color-line)] px-4 py-2.5 md:hidden">
             <div className="flex gap-1 rounded-[8px] bg-[var(--color-tray)] p-1">
@@ -702,7 +702,7 @@ export default function App() {
 
             {/* Right Verdict & Closure Pane */}
             <section
-              className={`flex-1 flex-col gap-5 bg-white px-5 py-6 md:flex md:px-10 ${
+              className={`flex-1 flex-col gap-5 bg-[var(--color-desk)] px-5 py-6 md:flex md:px-10 ${
                 mobileTab === 'verdict' ? 'flex' : 'hidden'
               }`}
             >
