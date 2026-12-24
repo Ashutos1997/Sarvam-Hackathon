@@ -78,42 +78,51 @@ async def _async_sleep(sec: float) -> None:
 def _extract_pages_from_results(payload: dict[str, Any]) -> list[str]:
     """Extract clean human-readable markdown/text per page from Document AI results.
 
-    Never returns raw JSON or signed S3 URLs.
+    Verified schema: payload["documents"][i]["pages"][j]["blocks"][k]["text"].
+    Never returns raw JSON or signed S3 URLs (`source_file`).
     """
     if isinstance(payload.get("markdown"), str) and payload["markdown"].strip():
         return [payload["markdown"].strip()]
     if isinstance(payload.get("text"), str) and payload["text"].strip():
         return [payload["text"].strip()]
 
-    # Sarvam Document AI may return top-level `pages` or nested `results.pages`
-    pages_obj = payload.get("pages")
-    if not pages_obj and isinstance(payload.get("results"), dict):
-        pages_obj = payload["results"].get("pages")
-    if not pages_obj and isinstance(payload.get("results"), list):
-        pages_obj = payload["results"]
+    pages_obj: list[Any] = []
+    documents = payload.get("documents")
+    if isinstance(documents, list):
+        for doc in documents:
+            if isinstance(doc, dict) and isinstance(doc.get("pages"), list):
+                pages_obj.extend(doc["pages"])
+
+    if not pages_obj:
+        raw_pages = payload.get("pages")
+        if not raw_pages and isinstance(payload.get("results"), dict):
+            raw_pages = payload["results"].get("pages")
+        if not raw_pages and isinstance(payload.get("results"), list):
+            raw_pages = payload["results"]
+        if isinstance(raw_pages, list):
+            pages_obj = raw_pages
 
     extracted: list[str] = []
-    if isinstance(pages_obj, list):
-        for p in pages_obj:
-            if isinstance(p, str) and p.strip():
-                extracted.append(p.strip())
-                continue
-            if not isinstance(p, dict):
-                continue
-            direct = p.get("markdown") or p.get("md") or p.get("text")
-            if isinstance(direct, str) and direct.strip():
-                extracted.append(direct.strip())
-                continue
-            blocks = p.get("blocks")
-            if isinstance(blocks, list):
-                block_texts = [
-                    str(b.get("markdown") or b.get("md") or b.get("text") or "").strip()
-                    for b in blocks
-                    if isinstance(b, dict)
-                ]
-                joined = "\n\n".join(t for t in block_texts if t)
-                if joined:
-                    extracted.append(joined)
+    for p in pages_obj:
+        if isinstance(p, str) and p.strip():
+            extracted.append(p.strip())
+            continue
+        if not isinstance(p, dict):
+            continue
+        direct = p.get("markdown") or p.get("md") or p.get("text")
+        if isinstance(direct, str) and direct.strip():
+            extracted.append(direct.strip())
+            continue
+        blocks = p.get("blocks")
+        if isinstance(blocks, list):
+            block_texts = [
+                str(b.get("markdown") or b.get("md") or b.get("text") or "").strip()
+                for b in blocks
+                if isinstance(b, dict)
+            ]
+            joined = "\n\n".join(t for t in block_texts if t)
+            if joined:
+                extracted.append(joined)
     return extracted
 
 
