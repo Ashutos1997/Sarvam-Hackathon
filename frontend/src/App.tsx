@@ -421,11 +421,8 @@ export default function App() {
               </button>
 
               <div className="flex flex-col gap-3">
-                <h1 className="font-serif-display text-[38px] font-medium leading-[1.06] tracking-[-0.025em] text-[var(--color-ink)] md:text-[56px]">
-                  Stop putting off{' '}
-                  <span className="italic text-[var(--color-brand)] underline decoration-[#6FD39C]/80 decoration-2 underline-offset-[6px]">
-                    scary paperwork.
-                  </span>
+                <h1 className="font-serif-display text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[var(--color-ink)] md:text-[56px] md:leading-[1.06]">
+                  Stop putting off scary paperwork.
                 </h1>
                 <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[16.5px] md:leading-[25px]">
                   Drop any notice. Get the verdict &amp; reply in 15s.
