@@ -8,4 +8,6 @@ __pycache__/
 .vercel/
 node_modules/
 dist/
+*.tsbuildinfo
 .DS_Store
+sample_docs/
