@@ -139,15 +139,6 @@ export function SampleCard({
   subtitle: string;
   onClick: () => void;
 }) {
-  const iconBg =
-    tone === 'dispute'
-      ? 'bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]'
-      : tone === 'action'
-      ? 'bg-[var(--color-action-bg)] text-[var(--color-action)]'
-      : tone === 'settled'
-      ? 'bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
-      : 'bg-[var(--color-tray)] text-[var(--color-ink)]';
-
   const Icon =
     tone === 'dispute'
       ? FirstAidKit
@@ -161,25 +152,31 @@ export function SampleCard({
     <button
       type="button"
       onClick={onClick}
-      className="group flex w-full cursor-pointer items-start gap-3.5 rounded-[12px] border border-[var(--color-line)] bg-white px-[18px] py-4 text-left shadow-[0_1px_2px_rgba(22,32,56,0.03)] transition-all duration-150 hover:border-[#9BA9BF] hover:shadow-[0_2px_6px_rgba(22,32,56,0.06),0_8px_20px_rgba(22,32,56,0.05)] focus-visible:outline-2 focus-visible:outline-[#2A4B8D]"
+      className="group flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--color-line)] py-3 text-left transition-colors hover:bg-[var(--color-tray)]/60 focus-visible:outline-2 focus-visible:outline-[#2A4B8D] sm:px-1"
     >
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] ${iconBg}`}>
-        <Icon size={18} weight="regular" />
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-3">
+        <Icon
+          size={18}
+          weight="regular"
+          className="shrink-0 text-[var(--color-ink-muted)] transition-colors group-hover:text-[var(--color-ink)]"
+        />
+        <div className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-[14px] font-semibold text-[var(--color-ink)]">{title}</span>
-          <span className="font-mono-num shrink-0 text-[12px] font-semibold text-[var(--color-ink)]">
-            {meta}
-          </span>
+          <span className="truncate text-[12.5px] text-[var(--color-ink-muted)]">{subtitle}</span>
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[13px] text-[var(--color-ink-muted)]">{subtitle}</span>
-          <ArrowRight
-            size={14}
-            className="shrink-0 text-[var(--color-ink-subtle)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-ink)]"
-          />
-        </div>
+      </div>
+      <div className="flex shrink-0 items-center gap-2.5">
+        <span
+          className={`font-mono-num text-[12.5px] font-medium ${
+            meta === 'FYI' ? 'text-[var(--color-settled)]' : 'text-[var(--color-ink)]'
+          }`}
+        >
+          {meta}
+        </span>
+        <ArrowRight
+          size={14}
+          className="hidden text-[var(--color-ink-subtle)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-ink)] sm:block"
+        />
       </div>
     </button>
   );

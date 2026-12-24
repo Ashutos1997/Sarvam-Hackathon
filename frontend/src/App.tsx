@@ -285,102 +285,117 @@ export default function App() {
         onChange={(e) => handleFiles(e.target.files)}
       />
 
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--color-line)] bg-white px-5 py-3.5 md:px-10 md:py-4">
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={() => setScreen('landing')} className="cursor-pointer">
-            <NiptaraLogo size={screen === 'verdict' ? 26 : 28} />
+      {/* Minimal logo-free utility bar (S2 & S3 only — S1 is headerless) */}
+      {screen === 'scanning' && (
+        <header className="flex items-center justify-end bg-white px-5 py-4 md:px-8">
+          <button
+            type="button"
+            onClick={() => {
+              setOverlayError(null);
+              setScreen('landing');
+            }}
+            className="cursor-pointer text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+          >
+            Cancel
           </button>
-          {screen === 'verdict' && doc && (
-            <>
-              <span className="hidden h-4 w-px bg-[var(--color-line)] md:block" />
-              <button
-                type="button"
-                onClick={() => setScreen('landing')}
-                className="hidden cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] md:inline-flex"
-              >
-                <ArrowLeft size={14} /> New paper
-              </button>
-              <span className="font-mono-num hidden text-[12px] text-[var(--color-ink-subtle)] lg:inline">
-                {doc.filename}
-              </span>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-3">
-          {screen === 'landing' && (
-            <>
-              <a
-                href="#samples"
-                className="hidden text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline"
-              >
-                Samples
-              </a>
-              <div className="flex items-center gap-1.5 rounded-full border border-[var(--color-line)] bg-[var(--color-tray)] px-3 py-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-settled)]" />
-                <span className="text-[12px] font-medium text-[var(--color-ink-muted)]">Powered by</span>
-                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto" />
-              </div>
-            </>
-          )}
-          {screen === 'scanning' && (
+        </header>
+      )}
+      {screen === 'verdict' && doc && (
+        <header className="flex items-center justify-between bg-white px-5 py-3.5 md:px-8 md:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                setOverlayError(null);
-                setScreen('landing');
-              }}
-              className="cursor-pointer text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              onClick={() => setScreen('landing')}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-[14px] font-medium text-[var(--color-ink)] hover:text-[var(--color-ink-muted)]"
             >
-              Cancel
+              <ArrowLeft size={15} /> New paper
             </button>
-          )}
-          {screen === 'verdict' && (
-            <>
-              <StampBadge tone={allDone ? 'settled' : 'action'} label={allDone ? 'Settled ✓' : 'Pending'} dot />
-              <Button variant="secondary" size="sm" onClick={openParentsSheet}>
-                <Microphone size={14} weight="regular" />
-                <span className="hidden sm:inline">Share with parents</span>
-              </Button>
-            </>
-          )}
-        </div>
-      </header>
+            <span className="font-mono-num hidden truncate text-[12.5px] text-[var(--color-ink-subtle)] sm:inline">
+              {doc.filename}
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <StampBadge tone={allDone ? 'settled' : 'action'} label={allDone ? 'Settled' : 'Pending'} dot />
+            <Button variant="secondary" size="sm" onClick={openParentsSheet}>
+              <Microphone size={14} weight="regular" />
+              <span className="hidden sm:inline">Share with parents</span>
+            </Button>
+          </div>
+        </header>
+      )}
 
-      {/* S1 · Landing Desk */}
+      {/* S1 · Landing Desk (Option 1 — Headerless) */}
       {screen === 'landing' && (
-        <main className="flex flex-1 flex-col items-center px-5 py-10 md:px-12 md:py-14">
-          <div className="flex w-full max-w-[680px] flex-col items-center gap-7">
-            <div className="flex flex-col items-center gap-3 text-center">
-              <div className="flex items-center gap-2 rounded-full border border-[var(--color-line-strong)] bg-white px-3 py-1 shadow-[0_1px_2px_rgba(22,32,56,0.04)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-ink)]" />
-                <span className="font-mono-num text-[11px] font-semibold tracking-[0.03em] text-[var(--color-ink-muted)]">
-                  VERDICT · CHECKLIST · REPLY · PARENT AUDIO
-                </span>
+        <div className="flex flex-1 flex-col bg-white">
+          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-8 md:flex-row md:items-center md:gap-16 md:px-14 md:py-12">
+            {/* Left column: inline brand, headline, flat sample rows */}
+            <div className="flex w-full flex-col gap-6 md:w-[44%] md:max-w-[500px]">
+              <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
+                <NiptaraLogo size={28} />
+              </button>
+
+              <div className="flex flex-col gap-3">
+                <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.035em] text-[var(--color-ink)] md:text-[46px]">
+                  Stop putting off scary paperwork.
+                </h1>
+                <p className="text-[15px] leading-[24px] text-[var(--color-ink-muted)] md:text-[16px]">
+                  Drop a photo or PDF of any Indian notice, bill, or letter. Get a calm verdict, next steps, and a reply in 15 seconds.
+                </p>
               </div>
-              <h1 className="text-[32px] font-bold leading-[1.14] tracking-[-0.035em] text-[var(--color-ink)] md:text-[44px]">
-                Stop putting off scary paperwork.
-              </h1>
-              <p className="max-w-[540px] text-[15px] leading-[24px] text-[var(--color-ink-muted)] md:text-[16px]">
-                Drop a photo or PDF of any Indian notice, bill, or letter. Get the verdict, next steps, and reply in 15 seconds.
-              </p>
+
+              {inlineError && (
+                <div className="flex w-full items-start gap-3 rounded-[10px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
+                  <WarningCircle size={18} className="mt-0.5 shrink-0 text-[var(--color-action)]" />
+                  <div className="flex-1">
+                    <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
+                    <div className="text-[var(--color-ink)]">{inlineError.body}</div>
+                  </div>
+                  <button type="button" onClick={() => setInlineError(null)} className="cursor-pointer text-[var(--color-ink-muted)]">
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+
+              {/* Mobile dropzone sits above sample list */}
+              <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
+                <div className="flex w-full flex-col items-center gap-3 rounded-[14px] border border-dashed border-[#AEBAD0] bg-[var(--color-tray)] px-5 py-6 text-center">
+                  <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
+                    Take a photo
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="cursor-pointer text-[13.5px] font-medium text-[var(--color-ink)] underline"
+                  >
+                    Upload PDF or gallery image
+                  </button>
+                  <span className="font-mono-num text-[11.5px] text-[var(--color-ink-muted)]">
+                    Up to 5 pages · 10 MB max
+                  </span>
+                </div>
+              </div>
+
+              <div id="samples" className="flex w-full flex-col pt-1">
+                <span className="border-b border-[var(--color-line)] pb-2.5 text-[13px] font-semibold text-[var(--color-ink-muted)]">
+                  Try a sample
+                </span>
+                <div className="flex flex-col">
+                  {samples.map((s) => (
+                    <SampleCard
+                      key={s.id}
+                      tone={s.tone || 'neutral'}
+                      meta={s.meta || ''}
+                      title={s.title || s.filename}
+                      subtitle={s.subtitle || ''}
+                      onClick={() => openDoc(s)}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
 
-            {inlineError && (
-              <div className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
-                <WarningCircle size={18} className="mt-0.5 shrink-0 text-[var(--color-action)]" />
-                <div className="flex-1">
-                  <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
-                  <div className="text-[var(--color-ink)]">{inlineError.body}</div>
-                </div>
-                <button type="button" onClick={() => setInlineError(null)} className="cursor-pointer text-[var(--color-ink-muted)]">
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-
-            <div className="flex w-full flex-col items-center gap-3">
+            {/* Right column: generous desktop dropzone sheet */}
+            <div className="hidden flex-1 flex-col items-center gap-3.5 md:flex">
               <div
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -393,58 +408,49 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-3.5 rounded-[14px] border-[1.5px] border-dashed bg-white px-6 py-10 text-center shadow-[0_1px_3px_rgba(22,32,56,0.05),0_12px_32px_rgba(22,32,56,0.05)] transition-colors ${
-                  dragOver ? 'border-[var(--color-ink)] bg-[#FAFBFD]' : 'border-[#AEBAD0] hover:border-[var(--color-ink)]'
+                className={`flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center transition-colors ${
+                  dragOver
+                    ? 'border-[var(--color-ink)] bg-[#EEF2F7]'
+                    : 'border-[#B6C1D2] bg-[var(--color-tray)] hover:border-[var(--color-ink)]'
                 }`}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)]">
-                  <FileArrowUp size={24} className="text-[var(--color-ink)]" />
+                <FileArrowUp size={28} className="text-[var(--color-ink)]" />
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
+                    Drop your PDF or photos
+                  </span>
+                  <span className="text-[13.5px] text-[var(--color-ink-muted)]">
+                    PDF, JPG, or PNG · Up to 5 pages · 10 MB max
+                  </span>
                 </div>
-                <div className="hidden flex-col items-center gap-1 md:flex">
-                  <span className="text-[16px] font-semibold text-[var(--color-ink)]">Drop your PDF or photos here</span>
-                  <span className="text-[14px] font-medium text-[var(--color-ink)] underline">or browse files</span>
-                </div>
-                <div className="flex w-full flex-col items-center gap-2.5 md:hidden" onClick={(e) => e.stopPropagation()}>
-                  <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
-                    Take a photo
+                <div className="pt-1" onClick={(e) => e.stopPropagation()}>
+                  <Button variant="primary" size="md" onClick={() => fileInputRef.current?.click()}>
+                    Choose files
                   </Button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="cursor-pointer text-[13px] font-medium text-[var(--color-ink)] underline"
-                  >
-                    Upload PDF or gallery image
-                  </button>
                 </div>
-                <span className="font-mono-num text-[12px] text-[var(--color-ink-muted)]">
-                  PDF, JPG, or PNG · Up to 5 pages or photos · 10 MB max
-                </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[12px] text-[var(--color-ink-muted)]">
+              <div className="flex items-center gap-1.5 text-[12.5px] text-[var(--color-ink-subtle)]">
                 <LockSimple size={13} />
                 <span>Deleted right after decoding. Nothing is stored.</span>
               </div>
             </div>
+          </main>
 
-            <div id="samples" className="flex w-full flex-col gap-3 pt-2">
-              <span className="font-mono-num text-[11px] font-semibold tracking-[0.03em] text-[var(--color-ink-muted)]">
-                NO NOTICE HANDY? TRY A SAMPLE
-              </span>
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {samples.map((s) => (
-                  <SampleCard
-                    key={s.id}
-                    tone={s.tone || 'neutral'}
-                    meta={s.meta || ''}
-                    title={s.title || s.filename}
-                    subtitle={s.subtitle || ''}
-                    onClick={() => openDoc(s)}
-                  />
-                ))}
+          {/* Whisper footer */}
+          <footer className="mx-auto flex w-full max-w-[1280px] items-center justify-between border-t border-[var(--color-line)] px-5 py-4 text-[12px] text-[var(--color-ink-subtle)] md:px-14">
+            <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
+            <span className="sm:hidden">Not stored after decode</span>
+            <div className="flex items-center gap-5">
+              <a href="#samples" className="hidden text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] sm:inline">
+                How it works
+              </a>
+              <div className="flex items-center gap-1.5">
+                <span>Powered by</span>
+                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11px] w-auto opacity-85" />
               </div>
             </div>
-          </div>
-        </main>
+          </footer>
+        </div>
       )}
 
       {/* S2 · Scanning State */}
@@ -565,12 +571,14 @@ export default function App() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="flex gap-1 rounded-[8px] bg-[#E7ECF2] p-0.5">
+                <div className="flex gap-0.5 rounded-[8px] bg-[#E7ECF2] p-[3px]">
                   <button
                     type="button"
                     onClick={() => setSourceTab('original')}
-                    className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12px] font-semibold ${
-                      sourceTab === 'original' ? 'bg-white text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'
+                    className={`cursor-pointer rounded-[6px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
+                      sourceTab === 'original'
+                        ? 'bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
+                        : 'text-[var(--color-ink-muted)]'
                     }`}
                   >
                     Original
@@ -578,15 +586,18 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSourceTab('text')}
-                    className={`cursor-pointer rounded-[6px] px-3 py-1 text-[12px] font-semibold ${
-                      sourceTab === 'text' ? 'bg-white text-[var(--color-ink)]' : 'text-[var(--color-ink-muted)]'
+                    className={`cursor-pointer rounded-[6px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
+                      sourceTab === 'text'
+                        ? 'bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
+                        : 'text-[var(--color-ink-muted)]'
                     }`}
                   >
                     Extracted text
                   </button>
                 </div>
-                <span className="font-mono-num text-[12px] text-[var(--color-ink-muted)]">
-                  Page 1 of {doc.page_count}
+                <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                  {doc.filename.toLowerCase().endsWith('.pdf') ? 'PDF' : 'Image'} · {doc.page_count}{' '}
+                  {doc.page_count === 1 ? 'page' : 'pages'}
                 </span>
               </div>
 
@@ -648,6 +659,20 @@ export default function App() {
                   </pre>
                 )}
               </div>
+
+              <div className="flex items-center justify-between border-t border-[var(--color-line)] pt-2.5">
+                <span className="text-[12px] font-medium text-[#9BA9BF]">‹ Previous</span>
+                <span className="font-mono-num text-[12px] font-medium text-[var(--color-ink)]">
+                  Page 1 of {doc.page_count}
+                </span>
+                <span
+                  className={`text-[12px] font-semibold ${
+                    doc.page_count > 1 ? 'text-[var(--color-ink)]' : 'text-[#9BA9BF]'
+                  }`}
+                >
+                  Next ›
+                </span>
+              </div>
             </section>
 
             {/* Right Verdict & Closure Pane */}
@@ -658,26 +683,11 @@ export default function App() {
             >
               {/* Verdict Bar */}
               <div className="flex flex-col gap-3 border-b border-[var(--color-line)] pb-4.5">
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3">
                   <StampBadge tone={doc.verdict.stamp_tone} label={doc.verdict.stamp_label} stamped />
-                  <div className="flex items-center gap-1.5 rounded-[5px] border border-[var(--color-line)] bg-[var(--color-tray)] px-2.5 py-1">
-                    <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">URGENCY</span>
-                    <div className="flex items-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((pip) => (
-                        <span
-                          key={pip}
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            pip <= doc.verdict.urgency ? 'bg-[var(--color-dispute)]' : 'bg-[#D5DCE6]'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink)]">
-                      {doc.verdict.urgency}/5
-                    </span>
-                  </div>
-                  <StampBadge tone="action" label={doc.verdict.due} />
-                  <StampBadge tone="neutral" label={doc.verdict.category} />
+                  <span className="text-[13px] text-[var(--color-ink-muted)]">
+                    {doc.verdict.due} · {doc.verdict.category} · Urgency {doc.verdict.urgency}/5
+                  </span>
                 </div>
                 <h1 className="text-[20px] font-semibold leading-[28px] tracking-[-0.025em] text-[var(--color-ink)] md:text-[23px] md:leading-[31px]">
                   {doc.verdict.headline}
@@ -686,8 +696,8 @@ export default function App() {
 
               {/* 3-Bullet Decode */}
               <div className="flex flex-col gap-2.5">
-                <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
-                  WHAT THIS ACTUALLY SAYS
+                <span className="text-[13px] font-semibold text-[var(--color-ink-muted)]">
+                  What this says
                 </span>
                 <div className="flex flex-col gap-2">
                   {doc.verdict.summary.map((b, i) => (
@@ -702,14 +712,14 @@ export default function App() {
                             setMobileTab('original');
                             setHighlightActive(true);
                           }}
-                          className={`font-mono-num ml-0.5 inline-flex cursor-pointer rounded-[4px] px-1.5 py-[1px] text-[11px] font-medium ${
+                          className={`font-mono-num ml-1 inline-flex cursor-pointer items-center rounded-[5px] border px-[7px] py-[2px] text-[11px] font-medium transition-opacity hover:opacity-80 ${
                             b.cite_tone === 'dispute'
-                              ? 'bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]'
+                              ? 'border-[var(--color-dispute-br)] bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]'
                               : b.cite_tone === 'action'
-                              ? 'bg-[var(--color-action-bg)] text-[var(--color-action)]'
+                              ? 'border-[var(--color-action-br)] bg-[var(--color-action-bg)] text-[var(--color-action)]'
                               : b.cite_tone === 'settled'
-                              ? 'bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
-                              : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
+                              ? 'border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
+                              : 'border-[var(--color-line)] bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
                           }`}
                         >
                           {b.cite}
@@ -723,20 +733,12 @@ export default function App() {
               {/* Checklist + Closure Banner */}
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
-                    CLEAR THIS IN ~8 MINUTES
+                  <span className="text-[13px] font-semibold text-[var(--color-ink-muted)]">
+                    Next steps
                   </span>
-                  <div className="flex items-center gap-2">
-                    <div className="h-[5px] w-[72px] overflow-hidden rounded-full bg-[var(--color-line)]">
-                      <div
-                        className="h-full rounded-full bg-[var(--color-settled)] transition-all duration-300"
-                        style={{ width: `${checklist.length ? (doneCount / checklist.length) * 100 : 0}%` }}
-                      />
-                    </div>
-                    <span className="font-mono-num text-[12px] font-semibold text-[var(--color-settled)]">
-                      {doneCount}/{checklist.length}
-                    </span>
-                  </div>
+                  <span className="font-mono-num text-[12px] font-medium text-[var(--color-settled)]">
+                    {doneCount} / {checklist.length} done
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
                   {checklist.map((item) => (
@@ -767,22 +769,20 @@ export default function App() {
                   </div>
                 )}
                 {doc.verdict.escalation && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-tray)] px-3 py-2">
-                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-muted)]">
-                      ESCALATION
-                    </span>
-                    <span className="text-[12px] text-[var(--color-ink)]">{doc.verdict.escalation}</span>
-                  </div>
+                  <p className="pt-1 text-[12.5px] text-[var(--color-ink-muted)]">
+                    <span className="font-medium text-[var(--color-ink)]">If they ignore you:</span>{' '}
+                    {doc.verdict.escalation}
+                  </p>
                 )}
               </div>
 
               {/* Reply Draft */}
-              <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line-strong)] bg-[var(--color-tray)] p-4">
+              <div className="flex flex-col gap-2.5 rounded-[12px] bg-[var(--color-tray)] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
-                    REPLY DRAFT
+                  <span className="text-[13px] font-semibold text-[var(--color-ink)]">
+                    Reply
                   </span>
-                  <div className="flex gap-1">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#E7ECF2] p-[3px]">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
@@ -790,7 +790,7 @@ export default function App() {
                         onClick={() => setReplyTone(t)}
                         className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] capitalize transition-colors ${
                           replyTone === t
-                            ? 'border border-[var(--color-line)] bg-white font-semibold text-[var(--color-ink)]'
+                            ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                             : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
                         }`}
                       >
@@ -855,8 +855,8 @@ export default function App() {
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="font-mono-num text-[11px] font-semibold tracking-[0.04em] text-[var(--color-ink-muted)]">
-                CHOOSE LANGUAGE
+              <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
+                Language
               </span>
               <div className="flex flex-wrap gap-2">
                 {LANGUAGES.map((l) => (
@@ -893,24 +893,24 @@ export default function App() {
               ) : (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-muted)]">
-                      PAY OR WAIT?
+                    <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
+                      Pay or wait?
                     </span>
                     <span className="font-indic rounded-[6px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-2.5 py-1 text-[12.5px] font-semibold text-[var(--color-action)]">
                       {parentsData.status_pill}
                     </span>
                   </div>
                   <div>
-                    <div className="font-mono-num mb-1 text-[11px] text-[var(--color-ink-muted)]">
-                      WHAT THIS PAPER IS
+                    <div className="mb-1 text-[12.5px] font-medium text-[var(--color-ink-muted)]">
+                      What this is
                     </div>
                     <p className="font-indic text-[17px] font-medium leading-[28px] text-[var(--color-ink)]">
                       {parentsData.what_it_is}
                     </p>
                   </div>
                   <div className="border-t border-[var(--color-line)] pt-3">
-                    <div className="font-mono-num mb-1.5 text-[11px] text-[var(--color-ink-muted)]">
-                      WHAT TO DO NEXT
+                    <div className="mb-1.5 text-[12.5px] font-medium text-[var(--color-ink-muted)]">
+                      What to do
                     </div>
                     {parentsData.next_steps.map((step, i) => (
                       <p key={i} className="font-indic mb-1.5 text-[15.5px] leading-[26px] text-[var(--color-ink)]">
@@ -953,9 +953,6 @@ export default function App() {
                 })}
               </div>
               <span className="font-mono-num shrink-0 text-[12px] text-[var(--color-ink-muted)]">0:20</span>
-              <span className="font-mono-num hidden shrink-0 rounded-full border border-[var(--color-line)] bg-white px-2.5 py-0.5 text-[11px] text-[var(--color-ink-muted)] sm:inline">
-                v4 Pro
-              </span>
             </div>
 
             {audioUrl && (
