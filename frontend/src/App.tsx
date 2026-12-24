@@ -267,7 +267,7 @@ export default function App() {
   const replyText = doc?.verdict.replies?.[replyTone] || '';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-desk)] text-[var(--color-ink)]">
+    <div className="flex min-h-screen flex-col bg-[var(--color-desk)] text-[var(--color-ink)] md:h-screen md:overflow-hidden">
       <input
         ref={fileInputRef}
         type="file"
@@ -301,7 +301,7 @@ export default function App() {
         </header>
       )}
       {screen === 'verdict' && doc && (
-        <header className="flex items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-desk)] px-5 py-3.5 md:px-8 md:py-4">
+        <header className="flex shrink-0 items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-desk)] px-5 py-3 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -332,19 +332,19 @@ export default function App() {
 
       {/* S1 · Landing Desk (Option 1 — Headerless warm paper desk) */}
       {screen === 'landing' && (
-        <div className="animate-fade-rise desk-grid flex flex-1 flex-col">
-          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-8 md:flex-row md:items-center md:gap-16 md:px-14 md:py-12">
+        <div className="animate-fade-rise desk-grid flex min-h-0 flex-1 flex-col">
+          <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center px-5 py-6 md:flex-row md:items-center md:gap-14 md:px-14 md:py-6">
             {/* Left column: inline brand, headline, flat sample rows */}
-            <div className="flex w-full flex-col gap-6 md:w-[44%] md:max-w-[500px]">
+            <div className="flex w-full flex-col gap-5 md:w-[44%] md:max-w-[500px]">
               <button type="button" onClick={() => setScreen('landing')} className="w-fit cursor-pointer">
                 <NiptaraLogo size={28} />
               </button>
 
-              <div className="flex flex-col gap-3">
-                <h1 className="text-[32px] font-bold leading-[1.1] tracking-[-0.035em] text-[var(--color-ink)] md:text-[46px]">
+              <div className="flex flex-col gap-2.5">
+                <h1 className="text-[32px] font-bold leading-[1.08] tracking-[-0.035em] text-[var(--color-ink)] md:text-[42px]">
                   Stop putting off scary paperwork.
                 </h1>
-                <p className="text-[15px] leading-[24px] text-[var(--color-ink-muted)] md:text-[16px]">
+                <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px]">
                   Drop a photo or PDF of any Indian notice, bill, or letter. Get a calm verdict, next steps, and a reply in 15 seconds.
                 </p>
               </div>
@@ -414,7 +414,7 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[440px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
+                className={`group flex h-[360px] lg:h-[400px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-colors ${
                   dragOver
                     ? 'border-[var(--color-brand)] bg-[#F0FDF4]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]'
@@ -560,7 +560,7 @@ export default function App() {
 
       {/* S3 · Verdict & Closure Split-Desk */}
       {screen === 'verdict' && doc && (
-        <main className="animate-fade-rise flex flex-1 flex-col bg-[var(--color-desk)]">
+        <main className="animate-fade-rise flex min-h-0 flex-1 flex-col bg-[var(--color-desk)] md:overflow-hidden">
           {/* Mobile segmented tabs */}
           <div className="border-b border-[var(--color-line)] px-4 py-2.5 md:hidden">
             <div className="flex gap-1 rounded-[8px] bg-[var(--color-tray)] p-1">
@@ -585,10 +585,10 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-1 flex-col md:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
             {/* Left Source Paper Tray */}
             <section
-              className={`w-full shrink-0 flex-col gap-4 border-r border-[var(--color-line)] bg-[var(--color-tray)] px-5 py-5 md:flex md:w-[42%] md:max-w-[600px] md:px-7 ${
+              className={`w-full shrink-0 flex-col gap-3 border-r border-[var(--color-line)] bg-[var(--color-tray)] px-5 py-4 md:flex md:w-[42%] md:max-w-[600px] md:overflow-y-auto md:px-7 ${
                 mobileTab === 'original' ? 'flex' : 'hidden'
               }`}
             >
@@ -623,7 +623,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col gap-4 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-6 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
+              <div className="flex flex-1 flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-5 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
@@ -702,19 +702,19 @@ export default function App() {
 
             {/* Right Verdict & Closure Pane */}
             <section
-              className={`flex-1 flex-col gap-5 bg-[var(--color-desk)] px-5 py-6 md:flex md:px-10 ${
+              className={`min-h-0 flex-1 flex-col gap-3.5 bg-[var(--color-desk)] px-5 py-4 md:flex md:overflow-y-auto md:px-9 md:py-5 ${
                 mobileTab === 'verdict' ? 'flex' : 'hidden'
               }`}
             >
               {/* Verdict Bar */}
-              <div className="flex flex-col gap-3 border-b border-[var(--color-line)] pb-4.5">
+              <div className="flex flex-col gap-2 border-b border-[var(--color-line)] pb-3.5">
                 <div className="flex flex-wrap items-center gap-3">
                   <StampBadge tone={doc.verdict.stamp_tone} label={doc.verdict.stamp_label} stamped />
                   <span className="text-[13px] text-[var(--color-ink-muted)]">
                     {doc.verdict.due} · {doc.verdict.category} · Urgency {doc.verdict.urgency}/5
                   </span>
                 </div>
-                <h1 className="text-[20px] font-semibold leading-[28px] tracking-[-0.025em] text-[var(--color-ink)] md:text-[23px] md:leading-[31px]">
+                <h1 className="text-[19px] font-semibold leading-[26px] tracking-[-0.025em] text-[var(--color-ink)] md:text-[21px] md:leading-[28px]">
                   {doc.verdict.headline}
                 </h1>
               </div>
