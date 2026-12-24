@@ -43,7 +43,7 @@ export function Button({
 }) {
   const base =
     'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[#2A4B8D] focus-visible:outline-offset-2';
-  const sizing = size === 'sm' ? 'px-3.5 py-2 text-[13px] rounded-[8px]' : 'px-[18px] py-[11px] text-[14px] rounded-[10px]';
+  const sizing = size === 'sm' ? 'px-3.5 py-2 text-[13px] rounded-[8px]' : 'px-[18px] py-[11px] text-[14px] rounded-[8px]';
   const styles =
     variant === 'primary'
       ? 'bg-[var(--color-brand)] text-white border border-[var(--color-brand)] hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-active)] font-semibold'
@@ -100,7 +100,7 @@ export function StampBadge({
   return (
     <span
       className={`font-mono-num inline-flex w-fit items-center gap-1.5 px-2.5 py-1 text-[12px] ${
-        dot ? 'rounded-full' : stamped ? 'rounded-[4px]' : 'rounded-[5px]'
+        dot ? 'rounded-full' : 'rounded-[4px]'
       } ${TONE_CLASSES[tone]} ${
         stamped
           ? `animate-stamp ${stampedBorder} font-bold tracking-[0.05em] px-3 py-[5px]`

@@ -357,7 +357,7 @@ export default function App() {
               </div>
 
               {inlineError && (
-                <div className="flex w-full items-start gap-3 rounded-[10px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
+                <div className="flex w-full items-start gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px]">
                   <WarningCircle size={18} className="mt-0.5 shrink-0 text-[var(--color-action)]" />
                   <div className="flex-1">
                     <div className="font-semibold text-[var(--color-action)]">{inlineError.title}</div>
@@ -371,7 +371,7 @@ export default function App() {
 
               {/* Mobile dropzone sits above sample list */}
               <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
-                <div className="flex w-full flex-col items-center gap-3 rounded-[14px] border border-dashed border-[#AEBAD0] bg-[var(--color-tray)] px-5 py-6 text-center">
+                <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#AEBAD0] bg-[var(--color-tray)] px-5 py-6 text-center">
                   <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
                     Take a photo
                   </Button>
@@ -428,7 +428,7 @@ export default function App() {
                 }`}
               >
                 <div
-                  className={`flex h-16 w-16 items-center justify-center rounded-[14px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)] transition-transform duration-200 ${
+                  className={`flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)] transition-transform duration-200 ${
                     dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
                   }`}
                 >
@@ -476,7 +476,7 @@ export default function App() {
       {screen === 'scanning' && (
         <main className="animate-fade-rise desk-grid relative flex flex-1 flex-col items-center justify-center px-5 py-12">
           <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
-            <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
+            <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
               <div className="flex items-center justify-between">
                 <span className="h-1.5 w-14 rounded-full bg-[var(--color-ink)] opacity-70" />
                 <span className="font-mono-num text-[10px] text-[var(--color-ink-muted)]">DOC</span>
@@ -509,7 +509,7 @@ export default function App() {
           {/* S2b · Error Overlay Modal */}
           {overlayError && (
             <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
-              <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
+              <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
                 <div className="flex items-start justify-between">
                   <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
                     <Thappa mood="error" size={42} className="animate-thappa-shake" />
@@ -530,7 +530,7 @@ export default function App() {
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
                   <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
                 </div>
-                <div className="flex flex-col gap-1 rounded-[10px] bg-[var(--color-dispute-bg)] px-4 py-3">
+                <div className="flex flex-col gap-1 rounded-[12px] bg-[var(--color-dispute-bg)] px-4 py-3">
                   <span className="text-[12.5px] font-semibold text-[var(--color-dispute)]">Quick tips</span>
                   <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
                     Place the page on a flat surface · Avoid glare · Crop close to the text
@@ -574,7 +574,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileTab('verdict')}
-                className={`flex-1 rounded-[6px] py-1.5 text-[13px] font-semibold ${
+                className={`flex-1 rounded-[4px] py-1.5 text-[13px] font-semibold ${
                   mobileTab === 'verdict' ? 'bg-white text-[var(--color-ink)] shadow-xs' : 'text-[var(--color-ink-muted)]'
                 }`}
               >
@@ -583,7 +583,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setMobileTab('original')}
-                className={`flex-1 rounded-[6px] py-1.5 text-[13px] font-semibold ${
+                className={`flex-1 rounded-[4px] py-1.5 text-[13px] font-semibold ${
                   mobileTab === 'original' ? 'bg-white text-[var(--color-ink)] shadow-xs' : 'text-[var(--color-ink-muted)]'
                 }`}
               >
@@ -600,11 +600,11 @@ export default function App() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]">
+                <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1">
                   <button
                     type="button"
                     onClick={() => setSourceTab('original')}
-                    className={`cursor-pointer rounded-[6px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-[4px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
                       sourceTab === 'original'
                         ? 'bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                         : 'text-[var(--color-ink-muted)]'
@@ -615,7 +615,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setSourceTab('text')}
-                    className={`cursor-pointer rounded-[6px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-[4px] px-3 py-[5px] text-[12px] font-semibold transition-colors ${
                       sourceTab === 'text'
                         ? 'bg-white text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                         : 'text-[var(--color-ink-muted)]'
@@ -630,7 +630,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-5 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
+              <div className="flex h-full flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-5 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
@@ -736,7 +736,7 @@ export default function App() {
                     setHighlightActive(true);
                     setCitePulseKey((k) => k + 1);
                   }}
-                  className="flex cursor-pointer flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#94A3B8]"
+                  className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-colors hover:border-[#94A3B8]"
                 >
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-dispute)]">
                     {doc.meta || doc.verdict.category}
@@ -745,13 +745,13 @@ export default function App() {
                     {doc.meta && doc.meta.includes('₹') ? 'At stake' : 'Notice'}
                   </span>
                 </button>
-                <div className="flex flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
+                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
                     {doc.verdict.urgency}/5
                   </span>
                   <span className="text-[11.5px] text-[var(--color-ink-subtle)]">Urgency</span>
                 </div>
-                <div className="flex flex-col gap-0.5 rounded-[10px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
+                <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-action)]">
                     {doc.verdict.due.replace(/^Due\s+/i, '')}
                   </span>
@@ -872,13 +872,13 @@ export default function App() {
                   <span className="text-[13px] font-semibold text-[var(--color-ink)]">
                     Reply
                   </span>
-                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-[3px]">
+                  <div className="flex gap-0.5 rounded-[8px] bg-[#E2E8F0] p-1">
                     {(['polite', 'firm', 'whatsapp'] as ReplyTone[]).map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setReplyTone(t)}
-                        className={`cursor-pointer rounded-[6px] px-2.5 py-1 text-[12px] capitalize transition-colors ${
+                        className={`cursor-pointer rounded-[4px] px-2.5 py-1 text-[12px] capitalize transition-colors ${
                           replyTone === t
                             ? 'bg-white font-semibold text-[var(--color-ink)] shadow-[0_1px_2px_rgba(22,32,56,0.06)]'
                             : 'font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -924,7 +924,7 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[20px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8"
+            className="animate-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -967,7 +967,7 @@ export default function App() {
             </div>
 
             {parentsError && (
-              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px] text-[var(--color-action)]">
+              <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-3 text-[13px] text-[var(--color-action)]">
                 <span>{parentsError}</span>
                 <button type="button" onClick={() => loadParents(lang)} className="cursor-pointer font-semibold underline">
                   Retry
@@ -1067,7 +1067,7 @@ export default function App() {
                 <a
                   href={audioUrl}
                   download={`niptara-${lang}.mp3`}
-                  className="inline-flex items-center justify-center gap-2 rounded-[10px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
                 >
                   <DownloadSimple size={15} /> MP3
                 </a>
