@@ -286,7 +286,7 @@ export default function App() {
       />
 
       {/* Minimal logo-free utility bar (S2 & S3 only — S1 is headerless) */}
-      {screen === 'scanning' && (
+      {screen === 'scanning' && !overlayError && (
         <header className="flex items-center justify-end bg-white px-5 py-4 md:px-8">
           <button
             type="button"
@@ -503,8 +503,21 @@ export default function App() {
           {overlayError && (
             <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
               <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
-                <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
-                  <Thappa mood="error" size={42} className="animate-thappa-shake" />
+                <div className="flex items-start justify-between">
+                  <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
+                    <Thappa mood="error" size={42} className="animate-thappa-shake" />
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close"
+                    onClick={() => {
+                      setOverlayError(null);
+                      setScreen('landing');
+                    }}
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)]"
+                  >
+                    <X size={16} />
+                  </button>
                 </div>
                 <div className="flex flex-col gap-2">
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
