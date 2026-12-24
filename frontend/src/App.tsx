@@ -1032,7 +1032,7 @@ export default function App() {
                                 <span
                                   className={`font-mono-num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
                                     i === 0
-                                      ? 'bg-[var(--color-brand)] text-white'
+                                      ? 'bg-[var(--color-ink)] text-white'
                                       : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
                                   }`}
                                 >
@@ -1049,7 +1049,7 @@ export default function App() {
                               <span
                                 className={`font-mono-num shrink-0 text-[11px] ${
                                   i === 0
-                                    ? 'font-medium text-[var(--color-brand)]'
+                                    ? 'font-medium text-[var(--color-ink)]'
                                     : 'text-[var(--color-ink-subtle)]'
                                 }`}
                               >

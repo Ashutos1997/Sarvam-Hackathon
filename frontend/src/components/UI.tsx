@@ -48,7 +48,7 @@ export function Button({
     variant === 'primary'
       ? 'bg-[var(--color-brand)] text-white border border-[var(--color-brand)] hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-active)] font-semibold'
       : variant === 'secondary'
-      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[#E2E8F0] active:bg-[#CBD5E1]'
+      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line-strong)] hover:bg-[#E2E8F0] active:bg-[#CBD5E1] font-medium'
       : 'bg-white text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[var(--color-tray)] active:bg-[#E2E8F0]';
 
   return (
