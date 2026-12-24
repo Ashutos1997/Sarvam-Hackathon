@@ -97,6 +97,7 @@ export default function App() {
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
   const [currentPage, setCurrentPage] = useState(1);
+  const [escalationOpen, setEscalationOpen] = useState(false);
   const [highlightActive, setHighlightActive] = useState(true);
   const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
@@ -147,6 +148,7 @@ export default function App() {
     setSourceTab('original');
     setMobileTab('verdict');
     setCurrentPage(1);
+    setEscalationOpen(false);
     setHighlightActive(true);
     setParentsOpen(false);
     setParentsData(null);
@@ -1012,55 +1014,65 @@ export default function App() {
                     </button>
                   </div>
                 )}
-                {doc.verdict.escalation && (
-                  <div className="flex flex-col gap-2 border-t border-[var(--color-line)] pt-3">
-                    <span className="text-[12px] font-semibold text-[var(--color-ink-subtle)]">
-                      If they ignore you
-                    </span>
-                    <div className="flex flex-col gap-1.5">
-                      {doc.verdict.escalation
-                        .split(/\s*(?:→|->)\s*/)
-                        .filter(Boolean)
-                        .map((step, i) => {
-                          const timing = i === 0 ? 'Start here' : i === 1 ? 'After 15 days' : 'If unresolved';
-                          return (
-                            <div
-                              key={step}
-                              className="flex items-center justify-between gap-3 rounded-[8px] border border-[var(--color-line)] bg-white px-2.5 py-[7px]"
-                            >
-                              <div className="flex min-w-0 items-center gap-2.5">
+                {doc.verdict.escalation && (() => {
+                  const steps = doc.verdict.escalation.split(/\s*(?:→|->)\s*/).filter(Boolean);
+                  if (steps.length === 0) return null;
+                  return (
+                    <div className="overflow-hidden rounded-[8px] border border-[var(--color-line)] bg-white">
+                      <button
+                        type="button"
+                        aria-expanded={escalationOpen}
+                        onClick={() => setEscalationOpen((o) => !o)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-2 bg-[var(--color-desk)] px-3.5 py-2.5 text-left transition-colors hover:bg-[var(--color-tray)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+                      >
+                        <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">
+                          If they ignore you · {steps.length} {steps.length === 1 ? 'step' : 'backup steps'}
+                        </span>
+                        <span className="shrink-0 text-[12px] font-medium text-[var(--color-ink-muted)]">
+                          {escalationOpen ? 'Hide ▴' : 'Show ▾'}
+                        </span>
+                      </button>
+                      {escalationOpen && (
+                        <div className="flex flex-col gap-2 border-t border-[var(--color-line)] px-3.5 py-2.5">
+                          {steps.map((step, i) => {
+                            const timing = i === 0 ? 'Start here' : i === 1 ? 'After 15 days' : 'If unresolved';
+                            return (
+                              <div key={step} className="flex items-center justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-2.5">
+                                  <span
+                                    className={`font-mono-num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                                      i === 0
+                                        ? 'bg-[var(--color-ink)] text-white'
+                                        : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
+                                    }`}
+                                  >
+                                    {i + 1}
+                                  </span>
+                                  <span
+                                    className={`break-words text-[12.5px] leading-snug text-[var(--color-ink)] ${
+                                      i === 0 ? 'font-semibold' : 'font-medium'
+                                    }`}
+                                  >
+                                    {step}
+                                  </span>
+                                </div>
                                 <span
-                                  className={`font-mono-num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                                  className={`font-mono-num shrink-0 text-[11px] ${
                                     i === 0
-                                      ? 'bg-[var(--color-ink)] text-white'
-                                      : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
+                                      ? 'font-medium text-[var(--color-ink)]'
+                                      : 'text-[var(--color-ink-subtle)]'
                                   }`}
                                 >
-                                  {i + 1}
-                                </span>
-                                <span
-                                  className={`break-words text-[12.5px] leading-snug text-[var(--color-ink)] ${
-                                    i === 0 ? 'font-semibold' : 'font-medium'
-                                  }`}
-                                >
-                                  {step}
+                                  {timing}
                                 </span>
                               </div>
-                              <span
-                                className={`font-mono-num shrink-0 text-[11px] ${
-                                  i === 0
-                                    ? 'font-medium text-[var(--color-ink)]'
-                                    : 'text-[var(--color-ink-subtle)]'
-                                }`}
-                              >
-                                {timing}
-                              </span>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
 
               {/* Reply Composer v2 (3-zone card, live sync strip, channel-smart actions) */}
