@@ -1,9 +1,14 @@
 import {
   ArrowLeft,
+  Buildings,
   Check,
   Copy,
+  CreditCard,
   DownloadSimple,
   EnvelopeSimple,
+  FileText,
+  FirstAidKit,
+  House,
   LockSimple,
   Microphone,
   Pause,
@@ -14,8 +19,29 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Thappa } from './components/Thappa';
-import { Button, ChecklistItem, NiptaraLogo, SampleCard, StampBadge, StepRow } from './components/UI';
+import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './components/UI';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
+
+const EXTRA_INDIC_FONTS_HREF =
+  'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&display=swap';
+
+function loadExtraIndicFonts() {
+  if (document.getElementById('niptara-indic-fonts')) return;
+  const link = document.createElement('link');
+  link.id = 'niptara-indic-fonts';
+  link.rel = 'stylesheet';
+  link.href = EXTRA_INDIC_FONTS_HREF;
+  document.head.appendChild(link);
+}
+
+function SampleIcon({ id }: { id: string }) {
+  const cls = 'shrink-0 text-[var(--color-ink-subtle)]';
+  if (id.includes('insurance')) return <FirstAidKit size={14} weight="regular" className={cls} />;
+  if (id.includes('card') || id.includes('penalty')) return <CreditCard size={14} weight="regular" className={cls} />;
+  if (id.includes('rwa') || id.includes('hindi')) return <Buildings size={14} weight="regular" className={cls} />;
+  if (id.includes('rent') || id.includes('deposit')) return <House size={14} weight="regular" className={cls} />;
+  return <FileText size={14} weight="regular" className={cls} />;
+}
 
 type Screen = 'landing' | 'scanning' | 'verdict';
 type ReplyTone = 'polite' | 'firm' | 'whatsapp';
@@ -214,6 +240,7 @@ export default function App() {
   };
 
   const openParentsSheet = () => {
+    loadExtraIndicFonts();
     setParentsOpen(true);
     if (!parentsData) loadParents('hi-IN');
   };
@@ -414,9 +441,12 @@ export default function App() {
                       className="flex w-full cursor-pointer flex-col gap-[3px] rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-[11px] text-left transition-all duration-150 active:scale-[0.99] active:border-[var(--color-brand)]"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
-                          {s.title || s.filename}
-                        </span>
+                        <div className="flex min-w-0 items-center gap-2">
+                          <SampleIcon id={s.id} />
+                          <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
+                            {s.title || s.filename}
+                          </span>
+                        </div>
                         <span
                           className={`font-mono-num shrink-0 text-[12px] font-medium ${
                             s.meta === 'FYI' ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink)]'
@@ -434,26 +464,36 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right crisp dropzone sheet (desktop) */}
+            {/* Right crisp dropzone sheet (desktop) with stacked-paper depth */}
             <div className="animate-fade-rise stagger-2 hidden w-full max-w-[460px] flex-col items-center gap-3 md:flex md:w-[46%]">
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOver(true);
-                }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOver(false);
-                  handleFiles(e.dataTransfer.files);
-                }}
-                onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 ${
-                  dragOver
-                    ? 'scale-[1.01] border-[var(--color-brand)] bg-[#F0FDF4] shadow-[0_14px_38px_rgba(27,67,50,0.09)]'
-                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.07)]'
-                }`}
-              >
+              <div className="relative w-full">
+                {/* Offset paper sheets behind dropzone — pure CSS, zero assets */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 translate-y-1.5 -rotate-[1.8deg] rounded-[16px] border border-[var(--color-line)] bg-[#F8FAFC] transition-transform duration-200 group-hover:-rotate-[2.4deg]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 translate-y-0.5 rotate-[1.2deg] rounded-[16px] border border-[var(--color-line)] bg-white/90"
+                />
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    handleFiles(e.dataTransfer.files);
+                  }}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`group relative z-10 flex h-[340px] w-full cursor-pointer flex-col items-center justify-center gap-4 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_12px_32px_rgba(15,23,42,0.04)] transition-all duration-200 ${
+                    dragOver
+                      ? 'scale-[1.01] border-[var(--color-brand)] bg-[#F0FDF4] shadow-[0_14px_38px_rgba(27,67,50,0.09)]'
+                      : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_14px_36px_rgba(15,23,42,0.07)]'
+                  }`}
+                >
                 <div
                   className={`flex h-16 w-16 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(22,32,56,0.05)] transition-transform duration-200 ${
                     dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
@@ -474,6 +514,7 @@ export default function App() {
                     Choose files
                   </Button>
                 </div>
+              </div>
               </div>
               <div className="flex items-center gap-1.5 text-[12.5px] text-[var(--color-ink-subtle)]">
                 <LockSimple size={13} />
@@ -496,9 +537,12 @@ export default function App() {
                   className="group flex cursor-pointer flex-col gap-1.5 rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 text-left transition-all duration-150 hover:-translate-y-[2px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] active:translate-y-0 active:scale-[0.99]"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
-                      {s.title || s.filename}
-                    </span>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <SampleIcon id={s.id} />
+                      <span className="truncate text-[13.5px] font-semibold text-[var(--color-ink)]">
+                        {s.title || s.filename}
+                      </span>
+                    </div>
                     <span
                       className={`font-mono-num shrink-0 text-[12px] font-medium ${
                         s.meta === 'FYI' ? 'text-[var(--color-brand)]' : 'text-[var(--color-ink)]'
@@ -689,7 +733,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="flex h-full flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] bg-white p-5 shadow-[0_2px_6px_rgba(22,32,56,0.06),0_12px_28px_rgba(22,32,56,0.05)]">
+              <div className="notice-paper flex h-full flex-col gap-3 rounded-[8px] border border-[var(--color-line-strong)] p-5">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
