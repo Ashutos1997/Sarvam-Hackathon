@@ -888,7 +888,7 @@ export default function App() {
                 </h1>
               </div>
 
-              {/* 3-Column Visual Key-Fact Strip */}
+              {/* 3-Column Visual Key-Fact Strip (with inline citations — replaces text-heavy bullet list) */}
               <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
@@ -905,51 +905,41 @@ export default function App() {
                   </span>
                   <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
                     {doc.meta && doc.meta.includes('₹') ? 'At stake' : 'Notice'}
+                    {doc.verdict.summary[0]?.cite && (
+                      <>
+                        {' · '}
+                        <span className="underline underline-offset-2">{doc.verdict.summary[0].cite}</span>
+                      </>
+                    )}
                   </span>
                 </button>
                 <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-ink)]">
                     {doc.verdict.urgency}/5
                   </span>
-                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">Urgency</span>
+                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                    Urgency
+                    {doc.verdict.summary[1]?.cite && (
+                      <>
+                        {' · '}
+                        <span className="underline underline-offset-2">{doc.verdict.summary[1].cite}</span>
+                      </>
+                    )}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left">
                   <span className="font-mono-num truncate text-[16px] font-semibold tracking-[-0.02em] text-[var(--color-action)]">
                     {doc.verdict.due.replace(/^Due\s+/i, '')}
                   </span>
-                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">Deadline</span>
-                </div>
-              </div>
-
-              {/* 3-Bullet Decode */}
-              <div className="flex flex-col gap-2">
-                <span className="text-[13px] font-semibold text-[var(--color-ink-muted)]">
-                  What this says
-                </span>
-                <div className="flex flex-col gap-2">
-                  {doc.verdict.summary.map((b, i) => (
-                    <div
-                      key={i}
-                      className={`animate-fade-rise stagger-${Math.min(i + 1, 3)} flex items-start gap-2.5 text-[14px] leading-[21px] text-[var(--color-ink)]`}
-                    >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-ink)]" />
-                      <span>
-                        {b.text}{' '}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSourceTab('original');
-                            setMobileTab('original');
-                            setHighlightActive(true);
-                            setCitePulseKey((k) => k + 1);
-                          }}
-                          className="ml-1 inline cursor-pointer text-[12.5px] font-medium text-[var(--color-ink-muted)] underline underline-offset-2 transition-colors hover:text-[var(--color-ink)]"
-                        >
-                          {b.cite}
-                        </button>
-                      </span>
-                    </div>
-                  ))}
+                  <span className="text-[11.5px] text-[var(--color-ink-subtle)]">
+                    Deadline
+                    {doc.verdict.summary[2]?.cite && (
+                      <>
+                        {' · '}
+                        <span className="underline underline-offset-2">{doc.verdict.summary[2].cite}</span>
+                      </>
+                    )}
+                  </span>
                 </div>
               </div>
 
