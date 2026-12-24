@@ -1,6 +1,5 @@
 import {
   ArrowLeft,
-  CameraSlash,
   Check,
   Copy,
   DownloadSimple,
@@ -15,6 +14,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
+import { Thappa } from './components/Thappa';
 import { Button, ChecklistItem, NiptaraLogo, SampleCard, StampBadge, StepRow } from './components/UI';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
 
@@ -476,7 +476,10 @@ export default function App() {
             </div>
 
             <div className="flex w-full flex-col items-center gap-4">
-              <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
+              <div className="flex items-center gap-3">
+                <Thappa mood="scanning" size={40} className="shrink-0" />
+                <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
+              </div>
               <div className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]">
                 <StepRow status={scanStep > 0 ? 'done' : 'active'} label="Reading text and tables" meta={scanStep > 0 ? 'Done' : 'Vision'} />
                 <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
@@ -490,8 +493,8 @@ export default function App() {
           {overlayError && (
             <div className="fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
               <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[20px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
-                <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-dispute-bg)]">
-                  <CameraSlash size={20} className="text-[var(--color-dispute)]" />
+                <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
+                  <Thappa mood="error" size={42} />
                 </div>
                 <div className="flex flex-col gap-2">
                   <h2 className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
@@ -750,14 +753,17 @@ export default function App() {
                   ))}
                 </div>
                 {allDone && (
-                  <div className="animate-sheet flex items-center justify-between rounded-[10px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
-                    <span className="font-semibold text-[var(--color-settled)]">
-                      All steps cleared. That's off your desk.
-                    </span>
+                  <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
+                    <div className="flex items-center gap-3">
+                      <Thappa mood="settled" size={34} className="shrink-0" />
+                      <span className="font-semibold text-[var(--color-settled)]">
+                        All steps cleared. That's off your desk.
+                      </span>
+                    </div>
                     <button
                       type="button"
                       onClick={() => setScreen('landing')}
-                      className="cursor-pointer text-[13px] font-medium text-[var(--color-settled)] underline"
+                      className="shrink-0 cursor-pointer text-[13px] font-medium text-[var(--color-settled)] underline"
                     >
                       Settle another
                     </button>
