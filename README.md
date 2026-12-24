@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/thappa/thappa-idle.svg" alt="Thappa — Niptara mascot" width="76" />
+</p>
+
 # Niptara (निपटारा)
 
 **Stop putting off scary paperwork.**  
@@ -147,6 +151,10 @@ quadrantChart
 - **Typography:** `Newsreader` editorial serif headlines + `Inter` UI + `IBM Plex Mono` numbers/citations + `Noto Sans Devanagari` *(other Indic scripts load lazily when opening Share with parents)*.
 - **Radius & spacing:** Strict even scale (`4 / 8 / 12 / 16 / full`), single-viewport desktop framing (`0` page scroll).
 - **Mascot — Thappa:** Hand-authored pure geometric vector SVG rubber-stamp mascot (`idle`, `scanning`, `error`, `settled`) — **zero genAI**.
+
+| Idle | Scanning | Error | Settled |
+|:---:|:---:|:---:|:---:|
+| <img src="./assets/thappa/thappa-idle.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled.svg" alt="Thappa settled" width="48" /> |
 - **Motion:** Pure GPU-accelerated CSS (`transform`/`opacity`) respecting `prefers-reduced-motion` — staggered S1 entrance, luminous Deep Pine scan beam, smooth modal backdrop fades, tactile button presses, and rubber-stamp `Settled` reveal.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
 - **Lightweight bundle:** `~65 KB` JS gzipped · `~7.3 KB` CSS gzipped · `1.6 KB` SVG favicon.
