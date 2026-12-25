@@ -64,6 +64,10 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ![S3 Scam Warning & Reply Fact-Check (Desktop & Mobile)](./assets/screens/s3-scam-fact-check.jpg)
 
+### Ask by Voice States *(Saaras v3 STT → 105B)*
+
+![S4b Ask by Voice States (Desktop & Mobile)](./assets/screens/s4b-voice-states.jpg)
+
 ### UX Flow & UI Kit
 
 ![Niptara UX Flow](./assets/screens/ux-flow.jpg)
