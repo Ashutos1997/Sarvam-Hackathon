@@ -43,9 +43,13 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 |---|---|---|---|
 | ![Mobile S1 Landing](./assets/screens/mobile-s1-landing.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
 
-### Adaptive FYI / Paid Bill State *(Reply hidden automatically)*
+### How One Paper Flows
 
-![S3 FYI / Paid Bill State (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
+![How One Paper Flows — 5-Step Sarvam AI Pipeline](./assets/screens/how-one-paper-flows.jpg)
+
+### Adaptive FYI / Paid / Action States *(Smart Bottom Card)*
+
+![S3 FYI / Paid Bill / Action Needed States (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
 
 ### UX Flow & UI Kit
 
@@ -192,7 +196,7 @@ Live checks against `https://niptara.vercel.app`:
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
 - **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper for Vercel)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAN3N4P7C83T92MY74GTZ1M3/Pa1) — UI Kit, UX Flow, Desktop & Mobile screens
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAMN6Y68P2F9X2H55719J78C/Pa1) — UI Kit, UX Flow, 5-Step Pipeline, Desktop & Mobile screens
 
 ---
 
