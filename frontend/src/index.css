@@ -139,58 +139,107 @@ body {
 .stagger-3 { animation-delay: 130ms; }
 .stagger-4 { animation-delay: 195ms; }
 
-/* Thappa mascot keyframes — 1:1 port of assets/thappa-rive/scene.rml (pivot 50% 89%, 60fps) */
+/* Thappa mascot keyframes — lively 1:1 port of assets/thappa-rive/scene.rml (pivot 20px 35.6px, 60fps) */
 @keyframes thappaIdle {
-  0%, 100% { transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  50% { transform: translateY(-1.4px) scale(0.985, 1.03); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  0%, 100% { transform: translateY(0) rotate(0deg) scale(1.015, 0.98); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  25% { transform: translateY(-1.8px) rotate(-1.8deg) scale(0.97, 1.045); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  50% { transform: translateY(0) rotate(0deg) scale(1.015, 0.98); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  75% { transform: translateY(-1.8px) rotate(1.8deg) scale(0.97, 1.045); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
 }
 
 .animate-thappa-idle {
-  animation: thappaIdle 2.5s infinite;
+  animation: thappaIdle 3.4s infinite;
   transform-box: view-box;
   transform-origin: 20px 35.6px;
+}
+
+@keyframes thappaBlink {
+  0%, 44%, 49%, 91%, 96%, 100% { transform: scaleY(1); }
+  46.5%, 93.5% { transform: scaleY(0.12); }
+}
+
+.animate-thappa-blink {
+  animation: thappaBlink 3.8s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 20px 22.6px;
 }
 
 @keyframes thappaRock {
-  0% { transform: translateY(0) rotate(-5.16deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  24.4% { transform: translateY(-2.4px) rotate(0deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  50% { transform: translateY(0) rotate(5.16deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  74.4% { transform: translateY(-2.4px) rotate(0deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  100% { transform: translateY(0) rotate(-5.16deg); }
+  0% { transform: translateY(0.4px) rotate(-6.6deg) scale(1.08, 0.91); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+  25% { transform: translateY(-3.4px) rotate(0deg) scale(0.96, 1.06); animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19); }
+  50% { transform: translateY(0.4px) rotate(6.6deg) scale(1.08, 0.91); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+  75% { transform: translateY(-3.4px) rotate(0deg) scale(0.96, 1.06); animation-timing-function: cubic-bezier(0.55, 0.06, 0.68, 0.19); }
+  100% { transform: translateY(0.4px) rotate(-6.6deg) scale(1.08, 0.91); }
 }
 
 .animate-thappa-rock {
-  animation: thappaRock 1.5s infinite;
+  animation: thappaRock 1.25s infinite;
   transform-box: view-box;
   transform-origin: 20px 35.6px;
 }
 
+@keyframes thappaScanDot {
+  0%, 100% { opacity: 1; transform: translateX(0); }
+  50% { opacity: 0.45; transform: translateX(1.6px); }
+}
+
+.animate-thappa-scandot {
+  animation: thappaScanDot 1.25s ease-in-out infinite;
+}
+
 @keyframes thappaShake {
-  0% { transform: translateX(0) rotate(0deg); animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
-  16.7% { transform: translateX(-2.4px) rotate(-5.16deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  35.7% { transform: translateX(2.4px) rotate(5.16deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  57.1% { transform: translateX(-1.6px) rotate(-2.29deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  76.2% { transform: translateX(1.2px) rotate(0deg); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  100% { transform: translateX(0) rotate(0deg); }
+  0% { transform: translateX(0) rotate(0deg) scale(1, 1); animation-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1); }
+  12% { transform: translateX(-3.4px) rotate(-7.5deg) scale(1.06, 0.94); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  28% { transform: translateX(3.4px) rotate(7.5deg) scale(0.96, 1.04); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  46% { transform: translateX(-2.2px) rotate(-4.2deg) scale(1.04, 0.96); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  66% { transform: translateX(1.4px) rotate(2.1deg) scale(0.99, 1.01); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  100% { transform: translateX(0) rotate(0deg) scale(1, 1); }
 }
 
 .animate-thappa-shake {
-  animation: thappaShake 700ms both;
+  animation: thappaShake 680ms both;
   transform-box: view-box;
   transform-origin: 20px 35.6px;
 }
 
 @keyframes thappaStampDown {
-  0% { transform: translateY(-6px) scale(0.94, 1.06); animation-timing-function: cubic-bezier(0.42, 0, 1, 1); }
-  23% { transform: translateY(0.6px) scale(1.11, 0.88); animation-timing-function: cubic-bezier(0, 0, 0.58, 1); }
-  44% { transform: translateY(-1.2px) scale(0.97, 1.03); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
-  67%, 100% { transform: translateY(0) scale(1, 1); }
+  0% { transform: translateY(0) rotate(0deg) scale(1, 1); animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1); }
+  19% { transform: translateY(-7.2px) rotate(-4.6deg) scale(0.92, 1.09); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+  33% { transform: translateY(0.8px) rotate(1.1deg) scale(1.16, 0.82); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+  51% { transform: translateY(-1.8px) rotate(0deg) scale(0.94, 1.06); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  70% { transform: translateY(0.2px) rotate(0deg) scale(1.03, 0.97); animation-timing-function: cubic-bezier(0.42, 0, 0.58, 1); }
+  100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
 }
 
 .animate-thappa-stamp {
-  animation: thappaStampDown 800ms both;
+  animation: thappaStampDown 950ms both;
   transform-box: view-box;
   transform-origin: 20px 35.6px;
+}
+
+@keyframes thappaSpark {
+  0%, 30% { opacity: 0; transform: scale(0.4); }
+  40% { opacity: 1; transform: scale(1.2); }
+  62% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.95; transform: scale(1); }
+}
+
+.animate-thappa-spark {
+  animation: thappaSpark 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-box: view-box;
+  transform-origin: 20px 18px;
+}
+
+@keyframes thappaInkPop {
+  0%, 30% { transform: scaleX(0.7); opacity: 0.35; }
+  38% { transform: scaleX(1.12); opacity: 1; }
+  62%, 100% { transform: scaleX(1); opacity: 1; }
+}
+
+.animate-thappa-ink {
+  animation: thappaInkPop 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-box: view-box;
+  transform-origin: 20px 34.9px;
 }
 
 @keyframes citePulse {
@@ -230,9 +279,13 @@ body {
   .animate-backdrop,
   .animate-fade-rise,
   .animate-thappa-idle,
+  .animate-thappa-blink,
   .animate-thappa-rock,
+  .animate-thappa-scandot,
   .animate-thappa-shake,
   .animate-thappa-stamp,
+  .animate-thappa-spark,
+  .animate-thappa-ink,
   .animate-cite-pulse,
   .animate-check-pop,
   .animate-wave-pulse {
