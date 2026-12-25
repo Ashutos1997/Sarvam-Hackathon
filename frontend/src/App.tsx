@@ -181,6 +181,49 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const dragStartY = useRef<number | null>(null);
+  const [sheetDragY, setSheetDragY] = useState(0);
+
+  // Lock background scroll while a bottom sheet / modal is open
+  useEffect(() => {
+    const anyOpen = parentsOpen || Boolean(screen === 'scanning' && overlayError);
+    if (!anyOpen) {
+      setSheetDragY(0);
+      return;
+    }
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [parentsOpen, overlayError, screen]);
+
+  const makeHandleProps = (onClose: () => void) => ({
+    onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+      dragStartY.current = e.clientY;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (dragStartY.current === null) return;
+      const delta = Math.max(0, e.clientY - dragStartY.current);
+      setSheetDragY(delta);
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLDivElement>) => {
+      if (dragStartY.current === null) return;
+      const delta = e.clientY - dragStartY.current;
+      dragStartY.current = null;
+      if (delta > 80) {
+        setSheetDragY(0);
+        onClose();
+      } else {
+        setSheetDragY(0);
+      }
+    },
+    onPointerCancel: () => {
+      dragStartY.current = null;
+      setSheetDragY(0);
+    },
+  });
 
   useEffect(() => {
     fetch('/api/samples')
@@ -822,7 +865,10 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="scan-error-title"
-          className="animate-backdrop fixed inset-0 z-40 flex items-end justify-center bg-[#0F172A]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+          style={{
+            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+          }}
+          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
           onClick={() => {
             setOverlayError(null);
             setScreen('landing');
@@ -830,9 +876,24 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet paper-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
+            style={
+              sheetDragY > 0
+                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                : { transition: 'transform 180ms ease-out' }
+            }
+            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-8`}
           >
-            <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
+            <div
+              {...makeHandleProps(() => {
+                setOverlayError(null);
+                setScreen('landing');
+              })}
+              role="button"
+              aria-label="Drag down to close"
+              className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-2 active:cursor-grabbing sm:hidden"
+            >
+              <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
+            </div>
             <div className="flex items-start justify-between">
               <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
                 <Thappa mood="error" size={42} />
@@ -1455,14 +1516,29 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="parents-sheet-title"
-          className="animate-backdrop fixed inset-0 z-40 flex items-end justify-center bg-[#0F172A]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+          style={{
+            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+          }}
+          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
           onClick={() => setParentsOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet paper-sheet flex max-h-[90vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
+            style={
+              sheetDragY > 0
+                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                : { transition: 'transform 180ms ease-out' }
+            }
+            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-8`}
           >
-            <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
+            <div
+              {...makeHandleProps(() => setParentsOpen(false))}
+              role="button"
+              aria-label="Drag down to close"
+              className="mx-auto flex w-full shrink-0 cursor-grab touch-none items-center justify-center py-2 active:cursor-grabbing sm:hidden"
+            >
+              <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
+            </div>
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="parents-sheet-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
