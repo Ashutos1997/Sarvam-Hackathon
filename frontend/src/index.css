@@ -242,6 +242,20 @@ body {
   transform-origin: 20px 34.9px;
 }
 
+@keyframes thappaPoke {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.16, 0.82) translateY(1.2px); }
+  48% { transform: scale(0.92, 1.1) translateY(-3px) rotate(-4deg); }
+  74% { transform: scale(1.04, 0.96) rotate(2deg); }
+  100% { transform: scale(1, 1) rotate(0deg); }
+}
+
+.animate-thappa-poke {
+  animation: thappaPoke 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-box: view-box;
+  transform-origin: 20px 35.6px;
+}
+
 @keyframes citePulse {
   0% { box-shadow: 0 0 0 0 rgba(158, 42, 43, 0.3); }
   50% { box-shadow: 0 0 0 6px rgba(158, 42, 43, 0.14); }
@@ -286,6 +300,7 @@ body {
   .animate-thappa-stamp,
   .animate-thappa-spark,
   .animate-thappa-ink,
+  .animate-thappa-poke,
   .animate-cite-pulse,
   .animate-check-pop,
   .animate-wave-pulse {

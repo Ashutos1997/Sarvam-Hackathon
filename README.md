@@ -134,6 +134,23 @@ quadrantChart
 | **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
 | **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, cached on demand |
 
+**Why Sarvam and not one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. Splitting the job lets **Document AI** handle scanned layouts, **Prism** return calibrated probabilities we can threshold (so routine/paid bills automatically hide Reply), **105B** apply IRDAI/RBI/deposit norms, and **Mayura + latest TTS** speak to parents in everyday speech instead of stiff textbook translation.
+
+---
+
+## What We Measured
+
+Live checks against `https://niptara.vercel.app`:
+
+| Check | Result |
+|---|---|
+| `Mayura` translation (6 Indic languages) | **6/6 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
+| Latest TTS voice note (`hi-IN`, `ta-IN`) | **2/2 `200 OK`**, `2.7s` cold (`~126–137 KB` MP3) · **`428ms` cached** (6× faster, 0 credits) |
+| 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
+| Bad-file guardrails (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe under Vercel's `4.5 MB` body cap) |
+| Corrupt/spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)** with 0 credits burned *(down from `12s` bogus `200 OK`)* |
+| Real 5-page Airtel Black PDF | Decoded end-to-end live with clean per-page text & smart reply hiding |
+
 ### Live API Integration Findings
 - **`sarvam-prism`:** `score` expects `criteria` as an **array**, and `choice` expects `criteria` as a **dictionary `{key: description}`** (not `options`).
 - **`sarvam-105b`:** Emits ~2,000–2,500 `reasoning_tokens` on structured JSON extraction; `max_tokens` is set to `6144` with an automatic `8192` retry so JSON output isn't truncated. (`reasoning_effort: "low"` did not lower reasoning token usage.)
@@ -157,7 +174,16 @@ quadrantChart
 | <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning-animated.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error-animated.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled-animated.svg" alt="Thappa settled" width="48" /> |
 - **Motion:** Pure GPU-accelerated CSS (`transform`/`opacity`) respecting `prefers-reduced-motion` — staggered S1 entrance, luminous Deep Pine scan beam, smooth modal backdrop fades, tactile button presses, and rubber-stamp `Settled` reveal.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
-- **Lightweight bundle:** `~65 KB` JS gzipped · `~7.3 KB` CSS gzipped · `1.6 KB` SVG favicon.
+- **Lightweight bundle:** `68.5 KB` JS gzipped · `7.8 KB` CSS gzipped · `1.6 KB` SVG favicon · `0 KB` WASM.
+
+---
+
+## What It Can't Do Yet
+
+- **4 MB / 5-page limit:** Kept intentionally tight for Vercel's `4.5 MB` serverless payload cap and credit budget (phone photos are auto-compressed in-browser first).
+- **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisy OCR.
+- **Not legal or financial advice:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not counsel.
+- **Early real-world testing:** Tested on real telecom bills and curated fixtures — needs a broader cohort of Indian households and parents across all 6 languages.
 
 ---
 

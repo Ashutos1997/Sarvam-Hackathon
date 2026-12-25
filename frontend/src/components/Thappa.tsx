@@ -1,8 +1,11 @@
+import { useState } from 'react';
+
 export type ThappaMood = 'idle' | 'scanning' | 'error' | 'settled';
 
 /**
  * Thappa — Niptara's hand-crafted geometric rubber-stamp mascot.
  * Pure vector SVG, zero genAI, contoured handle + collar + bevel + expressive face.
+ * Poke him — on the 3rd tap he blushes!
  */
 export function Thappa({
   mood = 'idle',
@@ -15,12 +18,34 @@ export function Thappa({
   className?: string;
   animate?: boolean;
 }) {
+  const [pokeTick, setPokeTick] = useState(0);
+  const [blush, setBlush] = useState(false);
+
+  const handlePoke = () => {
+    const next = pokeTick + 1;
+    setPokeTick(next);
+    if (next % 3 === 0) {
+      setBlush(true);
+      window.setTimeout(() => setBlush(false), 1600);
+    }
+  };
+
+  const pokeClass = animate && pokeTick > 0 ? 'animate-thappa-poke' : '';
+
   if (mood === 'scanning') {
     return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none" className={`overflow-visible ${className}`.trim()} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 40 40"
+        fill="none"
+        onClick={handlePoke}
+        className={`cursor-pointer overflow-visible ${className}`.trim()}
+        aria-hidden="true"
+      >
         <rect x="7" y="34" width="20" height="2" rx="1" fill="#162038" />
         <rect x="29" y="34" width="4" height="2" rx="1" fill="#6FD39C" className={animate ? 'animate-thappa-scandot' : undefined} />
-        <g className={animate ? 'animate-thappa-rock' : undefined}>
+        <g key={pokeTick} className={pokeClass || (animate ? 'animate-thappa-rock' : undefined)}>
           <g transform="rotate(-7 20 20) translate(0 -1.4)">
           <path d="M14.5 9.2C14.5 5.9 16.9 3.6 20 3.6C23.1 3.6 25.5 5.9 25.5 9.2C25.5 11.4 24.1 13.1 22.8 14.1L22.5 16.2H17.5L17.2 14.1C15.9 13.1 14.5 11.4 14.5 9.2Z" fill="#162038" />
           <path d="M17.2 6.8C17.8 5.8 18.8 5.3 20 5.3" stroke="#475B82" strokeWidth="1.4" strokeLinecap="round" />
@@ -43,9 +68,17 @@ export function Thappa({
 
   if (mood === 'error') {
     return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none" className={`overflow-visible ${className}`.trim()} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 40 40"
+        fill="none"
+        onClick={handlePoke}
+        className={`cursor-pointer overflow-visible ${className}`.trim()}
+        aria-hidden="true"
+      >
         <ellipse cx="20" cy="35" rx="12" ry="1.8" fill="#F4D3D3" />
-        <g className={animate ? 'animate-thappa-shake' : undefined}>
+        <g key={pokeTick} className={pokeClass || (animate ? 'animate-thappa-shake' : undefined)}>
           <g transform="rotate(6 20 20)">
           <path d="M14.5 9.2C14.5 5.9 16.9 3.6 20 3.6C23.1 3.6 25.5 5.9 25.5 9.2C25.5 11.4 24.1 13.1 22.8 14.1L22.5 16.2H17.5L17.2 14.1C15.9 13.1 14.5 11.4 14.5 9.2Z" fill="#162038" />
           <path d="M17.2 6.8C17.8 5.8 18.8 5.3 20 5.3" stroke="#475B82" strokeWidth="1.4" strokeLinecap="round" />
@@ -66,14 +99,22 @@ export function Thappa({
 
   if (mood === 'settled') {
     return (
-      <svg width={size} height={size} viewBox="0 0 40 40" fill="none" className={`overflow-visible ${className}`.trim()} aria-hidden="true">
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 40 40"
+        fill="none"
+        onClick={handlePoke}
+        className={`cursor-pointer overflow-visible ${className}`.trim()}
+        aria-hidden="true"
+      >
         <rect x="6.5" y="33.6" width="27" height="2.6" rx="1.3" fill="#6FD39C" className={animate ? 'animate-thappa-ink' : undefined} />
         <g className={animate ? 'animate-thappa-spark' : undefined}>
           <path d="M33 15.5L35.2 14.3" stroke="#6FD39C" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M34 19.5H36.4" stroke="#6FD39C" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M7 15.5L4.8 14.3" stroke="#6FD39C" strokeWidth="1.6" strokeLinecap="round" />
         </g>
-        <g className={animate ? 'animate-thappa-stamp' : undefined}>
+        <g key={pokeTick} className={pokeClass || (animate ? 'animate-thappa-stamp' : undefined)}>
           <g transform="translate(0 0.8)">
           <path d="M14.5 9.2C14.5 5.9 16.9 3.6 20 3.6C23.1 3.6 25.5 5.9 25.5 9.2C25.5 11.4 24.1 13.1 22.8 14.1L22.5 16.2H17.5L17.2 14.1C15.9 13.1 14.5 11.4 14.5 9.2Z" fill="#162038" />
           <path d="M17.2 6.8C17.8 5.8 18.8 5.3 20 5.3" stroke="#475B82" strokeWidth="1.4" strokeLinecap="round" />
@@ -94,9 +135,17 @@ export function Thappa({
   }
 
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" className={`overflow-visible ${className}`.trim()} aria-hidden="true">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 40 40"
+      fill="none"
+      onClick={handlePoke}
+      className={`cursor-pointer overflow-visible ${className}`.trim()}
+      aria-hidden="true"
+    >
       <ellipse cx="20" cy="35.2" rx="13" ry="1.8" fill="#E1E6EE" />
-      <g className={animate ? 'animate-thappa-idle' : undefined}>
+      <g key={pokeTick} className={pokeClass || (animate ? 'animate-thappa-idle' : undefined)}>
       <path d="M14.5 9.2C14.5 5.9 16.9 3.6 20 3.6C23.1 3.6 25.5 5.9 25.5 9.2C25.5 11.4 24.1 13.1 22.8 14.1L22.5 16.2H17.5L17.2 14.1C15.9 13.1 14.5 11.4 14.5 9.2Z" fill="#162038" />
       <path d="M17.2 6.8C17.8 5.8 18.8 5.3 20 5.3" stroke="#475B82" strokeWidth="1.4" strokeLinecap="round" />
       <rect x="15.8" y="15.2" width="8.4" height="2.4" rx="1.2" fill="#324468" />
@@ -109,6 +158,12 @@ export function Thappa({
         <circle cx="24.6" cy="22.2" r="0.55" fill="#162038" />
       </g>
       <path d="M18.6 24.6C19.3 25.3 20.7 25.3 21.4 24.6" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" />
+      {blush && (
+        <>
+          <circle cx="13" cy="24.6" r="1.2" fill="#6FD39C" opacity="0.8" />
+          <circle cx="27" cy="24.6" r="1.2" fill="#6FD39C" opacity="0.8" />
+        </>
+      )}
       <rect x="7" y="27.2" width="26" height="2.8" rx="1.4" fill="#324468" />
       <rect x="6" y="29.8" width="28" height="3.2" rx="1.6" fill="#162038" />
       <rect x="9.5" y="33.2" width="21" height="1.6" rx="0.8" fill="#CBD4E1" />

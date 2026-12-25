@@ -87,6 +87,17 @@ def get_sample(sample_id: str) -> dict[str, Any]:
     return s
 
 
+def _verify_highlight(quote: str, full_text: str) -> str:
+    """Only keep highlight_text if it actually exists in the extracted document."""
+    q = " ".join((quote or "").split())
+    if len(q) < 8:
+        return ""
+    hay = " ".join((full_text or "").split()).lower()
+    if q.lower() in hay:
+        return quote.strip()
+    return ""
+
+
 @app.post("/api/analyze")
 async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict[str, Any]:
     if not files:
@@ -184,7 +195,7 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
             "headline": decoded.get("headline", "Here is what this document actually asks for."),
             "extracted_markdown": combined_md,
             "pages": page_texts,
-            "highlight_text": decoded.get("highlight_text", ""),
+            "highlight_text": _verify_highlight(decoded.get("highlight_text", ""), combined_md),
             "summary": decoded.get("summary", []),
             "checklist": decoded.get("checklist", []),
             "escalation": decoded.get("escalation", ""),
