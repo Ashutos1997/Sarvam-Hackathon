@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   Buildings,
+  CaretDown,
   Check,
   Copy,
   CreditCard,
@@ -23,7 +24,7 @@ import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './compo
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
 
 const EXTRA_INDIC_FONTS_HREF =
-  'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&display=swap';
+  'https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Gujarati:wght@400;500;600&family=Noto+Sans+Gurmukhi:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&family=Noto+Sans+Malayalam:wght@400;500;600&family=Noto+Sans+Oriya:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&family=Noto+Sans+Telugu:wght@400;500;600&display=swap';
 
 function loadExtraIndicFonts() {
   if (document.getElementById('niptara-indic-fonts')) return;
@@ -135,16 +136,16 @@ type Screen = 'landing' | 'scanning' | 'verdict';
 type ReplyTone = 'polite' | 'firm' | 'whatsapp';
 
 const LANGUAGES = [
-  { code: 'hi-IN', label: 'हिन्दी' },
-  { code: 'ta-IN', label: 'தமிழ்' },
-  { code: 'te-IN', label: 'తెలుగు' },
-  { code: 'mr-IN', label: 'मराठी' },
-  { code: 'bn-IN', label: 'বাংলা' },
-  { code: 'kn-IN', label: 'ಕನ್ನಡ' },
-  { code: 'ml-IN', label: 'മലയാളം' },
-  { code: 'gu-IN', label: 'ગુજરાતી' },
-  { code: 'pa-IN', label: 'ਪੰਜਾਬੀ' },
-  { code: 'od-IN', label: 'ଓଡ଼ିଆ' },
+  { code: 'hi-IN', label: 'हिन्दी', name: 'Hindi' },
+  { code: 'ta-IN', label: 'தமிழ்', name: 'Tamil' },
+  { code: 'te-IN', label: 'తెలుగు', name: 'Telugu' },
+  { code: 'mr-IN', label: 'मराठी', name: 'Marathi' },
+  { code: 'bn-IN', label: 'বাংলা', name: 'Bengali' },
+  { code: 'kn-IN', label: 'ಕನ್ನಡ', name: 'Kannada' },
+  { code: 'ml-IN', label: 'മലയാളം', name: 'Malayalam' },
+  { code: 'gu-IN', label: 'ગુજરાતી', name: 'Gujarati' },
+  { code: 'pa-IN', label: 'ਪੰਜਾਬੀ', name: 'Punjabi' },
+  { code: 'od-IN', label: 'ଓଡ଼ିଆ', name: 'Odia' },
 ];
 
 const WAVE_BARS = [
@@ -1759,26 +1760,32 @@ export default function App() {
               </button>
             </div>
 
-            <div className="flex flex-col gap-2">
-              <span className="text-[13px] font-medium text-[var(--color-ink-muted)]">
+            <div className="flex items-center justify-between gap-3">
+              <label
+                htmlFor="niptara-lang-select"
+                className="shrink-0 text-[13px] font-medium text-[var(--color-ink-muted)]"
+              >
                 Language
-              </span>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Explanation language">
-                {LANGUAGES.map((l) => (
-                  <button
-                    key={l.code}
-                    type="button"
-                    aria-pressed={lang === l.code}
-                    onClick={() => loadParents(l.code)}
-                    className={`font-indic cursor-pointer rounded-full px-3.5 py-1.5 text-[13.5px] transition-all duration-150 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] ${
-                      lang === l.code
-                        ? 'bg-[var(--color-brand)] font-semibold text-white'
-                        : 'border border-[var(--color-line)] bg-[var(--color-tray)] font-medium text-[var(--color-ink)] hover:border-[#94A3B8]'
-                    }`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
+              </label>
+              <div className="relative flex-1 sm:max-w-[260px]">
+                <select
+                  id="niptara-lang-select"
+                  value={lang}
+                  onChange={(e) => loadParents(e.target.value)}
+                  className="font-indic w-full cursor-pointer appearance-none rounded-[10px] border border-[var(--color-line)] bg-[var(--color-tray)] py-2 pl-3.5 pr-9 text-[13.5px] font-medium text-[var(--color-ink)] transition-colors hover:border-[#94A3B8] focus:border-[var(--color-brand)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-brand)]/15"
+                >
+                  {LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label} — {l.name}
+                    </option>
+                  ))}
+                </select>
+                <CaretDown
+                  size={15}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-ink-muted)]"
+                />
               </div>
             </div>
 
