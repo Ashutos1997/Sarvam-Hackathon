@@ -1,11 +1,4 @@
-import {
-  ArrowRight,
-  Buildings,
-  Check,
-  CreditCard,
-  FirstAidKit,
-  House,
-} from '@phosphor-icons/react';
+import { Check } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import type { Tone } from '../types';
 import { Thappa } from './Thappa';
@@ -110,62 +103,6 @@ export function StampBadge({
       {dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} />}
       {label}
     </span>
-  );
-}
-
-export function SampleCard({
-  tone = 'neutral',
-  meta,
-  title,
-  subtitle,
-  onClick,
-}: {
-  tone?: Tone;
-  meta: string;
-  title: string;
-  subtitle: string;
-  onClick: () => void;
-}) {
-  const Icon =
-    tone === 'dispute'
-      ? FirstAidKit
-      : tone === 'action'
-      ? CreditCard
-      : tone === 'settled'
-      ? Buildings
-      : House;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex w-full cursor-pointer items-center justify-between gap-3 border-b border-[var(--color-line)] py-3 text-left transition-colors hover:bg-[var(--color-tray)]/60 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:px-1"
-    >
-      <div className="flex min-w-0 items-center gap-3">
-        <Icon
-          size={18}
-          weight="regular"
-          className="shrink-0 text-[var(--color-ink-muted)] transition-colors group-hover:text-[var(--color-ink)]"
-        />
-        <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-[14px] font-semibold text-[var(--color-ink)]">{title}</span>
-          <span className="truncate text-[12.5px] text-[var(--color-ink-muted)]">{subtitle}</span>
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-2.5">
-        <span
-          className={`font-mono-num text-[12.5px] font-medium ${
-            meta === 'FYI' ? 'text-[var(--color-settled)]' : 'text-[var(--color-ink)]'
-          }`}
-        >
-          {meta}
-        </span>
-        <ArrowRight
-          size={14}
-          className="hidden text-[var(--color-ink-subtle)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--color-ink)] sm:block"
-        />
-      </div>
-    </button>
   );
 }
 

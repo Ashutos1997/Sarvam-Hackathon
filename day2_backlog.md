@@ -10,7 +10,7 @@
 - [x] **Server-side caching for `Mayura` & TTS audio:** Cache translations and generated MP3s per `(doc_id, language, text_hash)` so reopening **Share with parents** or replaying audio costs **0 extra credits** and returns instantly.
 - [ ] **Faster S2 feedback & real stage status:** Replace timed `2.2s / 4.8s` stepper transitions with real backend phase updates (or SSE/polling) so users never see `"Reading text and tables"` stuck after it already finished.
 - [ ] **Dynamic `Sarvam Prism` prompt tuning for bills:** Verify how `FYI ONLY` vs `ACTION NEEDED` behaves on unpaid vs paid telecom/electricity/card bills so an *unpaid* bill always surfaces a due-date action card rather than hiding Reply.
-- [ ] **Clean up unused `SampleCard` import/component** in `frontend/src/components/UI.tsx` if no longer referenced on S1, trimming a few extra bytes from the JS bundle.
+- [x] **Clean up unused `SampleCard` import/component** in `frontend/src/components/UI.tsx` (trimmed unused icons & dead code).
 - [ ] **Verify cold-start & timeout margins on Vercel:** Confirm `api/index.py` handles 5-page PDFs + `sarvam-105b` retry within Vercel's serverless function timeout.
 
 ---
@@ -21,7 +21,7 @@
 - [ ] **Distinct `ACTION NEEDED` bottom card on S3:** Right now `DISPUTE THIS` shows Reply Composer v2 and `FYI ONLY` hides it. Give `ACTION NEEDED` (e.g. unpaid bill / submit KYC) a cleaner **Quick Action** emphasis (amount + due date prominently framed above a collapsed or compact reply option).
 - [ ] **Subtle indicator on active citation links:** Clicking `Line 4` / `Mar 2021` / `14 days` on S3 switches to the notice tab — make the matched text briefly flash/scroll into view on mobile and long multi-page PDFs.
 - [ ] **Sync `Paper` `S3 · Verdict & Closure` mobile & desktop spacing** after any live mobile tweaks (keep **Paper first** rule).
-- [ ] **Dark-mode check for `favicon.svg` & OG image:** Add a dedicated `1200×630` Open Graph preview image (`public/og-image.png`) so WhatsApp/Twitter/X link shares look extra sharp.
+- [x] **Dedicated `1200×630` OG image:** Added `frontend/public/og-image.png` + `og:image` / `summary_large_image` tags in `frontend/index.html`.
 
 ---
 
@@ -42,5 +42,4 @@
 ## 4. Hackathon Submission & Day 2 Checklist
 
 - [x] Log **Day 2 commit** (keep the 5-day streak!).
-- [ ] Post **Social Post #1** (`@SarvamAI` `@SarvamForDevs` `#SarvamYearEndHackathon`) with the **Family WhatsApp Group *"Beta, dekh ke bata"* → 20s MP3** story + live link.
-- [ ] Start scripting the **60–90s demo video** (Insurance claim rejection OR real 5-page Airtel bill → FYI smart hide → Share with parents MP3).
+- [x] Drafted **Social Post #1** (X + LinkedIn) & **60–90s demo video script** in `day2_launch_kit.md`.
