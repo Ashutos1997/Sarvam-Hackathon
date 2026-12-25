@@ -32,6 +32,12 @@ export interface SourceHeader {
   footer_lines: string[];
 }
 
+export interface ReplyFactCheck {
+  checked: number;
+  matched: number;
+  unverified: string[];
+}
+
 export interface Verdict {
   stamp_label: string;
   stamp_tone: Tone;
@@ -51,6 +57,12 @@ export interface Verdict {
     polite: string;
     firm: string;
     whatsapp: string;
+  };
+  scam_flags?: string[];
+  reply_fact_check?: {
+    polite: ReplyFactCheck;
+    firm: ReplyFactCheck;
+    whatsapp: ReplyFactCheck;
   };
   recipient_email?: string;
   reply_subject?: string;

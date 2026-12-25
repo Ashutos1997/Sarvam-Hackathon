@@ -574,6 +574,67 @@ export default function App() {
   const replyText = syncNote ? `${baseReply}\n\n${syncNote}` : baseReply;
   const replyWordCount = replyText.trim() ? replyText.trim().split(/\s+/).length : 0;
 
+  const scamFlags = (() => {
+    if (!doc) return [] as string[];
+    if (Array.isArray(doc.verdict.scam_flags)) return doc.verdict.scam_flags;
+    const text = (doc.verdict.extracted_markdown || '').replace(/\s+/g, ' ');
+    const found: string[] = [];
+    if (/\b(share|send|enter|confirm|verify|tell|provide)\b.{0,35}\b(otp|one[- ]time password|upi pin|atm pin|cvv|mpin|password)\b/i.test(text)) {
+      found.push('Asks for an OTP, PIN, or CVV');
+    }
+    if (/\b(personal account|personal upi|google pay|phonepe|paytm)\b.{0,45}\b(urgent|immediately|today|within \d+ hour|pay|transfer|send)\b|\b(pay|transfer|send)\b.{0,45}\b(personal account|personal upi|gift card|crypto)\b/i.test(text)) {
+      found.push('Requests urgent payment to a personal account or UPI ID');
+    }
+    if (/\b(digital arrest|warrant issued|arrest warrant|sim (?:will be )?block|connection (?:will be )?(?:cut|disconnected) (?:tonight|today|in \d+ hour)|police action within \d+)\b/i.test(text)) {
+      found.push('Threatens immediate arrest, SIM block, or disconnection');
+    }
+    if (/(bit\.ly\/|tinyurl\.com\/|rb\.gy\/|t\.ly\/|\.apk\b)/i.test(text)) {
+      found.push('Contains a suspicious shortened link or APK download');
+    }
+    if (/\b(kyc (?:will expire|suspended|blocked)|won a (?:prize|lottery|jackpot)|claim your reward)\b/i.test(text)) {
+      found.push('Pushes an urgent KYC update or unexpected prize link');
+    }
+    return found;
+  })();
+
+  const replyFactCheck = (() => {
+    if (!doc || !baseReply) return { checked: 0, matched: 0, unverified: [] as string[] };
+    const fromApi = doc.verdict.reply_fact_check?.[replyTone];
+    if (fromApi) return fromApi;
+    const srcText = doc.verdict.extracted_markdown || '';
+    const srcUpper = srcText.toUpperCase();
+    const srcDigits = srcText.replace(/,/g, '');
+    const seen = new Set<string>();
+    const unverified: string[] = [];
+    let checked = 0;
+
+    const amtRe = /(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)/gi;
+    let m: RegExpExecArray | null;
+    while ((m = amtRe.exec(baseReply)) !== null) {
+      const rawNum = m[1].replace(/,/g, '');
+      if (!rawNum || rawNum === '0' || rawNum === '0.00') continue;
+      const norm = rawNum.includes('.') ? rawNum.replace(/\.?0+$/, '') : rawNum;
+      const key = `amt:${norm}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      checked += 1;
+      const rx = new RegExp(`(?<!\\d)${norm.replace(/\./g, '\\.')}(?!\\d)`);
+      if (!rx.test(srcDigits)) unverified.push(m[0].trim());
+    }
+
+    const idRe = /\b[A-Z]{2,6}[-/]\d{2,6}(?:[-/]\d{2,8})+\b/g;
+    while ((m = idRe.exec(baseReply)) !== null) {
+      const val = m[0].trim();
+      const key = `id:${val.toUpperCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      checked += 1;
+      if (!srcUpper.includes(val.toUpperCase())) unverified.push(val);
+    }
+
+    return { checked, matched: checked - unverified.length, unverified };
+  })();
+
   const effectiveParentsData = (() => {
     if (!parentsData) return null;
     if (doneCount === 0) return parentsData;
@@ -1236,6 +1297,31 @@ export default function App() {
                 </h1>
               </div>
 
+              {/* Possible scam signs card (plain-code check, Desktop + Mobile) */}
+              {scamFlags.length > 0 && (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-2 rounded-[10px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 sm:px-4 sm:py-3.5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-[#991B1B] sm:text-[14px]">
+                      Possible scam signs
+                    </span>
+                    <span className="rounded-full border border-[#FECACA] bg-white px-2 py-0.5 text-[11px] font-medium text-[#991B1B]">
+                      {scamFlags.length} {scamFlags.length === 1 ? 'sign found' : 'signs found'}
+                    </span>
+                  </div>
+                  <ul className="flex flex-col gap-1 text-[12.5px] leading-[1.45] text-[#7F1D1D] sm:text-[13px]">
+                    {scamFlags.map((flag) => (
+                      <li key={flag}>· {flag}</li>
+                    ))}
+                  </ul>
+                  <span className="border-t border-[#FEE2E2] pt-2 text-[12px] leading-[1.4] text-[var(--color-ink-muted)] sm:text-[12.5px]">
+                    Don&apos;t share codes or send money. Verify on the official website or app first.
+                  </span>
+                </div>
+              )}
+
               {/* 3-Column Visual Key-Fact Strip (with inline citations on desktop, 2nd line on mobile) */}
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 <button
@@ -1565,10 +1651,41 @@ export default function App() {
                           )
                         )}
                       </div>
-                      <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
-                        {replyWordCount} words<span className="hidden sm:inline"> · Ready</span>
-                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {replyFactCheck.checked > 0 &&
+                          (replyFactCheck.unverified.length === 0 ? (
+                            <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[11px] font-medium text-[#047857]">
+                              ✓ Facts checked
+                              <span className="hidden sm:inline">
+                                {' '}· {replyFactCheck.matched}/{replyFactCheck.checked} match
+                              </span>
+                            </span>
+                          ) : (
+                            <span
+                              title={`Not found in paper: ${replyFactCheck.unverified.join(', ')}`}
+                              className="rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-medium text-[#9A3412]"
+                            >
+                              {replyFactCheck.unverified.length}{' '}
+                              {replyFactCheck.unverified.length === 1 ? 'detail to check' : 'details to check'}
+                            </span>
+                          ))}
+                        <span className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                          {replyWordCount} words
+                          <span className="hidden sm:inline">
+                            {replyFactCheck.unverified.length === 0 ? ' · Ready' : ''}
+                          </span>
+                        </span>
+                      </div>
                     </div>
+                    {replyFactCheck.unverified.length > 0 && (
+                      <div className="border-t border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-[12px] text-[#9A3412]">
+                        Not found in paper:{' '}
+                        <span className="font-mono-num font-medium">
+                          {replyFactCheck.unverified.join(', ')}
+                        </span>
+                        . Double-check before sending.
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">

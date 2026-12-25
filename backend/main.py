@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import io
 import json
+import re
 import time
 from collections import defaultdict
 from typing import Any
@@ -98,6 +99,92 @@ def _verify_highlight(quote: str, full_text: str) -> str:
     if q.lower() in hay:
         return quote.strip()
     return ""
+
+
+_SCAM_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    (
+        "Asks for an OTP, PIN, or CVV",
+        re.compile(r"\b(share|send|enter|confirm|verify|tell|provide)\b.{0,35}\b(otp|one[- ]time password|upi pin|atm pin|cvv|mpin|password)\b", re.I),
+    ),
+    (
+        "Requests urgent payment to a personal account or UPI ID",
+        re.compile(r"\b(personal account|personal upi|google pay|phonepe|paytm)\b.{0,45}\b(urgent|immediately|today|within \d+ hour|pay|transfer|send)\b|\b(pay|transfer|send)\b.{0,45}\b(personal account|personal upi|gift card|crypto)\b", re.I),
+    ),
+    (
+        "Threatens immediate arrest, SIM block, or disconnection",
+        re.compile(r"\b(digital arrest|warrant issued|arrest warrant|sim (?:will be )?block|connection (?:will be )?(?:cut|disconnected) (?:tonight|today|in \d+ hour)|police action within \d+)\b", re.I),
+    ),
+    (
+        "Contains a suspicious shortened link or APK download",
+        re.compile(r"(bit\.ly/|tinyurl\.com/|rb\.gy/|t\.ly/|\.apk\b)", re.I),
+    ),
+    (
+        "Pushes an urgent KYC update or unexpected prize link",
+        re.compile(r"\b(kyc (?:will expire|suspended|blocked)|won a (?:prize|lottery|jackpot)|claim your reward)\b", re.I),
+    ),
+]
+
+
+def _detect_scam_signals(full_text: str) -> list[str]:
+    """Deterministic scam / fake-notice check (zero extra API credits)."""
+    text = " ".join((full_text or "").split())
+    if not text:
+        return []
+    flags: list[str] = []
+    for label, pattern in _SCAM_PATTERNS:
+        if pattern.search(text):
+            flags.append(label)
+    return flags
+
+
+_AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)", re.I)
+_REF_ID_RE = re.compile(r"\b[A-Z]{2,6}[-/]\d{2,6}(?:[-/]\d{2,8})+\b")
+
+
+def _extract_reply_facts(text: str) -> list[tuple[str, str]]:
+    """Return (display_value, normalized_key) for amounts and reference IDs in text."""
+    seen: set[str] = set()
+    facts: list[tuple[str, str]] = []
+    for m in _AMOUNT_RE.finditer(text or ""):
+        raw_num = m.group(1).replace(",", "")
+        if raw_num and raw_num not in ("0", "0.00"):
+            key = f"amt:{raw_num.rstrip('0').rstrip('.')}" if "." in raw_num else f"amt:{raw_num}"
+            if key not in seen:
+                seen.add(key)
+                facts.append((m.group(0).strip(), key))
+    for m in _REF_ID_RE.finditer(text or ""):
+        val = m.group(0).strip()
+        key = f"id:{val.upper()}"
+        if key not in seen:
+            seen.add(key)
+            facts.append((val, key))
+    return facts
+
+
+def _verify_reply_facts(replies: dict[str, str], source_text: str) -> dict[str, dict[str, Any]]:
+    """Verify every rupee amount and reference ID in generated replies against the extracted text."""
+    src_upper = (source_text or "").upper()
+    src_digits = re.sub(r",", "", source_text or "")
+    out: dict[str, dict[str, Any]] = {}
+    for tone in ("polite", "firm", "whatsapp"):
+        draft = replies.get(tone, "") or ""
+        facts = _extract_reply_facts(draft)
+        unverified: list[str] = []
+        for display, key in facts:
+            if key.startswith("amt:"):
+                num = key[4:]
+                if not re.search(rf"(?<!\d){re.escape(num)}(?!\d)", src_digits):
+                    unverified.append(display)
+            elif key.startswith("id:"):
+                rid = key[3:]
+                if rid not in src_upper:
+                    unverified.append(display)
+        out[tone] = {
+            "checked": len(facts),
+            "matched": len(facts) - len(unverified),
+            "unverified": unverified,
+        }
+    return out
 
 
 @app.post("/api/analyze")
@@ -213,6 +300,11 @@ def _build_verdict_payload(
             "checklist": decoded.get("checklist", []),
             "escalation": decoded.get("escalation", ""),
             "replies": decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
+            "scam_flags": _detect_scam_signals(combined_md),
+            "reply_fact_check": _verify_reply_facts(
+                decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
+                combined_md,
+            ),
             "parents_en": decoded.get("parents_en", {}),
             "prism_raw": prism,
         },

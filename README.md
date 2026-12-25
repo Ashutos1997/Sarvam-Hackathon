@@ -51,6 +51,10 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ![S3 FYI / Paid Bill / Action Needed States (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
 
+### Scam Warning & Reply Fact-Check *(Plain-Code Guardrails)*
+
+![S3 Scam Warning & Reply Fact-Check (Desktop & Mobile)](./assets/screens/s3-scam-fact-check.jpg)
+
 ### UX Flow & UI Kit
 
 ![Niptara UX Flow](./assets/screens/ux-flow.jpg)
