@@ -185,12 +185,14 @@ export default function App() {
   const [audioProgress, setAudioProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceSeconds, setVoiceSeconds] = useState(0);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [voiceAnswer, setVoiceAnswer] = useState<{ transcript: string; answer: string } | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
   const voiceTimerRef = useRef<number | null>(null);
+  const voiceTickRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [localPreviews, setLocalPreviews] = useState<{ url: string; type: string; name: string }[]>([]);
@@ -1955,18 +1957,52 @@ export default function App() {
               />
             )}
 
-            {/* Ask a follow-up question by voice (Saaras v3 STT + 105B answer, Desktop + Mobile) */}
-            <div className="flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-[#F8FAFC] px-3.5 py-2.5">
+            {/* Ask a follow-up question by voice (Saaras v3 STT + 105B, warm Thappa states, Desktop + Mobile) */}
+            <div
+              className={`flex flex-col gap-2 rounded-[10px] border px-3.5 py-2.5 transition-colors ${
+                voiceRecording
+                  ? 'border-[#FECACA] bg-[#FEF2F2]'
+                  : 'border-[var(--color-line)] bg-[#F8FAFC]'
+              }`}
+            >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">
-                    <span className="hidden sm:inline">Have a question about this paper?</span>
-                    <span className="sm:hidden">Have a question?</span>
-                  </span>
-                  <span className="text-[11px] text-[var(--color-ink-subtle)]">
-                    <span className="hidden sm:inline">Speak in any of 10 languages · Powered by Saaras</span>
-                    <span className="sm:hidden">Speak aloud · Saaras</span>
-                  </span>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Thappa
+                    mood={voiceRecording || voiceBusy ? 'scanning' : voiceAnswer ? 'settled' : 'idle'}
+                    size={26}
+                    className="shrink-0"
+                  />
+                  {voiceRecording ? (
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#DC2626]" />
+                      <span className="text-[12.5px] font-semibold text-[#7F1D1D]">
+                        Listening…
+                      </span>
+                      <span className="font-mono-num text-[11.5px] font-medium text-[#991B1B]">
+                        0:{String(voiceSeconds).padStart(2, '0')} / 0:15
+                      </span>
+                    </div>
+                  ) : voiceBusy ? (
+                    <span className="text-[12.5px] font-medium text-[var(--color-ink)]">
+                      Checking this notice for your answer…
+                    </span>
+                  ) : voiceAnswer ? (
+                    <span className="text-[11.5px] font-semibold text-[#047857]">
+                      <span className="hidden sm:inline">Thappa answered from this notice</span>
+                      <span className="sm:hidden">Thappa answered</span>
+                    </span>
+                  ) : (
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">
+                        <span className="hidden sm:inline">Have a question about this paper?</span>
+                        <span className="sm:hidden">Have a question?</span>
+                      </span>
+                      <span className="text-[11px] text-[var(--color-ink-subtle)]">
+                        <span className="hidden sm:inline">Speak in any of 10 languages · Powered by Saaras</span>
+                        <span className="sm:hidden">Speak aloud · Saaras</span>
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <button
                   type="button"
@@ -1977,12 +2013,17 @@ export default function App() {
                         window.clearTimeout(voiceTimerRef.current);
                         voiceTimerRef.current = null;
                       }
+                      if (voiceTickRef.current) {
+                        window.clearInterval(voiceTickRef.current);
+                        voiceTickRef.current = null;
+                      }
                       mediaRecorderRef.current.stop();
                       setVoiceRecording(false);
                       return;
                     }
                     setVoiceError(null);
                     setVoiceAnswer(null);
+                    setVoiceSeconds(0);
                     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
                       setVoiceError('Microphone recording is not supported on this browser.');
                       return;
@@ -1996,6 +2037,10 @@ export default function App() {
                       };
                       recorder.onstop = async () => {
                         stream.getTracks().forEach((t) => t.stop());
+                        if (voiceTickRef.current) {
+                          window.clearInterval(voiceTickRef.current);
+                          voiceTickRef.current = null;
+                        }
                         const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
                         if (blob.size < 400) {
                           setVoiceError('Recording was too short. Try speaking for 2–3 seconds.');
@@ -2032,6 +2077,9 @@ export default function App() {
                       mediaRecorderRef.current = recorder;
                       recorder.start();
                       setVoiceRecording(true);
+                      voiceTickRef.current = window.setInterval(() => {
+                        setVoiceSeconds((s) => Math.min(15, s + 1));
+                      }, 1000);
                       voiceTimerRef.current = window.setTimeout(() => {
                         if (recorder.state === 'recording') {
                           recorder.stop();
@@ -2044,19 +2092,28 @@ export default function App() {
                   }}
                   className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-all active:scale-[0.97] disabled:opacity-60 ${
                     voiceRecording
-                      ? 'animate-pulse border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
+                      ? 'border-[#FCA5A5] bg-white text-[#991B1B] hover:bg-[#FEF2F2]'
                       : 'border-[var(--color-line-strong)] bg-white text-[var(--color-brand)] hover:border-[var(--color-brand)]'
                   }`}
                 >
-                  <Microphone size={13} weight="bold" />
-                  <span>
-                    {voiceBusy ? 'Thinking…' : voiceRecording ? 'Stop' : (
-                      <>
-                        <span className="hidden sm:inline">Ask by voice</span>
-                        <span className="sm:hidden">Ask</span>
-                      </>
-                    )}
-                  </span>
+                  {voiceRecording ? (
+                    <>
+                      <span className="h-2 w-2 rounded-[2px] bg-[#991B1B]" />
+                      <span>Stop</span>
+                    </>
+                  ) : (
+                    <>
+                      <Microphone size={13} weight="bold" />
+                      <span>
+                        {voiceBusy ? 'Thinking…' : voiceAnswer ? 'Ask again' : (
+                          <>
+                            <span className="hidden sm:inline">Ask by voice</span>
+                            <span className="sm:hidden">Ask</span>
+                          </>
+                        )}
+                      </span>
+                    </>
+                  )}
                 </button>
               </div>
               {voiceError && (
