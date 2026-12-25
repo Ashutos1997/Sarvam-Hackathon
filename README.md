@@ -150,7 +150,7 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 
 ## Positioning Maps
 
-*Interactive version: [niptara_positioning_map.html](./niptara_positioning_map.html)*
+*Interactive version: [docs/niptara_positioning_map.html](./docs/niptara_positioning_map.html)*
 
 ### Audience × Closure
 
@@ -265,14 +265,11 @@ Live checks run against `https://niptara.vercel.app`:
 │   ├── thappa-loop.gif           # Seamless 8s 4-state looping Rive animation (+ .mp4)
 │   └── thappa-showcase.gif       # 4-state Thappa Rive showcase grid
 ├── backend/                      # FastAPI app, Sarvam API client & 4 zero-credit fixtures
+├── docs/                         # Research, UX flow/writing, spec, positioning map & sprint notes
 ├── frontend/                     # Vite + React + TypeScript + Tailwind v4 app
 ├── sample_docs/                  # Synthetic sample PDF for local upload testing
-├── niptara_positioning_map.html  # Interactive positioning quadrants
-├── project_plan_track05.md       # Spec & API credit budget
-├── research_niptara.md           # Behavioral & market research
-├── ux_flow_niptara.md            # Screen & error-recovery flow
-├── ux_writing_niptara.md         # Tone & microcopy rules
-└── mobbin_research_niptara.md    # UI reference study
+├── LICENSE                       # MIT License
+└── README.md
 ```
 
 ---
@@ -301,13 +298,13 @@ Open `http://localhost:5173`. The **4 built-in samples** work with **zero API cr
 
 ## Docs
 
-- [Project Spec & API Budget](./project_plan_track05.md)
-- [Product & User Research](./research_niptara.md)
-- [UX Flow](./ux_flow_niptara.md)
-- [UX Writing & Microcopy](./ux_writing_niptara.md)
-- [Mobbin UI References](./mobbin_research_niptara.md)
-- [Interactive Positioning Map](./niptara_positioning_map.html)
-- [Hackathon Notes](./sarvam_year_end_hackathon.md)
+- [Project Spec & API Budget](./docs/project_plan_track05.md)
+- [Product & User Research](./docs/research_niptara.md)
+- [UX Flow](./docs/ux_flow_niptara.md)
+- [UX Writing & Microcopy](./docs/ux_writing_niptara.md)
+- [Mobbin UI References](./docs/mobbin_research_niptara.md)
+- [Interactive Positioning Map](./docs/niptara_positioning_map.html)
+- [Hackathon Notes](./docs/sarvam_year_end_hackathon.md)
 
 ---
 
