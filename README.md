@@ -7,8 +7,16 @@
 **Stop putting off scary paperwork.**  
 Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in 15 seconds.
 
-**Live:** [https://niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [github.com/Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
+**Live:** [https://niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [github.com/Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon) · **Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Ashutos1997/Sarvam-Hackathon/main/assets/niptara-demo.mp4">
+    <img src="./assets/niptara-demo-poster.jpg" alt="Watch the 78s Niptara demo — Thappa narrated with Sarvam TTS (English + live Hindi voice note)" width="100%" />
+  </a>
+  <br />
+  <sub>Click to watch the <strong>78s demo with sound</strong> — Thappa talks using Sarvam's latest TTS model + plays a live Hindi parent voice note.</sub>
+</p>
 
 ---
 
@@ -16,11 +24,12 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 People avoid intimidating or multilingual paperwork — health insurance rejections, credit card penalty notices, rent deposit deductions, and Hindi/regional RWA circulars. Niptara lowers the activation energy to zero:
 
-1. **Upload once (S1 → S2):** Drop a PDF or photo (up to 5 pages, 10 MB max) — or click one of **4 zero-credit instant samples**. Nothing is stored after decoding.
+1. **Upload once (S1 → S2):** Drop a PDF or photo (up to 5 pages, 4 MB max) — or click one of **4 zero-credit instant samples**. Nothing is stored after decoding.
 2. **Bounded verdict & closure (S3):**
-   - Calibrated verdict stamp (`DISPUTE THIS · 88%`, urgency, deadline)
-   - Split-view **original notice** with soft yellow inline highlighter (`#FEF3C7`) tied to the matched clause
+   - Calibrated verdict stamp (`Dispute this · 88%`, urgency, deadline)
+   - Split-view **original notice** with editorial hairline rule & pen underline tied to the matched clause
    - 3-column key-fact strip (`At stake`, `Urgency`, `Deadline`) with inline citation links
+   - Plain-code **scam signs warning** + **reply fact-check** (`✓ Facts checked`)
    - Micro-step checklist ending in a calm **`Settled`** state + **Thappa** rubber-stamp animation
    - Real Indian escalation ladders (`IRDAI` / `RBI` / rent deposit norms) and `Polite` / `Firm` / `WhatsApp` reply drafts
 3. **Share with parents (S4):** On-demand colloquial translation + **20-second voice note** in **Hindi, Tamil, Telugu, Marathi, Bengali, or Kannada**, ready to forward on WhatsApp.
