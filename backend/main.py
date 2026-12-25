@@ -1,5 +1,6 @@
 """Niptara FastAPI backend — credit-guarded Sarvam AI pipeline + instant cached presets."""
 
+import asyncio
 import hashlib
 import io
 import time
@@ -218,11 +219,16 @@ async def parents_translate(req: ParentsRequest) -> dict[str, Any]:
     if req.language_code not in LANG_CONFIG:
         raise HTTPException(status_code=400, detail="Unsupported language")
 
-    status_t = await translate_mayura(req.status_pill, req.language_code)
-    what_t = await translate_mayura(req.what_it_is, req.language_code)
-    steps_t = [await translate_mayura(s, req.language_code) for s in req.next_steps[:2]]
     script_src = req.voice_script or f"{req.what_it_is} {' '.join(req.next_steps[:2])}"
-    script_t = await translate_mayura(script_src, req.language_code)
+    steps_src = req.next_steps[:2]
+    translated = await asyncio.gather(
+        translate_mayura(req.status_pill, req.language_code),
+        translate_mayura(req.what_it_is, req.language_code),
+        translate_mayura(script_src, req.language_code),
+        *(translate_mayura(s, req.language_code) for s in steps_src),
+    )
+    status_t, what_t, script_t = translated[0], translated[1], translated[2]
+    steps_t = list(translated[3:])
 
     result = {
         "status_pill": status_t,
