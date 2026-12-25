@@ -66,6 +66,10 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ### Ask by Voice States *(Saaras v3 STT → 105B)*
 
+| S4b · Ask by Voice (Desktop) | Mobile · S4b Ask by Voice |
+|---|---|
+| ![S4b Ask by Voice Desktop](./assets/screens/desktop-s4b-voice.jpg) | ![Mobile S4b Ask by Voice](./assets/screens/mobile-s4b-voice.jpg) |
+
 ![S4b Ask by Voice States (Desktop & Mobile)](./assets/screens/s4b-voice-states.jpg)
 
 ### UX Flow & UI Kit
