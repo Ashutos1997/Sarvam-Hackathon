@@ -21,6 +21,10 @@ LANG_CONFIG: dict[str, dict[str, str]] = {
     "mr-IN": {"name": "मराठी", "speaker": "ritu_hi_insurance"},
     "bn-IN": {"name": "বাংলা", "speaker": "ritu_hi_customer_warm"},
     "kn-IN": {"name": "ಕನ್ನಡ", "speaker": "sanchita_en_insurance"},
+    "ml-IN": {"name": "മലയാളം", "speaker": "sanchita_en_insurance"},
+    "gu-IN": {"name": "ગુજરાતી", "speaker": "ritu_hi_insurance"},
+    "pa-IN": {"name": "ਪੰਜਾਬੀ", "speaker": "ritu_hi_insurance"},
+    "od-IN": {"name": "ଓଡ଼ିଆ", "speaker": "ritu_hi_insurance"},
 }
 
 

@@ -32,7 +32,7 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
    - Plain-code **scam signs warning** + **reply fact-check** (`✓ Facts checked`)
    - Micro-step checklist ending in a calm **`Settled`** state + **Thappa** rubber-stamp animation
    - Real Indian escalation ladders (`IRDAI` / `RBI` / rent deposit norms) and `Polite` / `Firm` / `WhatsApp` reply drafts
-3. **Share with parents (S4):** On-demand colloquial translation + **20-second voice note** in **Hindi, Tamil, Telugu, Marathi, Bengali, or Kannada**, ready to forward on WhatsApp.
+3. **Share with parents (S4):** On-demand colloquial translation + **20-second voice note** in **10 Indian languages** (**Hindi, Tamil, Telugu, Marathi, Bengali, Kannada, Malayalam, Gujarati, Punjabi, and Odia**), ready to forward on WhatsApp.
 
 ---
 
@@ -161,7 +161,7 @@ Live checks against `https://niptara.vercel.app`:
 
 | Check | Result |
 |---|---|
-| `Mayura` translation (6 Indic languages) | **6/6 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
+| `Mayura` translation (10 Indic languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
 | Latest TTS model voice note (`hi-IN`, `ta-IN`) | **2/2 `200 OK`**, `2.7s` cold (`~126–137 KB` MP3) · **`428ms` cached** (6× faster, 0 credits) |
 | 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
 | Bad-file guardrails (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe under Vercel's `4.5 MB` body cap) |

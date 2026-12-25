@@ -141,6 +141,10 @@ const LANGUAGES = [
   { code: 'mr-IN', label: 'मराठी' },
   { code: 'bn-IN', label: 'বাংলা' },
   { code: 'kn-IN', label: 'ಕನ್ನಡ' },
+  { code: 'ml-IN', label: 'മലയാളം' },
+  { code: 'gu-IN', label: 'ગુજરાતી' },
+  { code: 'pa-IN', label: 'ਪੰਜਾਬੀ' },
+  { code: 'od-IN', label: 'ଓଡ଼ିଆ' },
 ];
 
 const WAVE_BARS = [
