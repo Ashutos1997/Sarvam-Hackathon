@@ -904,7 +904,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] border-t-[3px] border-t-[var(--color-brand)] p-5">
+              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
