@@ -1,5 +1,5 @@
 <p align="left">
-  <img src="./assets/thappa/thappa-idle.svg" alt="Thappa — Niptara mascot" width="68" />
+  <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa — Niptara animated mascot" width="68" />
 </p>
 
 # Niptara (निपटारा)
@@ -154,7 +154,7 @@ quadrantChart
 
 | Idle | Scanning | Error | Settled |
 |:---:|:---:|:---:|:---:|
-| <img src="./assets/thappa/thappa-idle.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled.svg" alt="Thappa settled" width="48" /> |
+| <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning-animated.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error-animated.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled-animated.svg" alt="Thappa settled" width="48" /> |
 - **Motion:** Pure GPU-accelerated CSS (`transform`/`opacity`) respecting `prefers-reduced-motion` — staggered S1 entrance, luminous Deep Pine scan beam, smooth modal backdrop fades, tactile button presses, and rubber-stamp `Settled` reveal.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
 - **Lightweight bundle:** `~65 KB` JS gzipped · `~7.3 KB` CSS gzipped · `1.6 KB` SVG favicon.
@@ -176,7 +176,8 @@ quadrantChart
 ├── api/                  # Vercel serverless FastAPI entrypoint & requirements
 ├── assets/
 │   ├── screens/          # Desktop & mobile UI screen previews
-│   └── thappa/           # Hand-crafted vector SVG mascot states (idle, scanning, error, settled)
+│   ├── thappa/           # Hand-crafted vector SVG mascot states (static + animated)
+│   └── thappa-rive/      # Rive CLI source (scene.rml) with cubic-eased keyframes
 ├── backend/              # FastAPI app, Sarvam API client & zero-credit demo fixtures
 ├── frontend/             # Vite + React + TypeScript + Tailwind v4 app
 ├── project_plan_track05.md
