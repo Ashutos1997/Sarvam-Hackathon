@@ -449,9 +449,10 @@ async def parents_audio(req: AudioRequest) -> dict[str, Any]:
     try:
         res = await synthesize_bulbul_v4_pro(req.text, req.language_code)
     except Exception as e:
+        print(f"[parents_audio] error: {e}")
         raise HTTPException(
             status_code=502,
-            detail={"code": "audio_failed", "title": "Couldn't load voice note", "body": f"Your summary is safe. Try again in a moment. ({e})"},
+            detail={"code": "audio_failed", "title": "Couldn't load voice note", "body": "Your summary is safe. Please try again in a moment."},
         )
     _audio_cache[cache_key] = res
     return {**res, "cached": False}
@@ -472,23 +473,29 @@ async def parents_ask(
     if len(raw) > MAX_FILE_BYTES:
         raise HTTPException(status_code=413, detail={"code": "audio_too_large", "title": "Recording is too long", "body": "Keep voice questions under 15 seconds."})
 
+    raw_ct = (audio.content_type or "audio/webm").split(";")[0].strip().lower()
+    if raw_ct in ("audio/x-m4a", "audio/m4a"):
+        raw_ct = "audio/mp4"
+
     try:
         transcript = await transcribe_saaras(
             raw,
             filename=audio.filename or "question.webm",
-            content_type=audio.content_type or "audio/webm",
+            content_type=raw_ct,
             language_code=language_code,
         )
     except Exception as e:
-        raise HTTPException(status_code=502, detail={"code": "stt_failed", "title": "Couldn't hear that clearly", "body": f"Please try speaking closer to the mic. ({e})"})
+        print(f"[parents_ask:stt] error ({raw_ct}): {e}")
+        raise HTTPException(status_code=502, detail={"code": "stt_failed", "title": "Couldn't hear that clearly", "body": "Try speaking closer to the mic for 2–3 seconds."})
 
     if not transcript:
-        raise HTTPException(status_code=422, detail={"code": "no_speech", "title": "Didn't catch any words", "body": "Tap Ask by voice and try a short question again."})
+        raise HTTPException(status_code=422, detail={"code": "no_speech", "title": "Didn't catch any words", "body": "Tap Try again and speak a short question."})
 
     try:
         answer = await answer_followup_105b(transcript, doc_context, language_code)
     except Exception as e:
-        raise HTTPException(status_code=502, detail={"code": "qa_failed", "title": "Couldn't answer right now", "body": f"Please try again in a moment. ({e})"})
+        print(f"[parents_ask:105b] error: {e}")
+        raise HTTPException(status_code=502, detail={"code": "qa_failed", "title": "Couldn't answer right now", "body": "Please try asking again in a moment."})
 
     return {
         "transcript": transcript,

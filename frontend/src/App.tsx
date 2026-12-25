@@ -1960,7 +1960,7 @@ export default function App() {
             {/* Ask a follow-up question by voice (Saaras v3 STT + 105B, warm Thappa states, Desktop + Mobile) */}
             <div
               className={`flex flex-col gap-2 rounded-[10px] border px-3.5 py-2.5 transition-colors ${
-                voiceRecording
+                voiceRecording || voiceError
                   ? 'border-[#FECACA] bg-[#FEF2F2]'
                   : 'border-[var(--color-line)] bg-[#F8FAFC]'
               }`}
@@ -1968,7 +1968,7 @@ export default function App() {
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Thappa
-                    mood={voiceRecording || voiceBusy ? 'scanning' : voiceAnswer ? 'settled' : 'idle'}
+                    mood={voiceRecording || voiceBusy ? 'scanning' : voiceError ? 'error' : voiceAnswer ? 'settled' : 'idle'}
                     size={26}
                     className="shrink-0"
                   />
@@ -1986,6 +1986,15 @@ export default function App() {
                     <span className="text-[12.5px] font-medium text-[var(--color-ink)]">
                       Checking this notice for your answer…
                     </span>
+                  ) : voiceError ? (
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <span className="text-[12.5px] font-semibold text-[#991B1B]">
+                        Couldn&apos;t hear that clearly
+                      </span>
+                      <span className="text-[11px] leading-snug text-[#7F1D1D]">
+                        {voiceError}
+                      </span>
+                    </div>
                   ) : voiceAnswer ? (
                     <span className="text-[11.5px] font-semibold text-[#047857]">
                       <span className="hidden sm:inline">Thappa answered from this notice</span>
@@ -2041,7 +2050,8 @@ export default function App() {
                           window.clearInterval(voiceTickRef.current);
                           voiceTickRef.current = null;
                         }
-                        const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+                        const cleanMime = (recorder.mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+                        const blob = new Blob(voiceChunksRef.current, { type: cleanMime });
                         if (blob.size < 400) {
                           setVoiceError('Recording was too short. Try speaking for 2–3 seconds.');
                           return;
@@ -2049,7 +2059,7 @@ export default function App() {
                         setVoiceBusy(true);
                         try {
                           const fd = new FormData();
-                          const ext = (recorder.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
+                          const ext = cleanMime.includes('mp4') ? 'm4a' : cleanMime.includes('ogg') ? 'ogg' : 'webm';
                           fd.append('audio', blob, `question.${ext}`);
                           fd.append('language_code', lang);
                           const ctx = [
@@ -2105,7 +2115,7 @@ export default function App() {
                     <>
                       <Microphone size={13} weight="bold" />
                       <span>
-                        {voiceBusy ? 'Thinking…' : voiceAnswer ? 'Ask again' : (
+                        {voiceBusy ? 'Thinking…' : voiceError ? 'Try again' : voiceAnswer ? 'Ask again' : (
                           <>
                             <span className="hidden sm:inline">Ask by voice</span>
                             <span className="sm:hidden">Ask</span>
@@ -2116,9 +2126,6 @@ export default function App() {
                   )}
                 </button>
               </div>
-              {voiceError && (
-                <span className="text-[11.5px] text-[#991B1B]">{voiceError}</span>
-              )}
               {voiceAnswer && (
                 <div className="flex flex-col gap-1 border-t border-[var(--color-line)] pt-2">
                   <span className="font-indic text-[11.5px] text-[var(--color-ink-subtle)]">
