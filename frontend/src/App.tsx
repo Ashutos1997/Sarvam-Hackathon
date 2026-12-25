@@ -588,7 +588,11 @@ export default function App() {
 
             {/* Mobile dropzone */}
             <div className="flex w-full flex-col items-center gap-2.5 md:hidden">
-              <div className="flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#CBD5E1] bg-white px-[18px] py-[22px] text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.035)]">
+              <div className="relative flex w-full flex-col items-center gap-3 rounded-[16px] border border-dashed border-[#CBD5E1] bg-white px-[18px] py-[22px] text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_8px_24px_rgba(15,23,42,0.035)]">
+                <span aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 h-3 w-3 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] border-[#94A3B8]" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-2.5 right-2.5 h-3 w-3 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] border-[#94A3B8]" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2.5 left-2.5 h-3 w-3 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] border-[#94A3B8]" />
+                <span aria-hidden="true" className="pointer-events-none absolute right-2.5 bottom-2.5 h-3 w-3 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] border-[#94A3B8]" />
                 <Button variant="primary" fullWidth onClick={() => cameraInputRef.current?.click()}>
                   Take a photo
                 </Button>
@@ -600,7 +604,7 @@ export default function App() {
                   Upload PDF or gallery image
                 </button>
                 <span className="font-mono-num text-[11.5px] text-[var(--color-ink-subtle)]">
-                  Up to 5 pages · 10 MB max
+                  Up to 5 pages · 4 MB max
                 </span>
               </div>
             </div>
@@ -610,7 +614,7 @@ export default function App() {
               <div
                 role="button"
                 tabIndex={0}
-                aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 10 MB max."
+                aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 4 MB max."
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -628,12 +632,16 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                className={`group relative flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
                   dragOver
                     ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]'
                 }`}
               >
+                <span aria-hidden="true" className={`pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute right-3 bottom-3 h-3.5 w-3.5 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
                 <div
                   className={`flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] transition-transform duration-200 ${
                     dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
@@ -646,7 +654,7 @@ export default function App() {
                     Drop your PDF or photos
                   </span>
                   <span className="text-[12.5px] text-[var(--color-ink-subtle)]">
-                    PDF, JPG, or PNG · Up to 5 pages · 10 MB max
+                    PDF, JPG, or PNG · Up to 5 pages · 4 MB max
                   </span>
                 </div>
                 <div onClick={(e) => e.stopPropagation()}>

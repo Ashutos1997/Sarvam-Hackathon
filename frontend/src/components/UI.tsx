@@ -83,12 +83,12 @@ export function StampBadge({
 }) {
   const stampedBorder =
     tone === 'dispute'
-      ? 'border-[1.5px] border-[var(--color-dispute)]'
+      ? 'border-[1.5px] border-[var(--color-dispute)] outline outline-1 -outline-offset-4 outline-[var(--color-dispute-br)]'
       : tone === 'action'
-      ? 'border-[1.5px] border-[var(--color-action)]'
+      ? 'border-[1.5px] border-[var(--color-action)] outline outline-1 -outline-offset-4 outline-[var(--color-action-br)]'
       : tone === 'settled'
-      ? 'border-[1.5px] border-[var(--color-settled)]'
-      : 'border-[1.5px] border-[var(--color-ink-muted)]';
+      ? 'border-[1.5px] border-[var(--color-settled)] outline outline-1 -outline-offset-4 outline-[var(--color-settled-br)]'
+      : 'border-[1.5px] border-[var(--color-ink-muted)] outline outline-1 -outline-offset-4 outline-[var(--color-line-strong)]';
 
   return (
     <span
