@@ -1474,14 +1474,16 @@ export default function App() {
               </div>
             )}
 
-            {/* Audio-First Bulbul v4 Pro Player Capsule */}
+            {/* Audio-First Voice Note Player Capsule */}
             <div className="flex w-full items-center gap-3.5 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-3.5 py-2.5">
               <button
                 type="button"
                 aria-label={audioPlaying ? 'Pause voice note' : 'Play voice note'}
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className="flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 disabled:opacity-50"
+                className={`flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white transition-shadow focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 disabled:opacity-50 ${
+                  audioPlaying ? 'shadow-[0_0_0_5px_rgba(27,67,50,0.16)]' : ''
+                }`}
               >
                 {audioLoading ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
@@ -1491,7 +1493,7 @@ export default function App() {
                   <Play size={15} weight="fill" />
                 )}
               </button>
-              <div className="flex flex-1 items-center gap-[3px] overflow-hidden">
+              <div className="flex flex-1 items-center justify-between overflow-hidden px-0.5">
                 {WAVE_BARS.map((h, i) => {
                   const active = (i / WAVE_BARS.length) * 100 <= audioProgress;
                   return (
@@ -1510,26 +1512,36 @@ export default function App() {
               </span>
             </div>
 
-            <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-5">
-              {parentsLoading || !effectiveParentsData ? (
-                <div className="py-5 text-center text-[14px] text-[var(--color-ink-muted)]">
-                  Translating in everyday language…
-                </div>
-              ) : (
-                <>
-                  <div className="font-indic break-words text-[18px] font-bold text-[var(--color-action)]">
-                    {effectiveParentsData.status_pill}
+            <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-4">
+              <div className="flex items-center justify-between">
+                <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-subtle)]">
+                  WhatsApp preview
+                </span>
+                <span className="font-mono-num text-[11px] text-[var(--color-settled)]">
+                  {LANGUAGES.find((l) => l.code === lang)?.label || 'हिन्दी'} · Ready
+                </span>
+              </div>
+              <div className="flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-white p-3.5">
+                {parentsLoading || !effectiveParentsData ? (
+                  <div className="py-4 text-center text-[14px] text-[var(--color-ink-muted)]">
+                    Translating in everyday language…
                   </div>
-                  <p className="font-indic break-words text-[15.5px] leading-[26px] text-[var(--color-ink)]">
-                    {effectiveParentsData.what_it_is}
-                  </p>
-                  {effectiveParentsData.next_steps[0] && (
-                    <p className="font-indic break-words text-[14px] leading-[23px] text-[var(--color-ink-muted)]">
-                      {effectiveParentsData.next_steps[0]}
+                ) : (
+                  <>
+                    <div className="font-indic break-words text-[17px] font-bold text-[var(--color-action)]">
+                      {effectiveParentsData.status_pill}
+                    </div>
+                    <p className="font-indic break-words text-[15px] leading-[24px] text-[var(--color-ink)]">
+                      {effectiveParentsData.what_it_is}
                     </p>
-                  )}
-                </>
-              )}
+                    {effectiveParentsData.next_steps[0] && (
+                      <p className="font-indic break-words text-[13.5px] leading-[21px] text-[var(--color-ink-muted)]">
+                        {effectiveParentsData.next_steps[0]}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
 
             {audioUrl && (
@@ -1567,11 +1579,10 @@ export default function App() {
                 <a
                   href={audioUrl}
                   download={`niptara-${lang}.mp3`}
-                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)] sm:w-fit"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line-strong)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)] sm:w-fit"
                 >
                   <DownloadSimple size={15} />
-                  <span className="sm:hidden">Download MP3</span>
-                  <span className="hidden sm:inline">MP3</span>
+                  <span>Save MP3</span>
                 </a>
               )}
               {typeof navigator !== 'undefined' && 'share' in navigator && effectiveParentsData && (
