@@ -11,7 +11,7 @@ SAMPLES = [
         "filename": "claim_denial_p1.pdf",
         "page_count": 1,
         "verdict": {
-            "stamp_label": "DISPUTE THIS · 88%",
+            "stamp_label": "Dispute this · 88%",
             "stamp_tone": "dispute",
             "urgency": 4,
             "due": "Due 3 Jan",
@@ -134,7 +134,7 @@ SAMPLES = [
         "filename": "card_statement_nov.pdf",
         "page_count": 1,
         "verdict": {
-            "stamp_label": "DISPUTE THIS · 81%",
+            "stamp_label": "Dispute this · 81%",
             "stamp_tone": "action",
             "urgency": 3,
             "due": "Due 5 Jan",
@@ -236,7 +236,7 @@ SAMPLES = [
         "filename": "rwa_circular_dec.jpg",
         "page_count": 1,
         "verdict": {
-            "stamp_label": "FYI ONLY · 93%",
+            "stamp_label": "FYI only · 93%",
             "stamp_tone": "settled",
             "urgency": 1,
             "due": "Due 10 Jan",
@@ -322,7 +322,7 @@ SAMPLES = [
         "filename": "exit_deposit_note.jpg",
         "page_count": 1,
         "verdict": {
-            "stamp_label": "DISPUTE THIS · 79%",
+            "stamp_label": "Dispute this · 79%",
             "stamp_tone": "dispute",
             "urgency": 3,
             "due": "No deadline",

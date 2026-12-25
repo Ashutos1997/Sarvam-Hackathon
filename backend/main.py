@@ -173,11 +173,11 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
     mode = prism.get("recommended_mode", "dispute_reply")
     pct = int(round(max(prism.get("financial_risk", 0.5), prism.get("action_required", 0.5)) * 100))
     if mode == "read_and_ignore":
-        stamp_label, stamp_tone = f"FYI ONLY · {max(70, 100 - pct)}%", "settled"
+        stamp_label, stamp_tone = f"FYI only · {max(70, 100 - pct)}%", "settled"
     elif mode == "dispute_reply":
-        stamp_label, stamp_tone = f"DISPUTE THIS · {pct}%", "dispute"
+        stamp_label, stamp_tone = f"Dispute this · {pct}%", "dispute"
     else:
-        stamp_label, stamp_tone = f"ACTION NEEDED · {pct}%", "action"
+        stamp_label, stamp_tone = f"Action needed · {pct}%", "action"
 
     urgency_pip = min(5, max(1, int(round(prism.get("urgency", 2.0) + 1))))
 

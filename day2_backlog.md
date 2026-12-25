@@ -18,8 +18,8 @@
 ## 2. UI Polish
 
 - [ ] **Mobile S3 vertical rhythm audit:** Test on a real `390×844` (and `360px` small Android) screen after the Reply Composer v2 + collapsible escalation accordion + FYI closure card changes — tune padding/gaps if anything feels tight.
-- [ ] **Distinct `ACTION NEEDED` bottom card on S3:** Right now `DISPUTE THIS` shows Reply Composer v2 and `FYI ONLY` hides it. Give `ACTION NEEDED` (e.g. unpaid bill / submit KYC) a cleaner **Quick Action** emphasis (amount + due date prominently framed above a collapsed or compact reply option).
-- [ ] **Subtle indicator on active citation links:** Clicking `Line 4` / `Mar 2021` / `14 days` on S3 switches to the notice tab — make the matched text briefly flash/scroll into view on mobile and long multi-page PDFs.
+- [x] **Distinct `ACTION NEEDED` bottom card on S3:** White/amber Quick Action card (`amount` + `due` chip + `Mark handled` primary button + optional collapsed reply toggle).
+- [x] **Subtle indicator on active citation links:** Clicking `Line 4` / `Mar 2021` / `14 days` smoothly scrolls the matched `#niptara-highlight` into view with a pulse + `✓ Verified on page X` pill.
 - [ ] **Sync `Paper` `S3 · Verdict & Closure` mobile & desktop spacing** after any live mobile tweaks (keep **Paper first** rule).
 - [x] **Dedicated `1200×630` OG image:** Added `frontend/public/og-image.png` + `og:image` / `summary_large_image` tags in `frontend/index.html`.
 

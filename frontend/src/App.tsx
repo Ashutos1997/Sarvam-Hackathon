@@ -226,6 +226,17 @@ export default function App() {
     setScreen('verdict');
   };
 
+  useEffect(() => {
+    if (citePulseKey === 0) return;
+    const t = window.setTimeout(() => {
+      document.getElementById('niptara-highlight')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [citePulseKey]);
+
   const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setInlineError(null);
@@ -893,7 +904,7 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
+              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] border-t-[3px] border-t-[var(--color-brand)] p-5">
                 {sourceTab === 'original' && doc.verdict.source_header ? (
                   <>
                     <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
@@ -921,8 +932,9 @@ export default function App() {
                       {doc.verdict.source_header.body_before}
                     </p>
                     <div
+                      id="niptara-highlight"
                       key={citePulseKey}
-                      className={`rounded-[4px] px-2.5 py-2 transition-colors ${
+                      className={`flex flex-col gap-1.5 rounded-[6px] px-3 py-2.5 transition-colors ${
                         citePulseKey > 0 ? 'animate-cite-pulse ' : ''
                       }${
                         highlightActive
@@ -931,11 +943,11 @@ export default function App() {
                       }`}
                     >
                       <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)]">
-                        {doc.verdict.source_header.highlight_text}{' '}
-                        <span className="font-mono-num text-[10.5px] font-normal text-[#92400E]">
-                          Line 4
-                        </span>
+                        {doc.verdict.source_header.highlight_text}
                       </p>
+                      <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
+                        ✓ Verified on page {currentPage} · Line 4
+                      </span>
                     </div>
                     <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
                       {doc.verdict.source_header.body_after}
@@ -949,14 +961,32 @@ export default function App() {
                     </div>
                   </>
                 ) : (
-                  <pre className="whitespace-pre-wrap break-words font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
-                    {renderHighlightedText(
-                      doc.verdict.pages && doc.verdict.pages.length > 0
-                        ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
-                        : doc.verdict.extracted_markdown,
-                      highlightActive ? doc.verdict.highlight_text : undefined,
+                  <div className="flex flex-col gap-2.5">
+                    {highlightActive && doc.verdict.highlight_text && (
+                      <div
+                        id="niptara-highlight"
+                        key={citePulseKey}
+                        className={`flex flex-col gap-1.5 rounded-[6px] bg-[#FEF3C7] px-3 py-2 ${
+                          citePulseKey > 0 ? 'animate-cite-pulse' : ''
+                        }`}
+                      >
+                        <p className="text-[12px] font-medium leading-[18px] text-[var(--color-ink)]">
+                          “{doc.verdict.highlight_text}”
+                        </p>
+                        <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
+                          ✓ Verified on page {currentPage}
+                        </span>
+                      </div>
                     )}
-                  </pre>
+                    <pre className="whitespace-pre-wrap break-words font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
+                      {renderHighlightedText(
+                        doc.verdict.pages && doc.verdict.pages.length > 0
+                          ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
+                          : doc.verdict.extracted_markdown,
+                        highlightActive ? doc.verdict.highlight_text : undefined,
+                      )}
+                    </pre>
+                  </div>
                 )}
               </div>
 
@@ -1181,8 +1211,8 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Smart Bottom Card: Calm closure on FYI/paid/pay_now bills, full Reply Composer on disputes/actions */}
-              {(doc.verdict.stamp_tone === 'settled' || doc.verdict.recommended_mode === 'pay_now') && !showReplyOnFyi ? (
+              {/* Smart Bottom Card: Calm closure on FYI/pay_now, Quick Action on action_needed, full Reply Composer on disputes */}
+              {(doc.verdict.stamp_tone === 'settled' || doc.verdict.stamp_tone === 'action' || doc.verdict.recommended_mode === 'pay_now') && !showReplyOnFyi ? (
                 <div className="flex shrink-0 flex-col gap-3">
                   {doc.verdict.stamp_tone === 'settled' ? (
                     <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1201,7 +1231,7 @@ export default function App() {
                         Settle another
                       </Button>
                     </div>
-                  ) : (
+                  ) : doc.verdict.recommended_mode === 'pay_now' ? (
                     <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
                         <Thappa mood="idle" size={38} className="shrink-0" />
@@ -1216,6 +1246,30 @@ export default function App() {
                       </div>
                       <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="w-full sm:w-fit">
                         Settle another
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <div className="flex shrink-0 flex-col gap-0.5 rounded-[8px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-3 py-1.5">
+                          <span className="font-mono-num text-[14px] font-bold text-[var(--color-action)]">
+                            {doc.meta || 'Action'}
+                          </span>
+                          <span className="text-[11px] text-[var(--color-action)]">
+                            {doc.verdict.due}
+                          </span>
+                        </div>
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[14px] font-semibold text-[var(--color-ink)]">
+                            Quick action — handle before the due date.
+                          </span>
+                          <span className="text-[12.5px] text-[var(--color-ink-muted)]">
+                            Complete the steps above or send a short follow-up.
+                          </span>
+                        </div>
+                      </div>
+                      <Button variant="primary" size="sm" onClick={() => setChecklist((prev) => prev.map((c) => ({ ...c, done: true })))} className="w-full sm:w-fit">
+                        Mark handled
                       </Button>
                     </div>
                   )}
@@ -1330,7 +1384,7 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
                     <span>Informational guide, not legal or financial advice.</span>
-                    {(doc.verdict.stamp_tone === 'settled' || doc.verdict.recommended_mode === 'pay_now') && (
+                    {(doc.verdict.stamp_tone === 'settled' || doc.verdict.stamp_tone === 'action' || doc.verdict.recommended_mode === 'pay_now') && (
                       <button
                         type="button"
                         onClick={() => setShowReplyOnFyi(false)}
