@@ -176,6 +176,13 @@ Live checks against `https://niptara.vercel.app`:
 | Idle | Scanning | Error | Settled |
 |:---:|:---:|:---:|:---:|
 | <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning-animated.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error-animated.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled-animated.svg" alt="Thappa settled" width="48" /> |
+
+<p align="left">
+  <img src="./assets/thappa-showcase.gif" alt="Thappa 4-state Rive animation showcase (idle, scanning, error, settled)" width="420" />
+  <br />
+  <sub>Rendered with Rive CLI + ffmpeg · <a href="./assets/thappa-showcase.mp4">Download 1080×1080 MP4</a></sub>
+</p>
+
 - **Motion:** Pure GPU-accelerated CSS (`transform`/`opacity`) respecting `prefers-reduced-motion` — staggered S1 entrance, luminous Deep Pine scan beam, smooth modal backdrop fades, tactile button presses, and rubber-stamp `Settled` reveal.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
 - **Lightweight bundle:** `68.5 KB` JS gzipped · `7.8 KB` CSS gzipped · `1.6 KB` SVG favicon · `0 KB` WASM.
