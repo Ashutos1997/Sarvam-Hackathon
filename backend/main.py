@@ -33,13 +33,23 @@ app.add_middleware(
 
 # Guardrails: 5 live uploads per IP per hour
 MAX_FILES = 5
-MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_FILE_BYTES = 4 * 1024 * 1024  # Safe ceiling under Vercel's 4.5 MB serverless body limit
 ALLOWED_TYPES = {"application/pdf", "image/jpeg", "image/png"}
 _rate_buckets: dict[str, list[float]] = defaultdict(list)
 
-# In-memory cache so repeat Mayura/Bulbul clicks cost 0 credits
+# In-memory cache so repeat Mayura/TTS clicks cost 0 credits
 _translate_cache: dict[tuple[str, str], dict[str, Any]] = {}
-_audio_cache: dict[tuple[str, str], dict[str, Any]] = {}
+_audio_cache: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+
+def _has_valid_magic(raw: bytes, ctype: str) -> bool:
+    if ctype == "application/pdf":
+        return raw.startswith(b"%PDF-")
+    if ctype == "image/jpeg":
+        return len(raw) >= 3 and raw[:3] == b"\xff\xd8\xff"
+    if ctype == "image/png":
+        return len(raw) >= 8 and raw[:8] == b"\x89PNG\r\n\x1a\n"
+    return False
 
 
 def _check_rate_limit(ip: str) -> None:
@@ -101,7 +111,23 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
             raise HTTPException(status_code=400, detail={"code": "unsupported", "title": "Unsupported file type", "body": "Please upload a PDF, JPG, or PNG file."})
         raw = await uf.read()
         if len(raw) > MAX_FILE_BYTES:
-            raise HTTPException(status_code=400, detail={"code": "too_large", "title": "File is too large", "body": "Keep each file under 10 MB. A normal phone photo or screenshot works great."})
+            raise HTTPException(
+                status_code=413,
+                detail={
+                    "code": "too_large",
+                    "title": "File is too large",
+                    "body": "Keep each file under 4 MB (or upload a clear phone photo — we compress photos automatically).",
+                },
+            )
+        if not _has_valid_magic(raw, ctype):
+            raise HTTPException(
+                status_code=400,
+                detail={
+                    "code": "parse_failed",
+                    "title": "Couldn't read that file",
+                    "body": "This file looks corrupted or renamed. Try uploading the original PDF or a fresh photo.",
+                },
+            )
         total_bytes += len(raw)
 
         if ctype == "application/pdf":

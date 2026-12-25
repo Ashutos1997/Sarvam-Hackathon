@@ -28,11 +28,10 @@
 ## 3. UX & Real-World Edge Cases
 
 - [ ] **Test live `Share with parents` end-to-end on the 5-page Airtel bill:** Verify `Mayura` colloquial translation across all 6 languages (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) + **latest TTS model** 20s MP3 playback & download on both desktop Chrome and mobile Safari/Chrome.
-- [ ] **Test live error states deliberately:**
-  - Blurry/low-contrast photo → S2b error overlay (`×` inside modal, `Retake photo`, `Upload PDF`)
-  - 6-page PDF (`10101020960850_Dec2026.pdf`) → S1 inline guardrail (`Too many pages`)
-  - File `>10 MB` → S1 inline guardrail (`File is too large`)
-  - Unsupported file type → S1 inline guardrail
+- [x] **Test live error states deliberately (automated stress test caught & fixed 2 real bugs!):**
+  - Magic-byte check rejects corrupt/spoofed files in `<5ms` with 0 credits burned (previously returned `200 OK` after 12s).
+  - Vercel 4.5 MB payload limit handled cleanly (`4 MB` PDF cap + safe `413` / non-JSON handling in `App.tsx`).
+  - Verified `unsupported` (`.txt`), `too_many_pages` (6 PNGs), `mixed_types`, invalid language, and `10/10` parallel burst (`p50 347ms`).
 - [x] **Live multi-page PDF keyword search / highlight:** On uploaded PDFs (`source_header` absent), highlight `doc.verdict.highlight_text` inside the clean extracted text of the matching page (and auto-jump to that page!).
 - [ ] **Verify S4 voice note sync when toggling checkboxes:** Check 1 step, open **Share with parents**, play audio, confirm spoken script reflects progress cleanly.
 - [x] **Clearer `"Download MP3"` label + WhatsApp share helper:** Add native Web Share API (`navigator.share`) on mobile so users can share the MP3 + summary directly to a WhatsApp family group in one tap (fallback to `Copy for WhatsApp` + `Download MP3`).

@@ -251,11 +251,11 @@ export default function App() {
       return;
     }
 
-    if (files.some((f) => f.size > 10 * 1024 * 1024)) {
+    if (files.some((f) => f.type === 'application/pdf' && f.size > 4 * 1024 * 1024)) {
       setInlineError({
         code: 'too_large',
         title: 'File is too large',
-        body: 'Keep each file under 10 MB. A normal phone photo or screenshot works great.',
+        body: 'Keep PDFs under 4 MB, or upload clear phone photos instead (compressed automatically).',
       });
       return;
     }
@@ -277,19 +277,46 @@ export default function App() {
 
     try {
       const compressed = await Promise.all(files.map(compressImageIfNeeded));
+      const totalSize = compressed.reduce((sum, f) => sum + f.size, 0);
+      if (totalSize > 4.2 * 1024 * 1024) {
+        clearTimeout(t1);
+        clearTimeout(t2);
+        setScreen('landing');
+        setInlineError({
+          code: 'too_large',
+          title: 'Files are too large',
+          body: 'Keep the total upload under 4 MB. Try fewer pages or smaller screenshots.',
+        });
+        return;
+      }
       const form = new FormData();
       compressed.forEach((f) => form.append('files', f));
       const res = await fetch('/api/analyze', { method: 'POST', body: form });
       clearTimeout(t1);
       clearTimeout(t2);
-      const data = await res.json();
+      if (res.status === 413) {
+        setScreen('landing');
+        setInlineError({
+          code: 'too_large',
+          title: 'File is too large',
+          body: 'Keep the total upload under 4 MB. Try uploading clear phone photos instead.',
+        });
+        return;
+      }
+      const rawText = await res.text();
+      let data: any = null;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        data = null;
+      }
       if (!res.ok) {
         const detail = data?.detail || {
           code: 'parse_failed',
           title: "Couldn't read that clearly",
           body: 'Try taking the photo on a flat surface in good light, cropped close to the text.',
         };
-        if (['rate_limit', 'too_many_pages', 'too_large', 'unsupported'].includes(detail.code)) {
+        if (['rate_limit', 'too_many_pages', 'too_large', 'unsupported', 'mixed_types'].includes(detail.code)) {
           setScreen('landing');
           setInlineError(detail);
         } else {
