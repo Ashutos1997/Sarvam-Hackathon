@@ -413,21 +413,7 @@ export default function App() {
         onChange={(e) => handleFiles(e.target.files)}
       />
 
-      {/* Minimal logo-free utility bar (S2 & S3 only — S1 is headerless) */}
-      {screen === 'scanning' && !overlayError && (
-        <header className="flex items-center justify-end bg-[var(--color-desk)] px-5 py-4 md:px-8">
-          <button
-            type="button"
-            onClick={() => {
-              setOverlayError(null);
-              setScreen('landing');
-            }}
-            className="cursor-pointer text-[14px] font-medium text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
-          >
-            Cancel
-          </button>
-        </header>
-      )}
+      {/* Minimal logo-free utility bar (S3 only — S1 is headerless, S2 Cancel lives inline) */}
       {screen === 'verdict' && doc && (
         <header className="flex shrink-0 items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-desk)] px-5 py-3 md:px-8">
           <div className="flex min-w-0 items-center gap-3">
@@ -659,72 +645,93 @@ export default function App() {
                 <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
                 <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing your summary & reply draft" meta="105B" />
               </div>
-              <span className="text-[13px] text-[var(--color-ink-muted)]">Usually takes 8–12 seconds.</span>
-            </div>
-          </div>
-
-          {/* S2b · Error Overlay Modal */}
-          {overlayError && (
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="scan-error-title"
-              className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
-            >
-              <div className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white p-6 shadow-[0_12px_36px_rgba(22,32,56,0.12)] sm:rounded-[16px] sm:p-8">
-                <div className="flex items-start justify-between">
-                  <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
-                    <Thappa mood="error" size={42} className="animate-thappa-shake" />
-                  </div>
-                  <button
-                    type="button"
-                    aria-label="Close error dialog"
-                    onClick={() => {
-                      setOverlayError(null);
-                      setScreen('landing');
-                    }}
-                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <h2 id="scan-error-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
-                  <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
-                </div>
-                <div className="flex flex-col gap-1 rounded-[12px] bg-[var(--color-dispute-bg)] px-4 py-3">
-                  <span className="text-[12.5px] font-semibold text-[var(--color-dispute)]">Quick tips</span>
-                  <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
-                    Place the page on a flat surface · Avoid glare · Crop close to the text
-                  </span>
-                </div>
-                <div className="flex flex-col gap-2.5 sm:flex-row">
-                  <Button
-                    variant="primary"
-                    fullWidth
-                    onClick={() => {
-                      setOverlayError(null);
-                      setScreen('landing');
-                    }}
-                  >
-                    Retake photo
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    className="shrink-0 whitespace-nowrap"
-                    onClick={() => {
-                      setOverlayError(null);
-                      setScreen('landing');
-                      fileInputRef.current?.click();
-                    }}
-                  >
-                    Upload PDF
-                  </Button>
-                </div>
+              <div className="flex flex-col items-center gap-3 pt-1">
+                <span className="text-[13px] text-[var(--color-ink-muted)]">Usually takes 8–12 seconds.</span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setOverlayError(null);
+                    setScreen('landing');
+                  }}
+                >
+                  Cancel
+                </Button>
               </div>
             </div>
-          )}
+          </div>
         </main>
+      )}
+
+      {/* S2b · Error Overlay Modal (rendered outside transformed <main> so fixed viewport bottom-sheet works on mobile) */}
+      {screen === 'scanning' && overlayError && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="scan-error-title"
+          className="animate-backdrop fixed inset-0 z-40 flex items-end justify-center bg-[#0F172A]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+          onClick={() => {
+            setOverlayError(null);
+            setScreen('landing');
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
+          >
+            <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
+            <div className="flex items-start justify-between">
+              <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
+                <Thappa mood="error" size={42} className="animate-thappa-shake" />
+              </div>
+              <button
+                type="button"
+                aria-label="Close error dialog"
+                onClick={() => {
+                  setOverlayError(null);
+                  setScreen('landing');
+                }}
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="flex flex-col gap-2">
+              <h2 id="scan-error-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
+              <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
+            </div>
+            <div className="flex flex-col gap-1 rounded-[12px] bg-[var(--color-dispute-bg)] px-4 py-3">
+              <span className="text-[12.5px] font-semibold text-[var(--color-dispute)]">Quick tips</span>
+              <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
+                Place the page on a flat surface · Avoid glare · Crop close to the text
+              </span>
+            </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              <Button
+                variant="primary"
+                fullWidth
+                onClick={() => {
+                  setOverlayError(null);
+                  setScreen('landing');
+                }}
+              >
+                Retake photo
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full shrink-0 whitespace-nowrap sm:w-fit"
+                onClick={() => {
+                  setOverlayError(null);
+                  setScreen('landing');
+                  fileInputRef.current?.click();
+                }}
+              >
+                <span className="sm:hidden">Upload PDF instead</span>
+                <span className="hidden sm:inline">Upload PDF</span>
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* S3 · Verdict & Closure Split-Desk */}
@@ -1224,19 +1231,20 @@ export default function App() {
         </main>
       )}
 
-      {/* S4 · Share with Parents Sheet */}
+      {/* S4 · Share with Parents Sheet (bottom sheet on mobile, centered modal on desktop) */}
       {parentsOpen && doc && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="parents-sheet-title"
-          className="animate-backdrop fixed inset-0 z-30 flex items-end justify-center bg-[#162038]/30 backdrop-blur-[2px] sm:items-center sm:p-6"
+          className="animate-backdrop fixed inset-0 z-40 flex items-end justify-center bg-[#0F172A]/35 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
           onClick={() => setParentsOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] bg-white p-6 shadow-xl sm:rounded-[16px] sm:p-8"
+            className="animate-sheet flex max-h-[90vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
           >
+            <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 id="parents-sheet-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
@@ -1381,9 +1389,11 @@ export default function App() {
                 <a
                   href={audioUrl}
                   download={`niptara-${lang}.mp3`}
-                  className="inline-flex items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)]"
+                  className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-white px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-tray)] sm:w-fit"
                 >
-                  <DownloadSimple size={15} /> MP3
+                  <DownloadSimple size={15} />
+                  <span className="sm:hidden">Download MP3</span>
+                  <span className="hidden sm:inline">MP3</span>
                 </a>
               )}
             </div>
