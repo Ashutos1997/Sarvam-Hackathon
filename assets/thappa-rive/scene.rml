@@ -867,4 +867,264 @@
             </KeyedObject>
         </LinearAnimation>
     </Artboard>
+
+    <Artboard defaultStateMachineId="5:2" width="240" height="200" x="960" y="0" isComponent="true" name="doc_scan" id="5:1">
+        <Node x="120" y="100" name="DocStack" id="5:5">
+            <Shape x="0" y="-12" name="scan_glow" id="5:7">
+                <Rectangle originX="0.5" originY="0.5" width="142" height="18" cornerRadiusTL="2" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="2E1B4332" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="-4" name="scan_beam" id="5:8">
+                <Rectangle originX="0.5" originY="0.5" width="148" height="2.8" cornerRadiusTL="1.4" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B4332" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <Node x="0" y="0" name="CropMarks" id="5:9">
+                <Shape x="-74" y="-66" name="tl" id="5:10">
+                    <PointsPath name="Path">
+                        <StraightVertex x="0" y="12"/>
+                        <StraightVertex x="0" y="0"/>
+                        <StraightVertex x="12" y="0"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF1B4332" name="Color"/>
+                    </Stroke>
+                </Shape>
+                <Shape x="74" y="-66" name="tr" id="5:11">
+                    <PointsPath name="Path">
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="0" y="0"/>
+                        <StraightVertex x="0" y="12"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF1B4332" name="Color"/>
+                    </Stroke>
+                </Shape>
+                <Shape x="-74" y="66" name="bl" id="5:12">
+                    <PointsPath name="Path">
+                        <StraightVertex x="0" y="-12"/>
+                        <StraightVertex x="0" y="0"/>
+                        <StraightVertex x="12" y="0"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF1B4332" name="Color"/>
+                    </Stroke>
+                </Shape>
+                <Shape x="74" y="66" name="br" id="5:13">
+                    <PointsPath name="Path">
+                        <StraightVertex x="-12" y="0"/>
+                        <StraightVertex x="0" y="0"/>
+                        <StraightVertex x="0" y="-12"/>
+                    </PointsPath>
+                    <Stroke thickness="2.4" cap="round" join="round" name="Stroke">
+                        <SolidColor colorValue="FF1B4332" name="Color"/>
+                    </Stroke>
+                </Shape>
+            </Node>
+
+            <Shape x="0" y="28" name="line4_hl" id="5:18">
+                <Rectangle originX="0.5" originY="0.5" width="76" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF34D399" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-10" y="10" name="line3" id="5:17">
+                <Rectangle originX="0.5" originY="0.5" width="90" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B4332" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-16" y="-8" name="line2" id="5:16">
+                <Rectangle originX="0.5" originY="0.5" width="78" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B4332" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-6" y="-26" name="line1" id="5:15">
+                <Rectangle originX="0.5" originY="0.5" width="98" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF1B4332" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <Shape x="-26" y="-44" name="doc_title">
+                <Rectangle originX="0.5" originY="0.5" width="58" height="6.5" cornerRadiusTL="3.2" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FF0F172A" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="40" y="-44" name="doc_tag">
+                <Rectangle originX="0.5" originY="0.5" width="28" height="12" cornerRadiusTL="6" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE2E8F0" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <Shape x="-10" y="10" name="base3">
+                <Rectangle originX="0.5" originY="0.5" width="90" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFCBD5E1" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-16" y="-8" name="base2">
+                <Rectangle originX="0.5" originY="0.5" width="78" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFCBD5E1" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="-6" y="-26" name="base1">
+                <Rectangle originX="0.5" originY="0.5" width="98" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFCBD5E1" name="Color"/>
+                </Fill>
+            </Shape>
+            <Shape x="0" y="28" name="base4">
+                <Rectangle originX="0.5" originY="0.5" width="76" height="6" cornerRadiusTL="3" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFCBD5E1" name="Color"/>
+                </Fill>
+            </Shape>
+
+            <Shape x="0" y="0" name="front_sheet">
+                <Rectangle originX="0.5" originY="0.5" width="136" height="120" cornerRadiusTL="12" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFFFFFFF" name="Color"/>
+                </Fill>
+                <Stroke thickness="1.5" name="Stroke">
+                    <SolidColor colorValue="FFCBD5E1" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="6" y="6" name="back_sheet">
+                <Rectangle originX="0.5" originY="0.5" width="134" height="118" cornerRadiusTL="12" name="Path"/>
+                <Fill name="Fill">
+                    <SolidColor colorValue="FFE2E8F0" name="Color"/>
+                </Fill>
+            </Shape>
+        </Node>
+
+        <StateMachine name="doc_scan_sm" id="5:2">
+            <StateMachineLayer name="Layer 1" id="5:3">
+                <AnyState x="200" y="-120"/>
+                <ExitState x="400" y="-120"/>
+                <EntryState>
+                    <StateTransition stateToId="5:4"/>
+                </EntryState>
+                <AnimationState x="200" animationId="5:6" id="5:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <LinearAnimation fps="60" duration="120" loopValue="1" name="doc_scan_sweep" id="5:6">
+            <KeyedObject objectId="5:5">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="100" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="96" frame="60" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="100" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:8">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-54" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="48" frame="90" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-54" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="12" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="80" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="95" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:7">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-62" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="40" frame="90" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="-62" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="12" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.9" frame="80" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="95" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:9">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1.035" frame="60" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1.0" frame="0" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1.035" frame="60" interpolationType="cubic">
+                        <CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/>
+                    </KeyFrameDouble>
+                    <KeyFrameDouble value="1.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:15">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="18" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="26" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="92" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="112" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:16">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="34" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="42" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="94" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="114" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:17">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="50" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="58" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.95" frame="96" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="116" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="5:18">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="0.0" frame="0" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="66" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="74" interpolationType="linear"/>
+                    <KeyFrameDouble value="1.0" frame="102" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="118" interpolationType="linear"/>
+                    <KeyFrameDouble value="0.0" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
 </Rive>

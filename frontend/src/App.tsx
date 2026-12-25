@@ -901,23 +901,52 @@ export default function App() {
       {screen === 'scanning' && (
         <main className="animate-fade-rise desk-grid relative flex flex-1 flex-col items-center justify-center px-5 py-12">
           <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
-            <div className="relative flex w-[188px] flex-col gap-2 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-4">
-              <div className="flex items-center justify-between">
-                <span className="h-1.5 w-14 rounded-full bg-[var(--color-ink)] opacity-70" />
-                <span className="font-mono-num text-[10px] text-[var(--color-ink-muted)]">DOC</span>
+            {/* Stacked paper doc-scan animation (ported 1:1 from Rive doc_scan artboard) */}
+            <div className="animate-doc-float relative flex h-[148px] w-[204px] items-center justify-center">
+              {/* Breathing scanner crop marks */}
+              <div className="animate-crop-breath pointer-events-none absolute -inset-1">
+                <span className="absolute left-0 top-0 h-3.5 w-3.5 rounded-tl-[4px] border-l-[2.5px] border-t-[2.5px] border-[var(--color-brand)]" />
+                <span className="absolute right-0 top-0 h-3.5 w-3.5 rounded-tr-[4px] border-r-[2.5px] border-t-[2.5px] border-[var(--color-brand)]" />
+                <span className="absolute bottom-0 left-0 h-3.5 w-3.5 rounded-bl-[4px] border-b-[2.5px] border-l-[2.5px] border-[var(--color-brand)]" />
+                <span className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-br-[4px] border-b-[2.5px] border-r-[2.5px] border-[var(--color-brand)]" />
               </div>
-              <div className="h-px w-full bg-[var(--color-line)]" />
-              <div className="h-1.5 w-[92%] rounded-full bg-[#CBD4E1]" />
-              <div className="h-1.5 w-[76%] rounded-full bg-[#CBD4E1]" />
-              <div className="h-1.5 w-[84%] rounded-full bg-[var(--color-line)]" />
-              <div className="h-1.5 w-[60%] rounded-full bg-[var(--color-line)]" />
-              <div className="animate-scan-line pointer-events-none absolute left-0 right-0 top-3 flex flex-col">
-                <div className="h-[2px] w-full bg-[var(--color-brand)] shadow-[0_0_8px_rgba(27,67,50,0.45)]" />
-                <div className="h-5 w-full bg-gradient-to-b from-[var(--color-brand)]/15 to-transparent" />
+
+              {/* Offset back sheet */}
+              <div className="absolute inset-x-3 bottom-1.5 top-3 translate-x-1.5 translate-y-1.5 rounded-[12px] border border-[var(--color-line)] bg-[#E2E8F0]" />
+
+              {/* Front scanning sheet */}
+              <div className="relative flex h-[126px] w-[180px] flex-col gap-2.5 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 shadow-[0_8px_20px_rgba(15,23,42,0.06)]">
+                <div className="flex items-center justify-between">
+                  <span className="h-2 w-14 rounded-full bg-[var(--color-ink)] opacity-85" />
+                  <span className="rounded-full bg-[#E2E8F0] px-2 py-0.5 font-mono-num text-[9.5px] font-medium text-[var(--color-ink-muted)]">
+                    DOC
+                  </span>
+                </div>
+
+                {/* Skeleton lines with sequential OCR light-up overlays */}
+                <div className="relative h-1.5 w-[92%] overflow-hidden rounded-full bg-[#CBD5E1]">
+                  <div className="animate-doc-read-1 absolute inset-0 rounded-full bg-[var(--color-brand)]" />
+                </div>
+                <div className="relative h-1.5 w-[74%] overflow-hidden rounded-full bg-[#CBD5E1]">
+                  <div className="animate-doc-read-2 absolute inset-0 rounded-full bg-[var(--color-brand)]" />
+                </div>
+                <div className="relative h-1.5 w-[84%] overflow-hidden rounded-full bg-[#CBD5E1]">
+                  <div className="animate-doc-read-3 absolute inset-0 rounded-full bg-[var(--color-brand)]" />
+                </div>
+                <div className="relative mx-auto h-1.5 w-[64%] overflow-hidden rounded-full bg-[#CBD5E1]">
+                  <div className="animate-doc-read-4 absolute inset-0 rounded-full bg-[#34D399]" />
+                </div>
+
+                {/* Dual-layer pine scan beam */}
+                <div className="animate-scan-line pointer-events-none absolute left-0 right-0 top-2 flex flex-col">
+                  <div className="h-4 w-full bg-gradient-to-t from-[var(--color-brand)]/20 to-transparent" />
+                  <div className="h-[2.5px] w-full bg-[var(--color-brand)] shadow-[0_0_10px_rgba(27,67,50,0.45)]" />
+                </div>
+
+                <span className="font-mono-num mt-auto truncate text-center text-[10px] text-[var(--color-ink-subtle)]">
+                  {pendingName}
+                </span>
               </div>
-              <span className="font-mono-num truncate pt-2 text-center text-[11px] text-[var(--color-ink-muted)]">
-                {pendingName}
-              </span>
             </div>
 
             <div className="flex w-full flex-col items-center gap-4">

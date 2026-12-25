@@ -92,17 +92,62 @@ body {
   font-family: var(--font-indic);
 }
 
-/* Signature Niptara animations */
+/* Signature Niptara animations (ported 1:1 from assets/thappa-rive/scene.rml doc_scan) */
 @keyframes scanSweep {
-  0% { transform: translateY(0%); opacity: 0.25; }
-  18% { opacity: 1; }
-  82% { opacity: 1; }
-  100% { transform: translateY(108px); opacity: 0.25; }
+  0% { transform: translateY(-6px); opacity: 0; }
+  10% { opacity: 1; }
+  68% { opacity: 1; }
+  80% { transform: translateY(108px); opacity: 0; }
+  100% { transform: translateY(-6px); opacity: 0; }
 }
 
 .animate-scan-line {
-  animation: scanSweep 2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: scanSweep 2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
 }
+
+@keyframes docFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-doc-float {
+  animation: docFloat 2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+@keyframes cropBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.035); }
+}
+
+.animate-crop-breath {
+  animation: cropBreath 2s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+@keyframes docRead1 {
+  0%, 14% { opacity: 0; }
+  22%, 77% { opacity: 0.92; }
+  93%, 100% { opacity: 0; }
+}
+@keyframes docRead2 {
+  0%, 28% { opacity: 0; }
+  36%, 78% { opacity: 0.92; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes docRead3 {
+  0%, 42% { opacity: 0; }
+  50%, 80% { opacity: 0.92; }
+  96%, 100% { opacity: 0; }
+}
+@keyframes docRead4 {
+  0%, 54% { opacity: 0; }
+  62%, 85% { opacity: 1; }
+  98%, 100% { opacity: 0; }
+}
+
+.animate-doc-read-1 { animation: docRead1 2s linear infinite; }
+.animate-doc-read-2 { animation: docRead2 2s linear infinite; }
+.animate-doc-read-3 { animation: docRead3 2s linear infinite; }
+.animate-doc-read-4 { animation: docRead4 2s linear infinite; }
 
 @keyframes stampSettle {
   0% { transform: scale(1.1) rotate(-3.5deg); opacity: 0; }
@@ -295,6 +340,12 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-scan-line,
+  .animate-doc-float,
+  .animate-crop-breath,
+  .animate-doc-read-1,
+  .animate-doc-read-2,
+  .animate-doc-read-3,
+  .animate-doc-read-4,
   .animate-stamp,
   .animate-sheet,
   .animate-backdrop,
