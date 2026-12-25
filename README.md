@@ -8,7 +8,7 @@
 Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in ~15 seconds.
 
 **Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
-**Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper file](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
+**Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper · App Screens](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**
 
 <p align="center">
@@ -245,7 +245,7 @@ Live checks run against `https://niptara.vercel.app`:
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
 - **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1) — organized into `App Screens`, `States & Flows`, `Design System`, and `Video Explorations`
 
 ```text
 ├── api/                          # Vercel serverless FastAPI entrypoint & requirements
