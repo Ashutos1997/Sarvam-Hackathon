@@ -13,7 +13,6 @@ import {
   Microphone,
   Pause,
   Play,
-  ShareNetwork,
   WarningCircle,
   WhatsappLogo,
   X,
@@ -1584,33 +1583,6 @@ export default function App() {
                   <DownloadSimple size={15} />
                   <span>Save MP3</span>
                 </a>
-              )}
-              {typeof navigator !== 'undefined' && 'share' in navigator && effectiveParentsData && (
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const text = `*${effectiveParentsData.status_pill}*\n\n${effectiveParentsData.what_it_is}\n\n${effectiveParentsData.next_steps
-                      .map((s, i) => `${i + 1}. ${s}`)
-                      .join('\n')}`;
-                    try {
-                      if (audioUrl) {
-                        const blob = await fetch(audioUrl).then((r) => r.blob());
-                        const file = new File([blob], `niptara-${lang}.mp3`, { type: 'audio/mpeg' });
-                        if (navigator.canShare?.({ files: [file] })) {
-                          await navigator.share({ title: 'Niptara summary', text, files: [file] });
-                          return;
-                        }
-                      }
-                      await navigator.share({ title: 'Niptara summary', text });
-                    } catch {
-                      /* user cancelled share sheet */
-                    }
-                  }}
-                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[#E2E8F0] sm:w-fit"
-                >
-                  <ShareNetwork size={15} />
-                  <span>Share</span>
-                </button>
               )}
             </div>
           </div>
