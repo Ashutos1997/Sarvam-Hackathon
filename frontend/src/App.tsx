@@ -1084,25 +1084,44 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Smart Bottom Card: Calm closure on FYI/paid bills, full Reply Composer on disputes/actions */}
-              {doc.verdict.stamp_tone === 'settled' && !showReplyOnFyi ? (
+              {/* Smart Bottom Card: Calm closure on FYI/paid/pay_now bills, full Reply Composer on disputes/actions */}
+              {(doc.verdict.stamp_tone === 'settled' || doc.verdict.recommended_mode === 'pay_now') && !showReplyOnFyi ? (
                 <div className="flex shrink-0 flex-col gap-3">
-                  <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3.5">
-                      <Thappa mood="settled" size={38} className="shrink-0" />
-                      <div className="flex flex-col gap-0.5">
-                        <span className="text-[14px] font-semibold text-[var(--color-settled)]">
-                          All clear — nothing to send.
-                        </span>
-                        <span className="text-[12.5px] text-[var(--color-ink-muted)]">
-                          No dispute or email reply needed for this notice.
-                        </span>
+                  {doc.verdict.stamp_tone === 'settled' ? (
+                    <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <Thappa mood="settled" size={38} className="shrink-0" />
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[14px] font-semibold text-[var(--color-settled)]">
+                            All clear — nothing to send.
+                          </span>
+                          <span className="text-[12.5px] text-[var(--color-ink-muted)]">
+                            No dispute or email reply needed for this notice.
+                          </span>
+                        </div>
                       </div>
+                      <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="w-full sm:w-fit">
+                        Settle another
+                      </Button>
                     </div>
-                    <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="w-full sm:w-fit">
-                      Settle another
-                    </Button>
-                  </div>
+                  ) : (
+                    <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center gap-3.5">
+                        <Thappa mood="idle" size={38} className="shrink-0" />
+                        <div className="flex flex-col gap-0.5">
+                          <span className="text-[14px] font-semibold text-[var(--color-action)]">
+                            No reply needed — just pay if pending.
+                          </span>
+                          <span className="text-[12.5px] text-[var(--color-ink-muted)]">
+                            This looks like a routine bill with nothing to dispute.
+                          </span>
+                        </div>
+                      </div>
+                      <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="w-full sm:w-fit">
+                        Settle another
+                      </Button>
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
                     <span>Informational guide, not legal or financial advice.</span>
                     {baseReply && (
@@ -1214,7 +1233,7 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
                     <span>Informational guide, not legal or financial advice.</span>
-                    {doc.verdict.stamp_tone === 'settled' && (
+                    {(doc.verdict.stamp_tone === 'settled' || doc.verdict.recommended_mode === 'pay_now') && (
                       <button
                         type="button"
                         onClick={() => setShowReplyOnFyi(false)}

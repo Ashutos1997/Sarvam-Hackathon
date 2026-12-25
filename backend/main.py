@@ -150,6 +150,7 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
         "verdict": {
             "stamp_label": stamp_label,
             "stamp_tone": stamp_tone,
+            "recommended_mode": mode,
             "urgency": urgency_pip,
             "due": decoded.get("due", "No deadline"),
             "category": decoded.get("category", prism.get("category", "Notice")),

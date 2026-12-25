@@ -35,6 +35,7 @@ export interface SourceHeader {
 export interface Verdict {
   stamp_label: string;
   stamp_tone: Tone;
+  recommended_mode?: string;
   urgency: number;
   due: string;
   category: string;
