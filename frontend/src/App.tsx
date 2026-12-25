@@ -972,7 +972,7 @@ export default function App() {
                   <div className="h-[2.5px] w-full bg-[var(--color-brand)] shadow-[0_0_10px_rgba(27,67,50,0.45)]" />
                 </div>
 
-                <span className="font-mono-num mt-auto truncate text-center text-[10px] text-[var(--color-ink-subtle)]">
+                <span className="font-mono-num mt-auto truncate text-center text-[11px] text-[var(--color-ink-subtle)]">
                   {pendingName}
                 </span>
               </div>
@@ -1530,7 +1530,7 @@ export default function App() {
                               <div key={step} className="flex items-center justify-between gap-3">
                                 <div className="flex min-w-0 items-center gap-2.5">
                                   <span
-                                    className={`font-mono-num flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full text-[10px] font-semibold ${
+                                    className={`font-mono-num flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                                       i === 0
                                         ? 'bg-[var(--color-ink)] text-white'
                                         : 'bg-[var(--color-tray)] text-[var(--color-ink-muted)]'
