@@ -634,7 +634,7 @@ export default function App() {
 
             <div className="flex w-full flex-col items-center gap-4">
               <div className="flex items-center gap-3">
-                <Thappa mood="scanning" size={40} className="animate-thappa-rock shrink-0" />
+                <Thappa mood="scanning" size={40} className="shrink-0" />
                 <h1 className="text-[26px] font-bold tracking-[-0.03em] text-[var(--color-ink)]">Reading your paper…</h1>
               </div>
               <div
@@ -682,7 +682,7 @@ export default function App() {
             <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
             <div className="flex items-start justify-between">
               <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
-                <Thappa mood="error" size={42} className="animate-thappa-shake" />
+                <Thappa mood="error" size={42} />
               </div>
               <button
                 type="button"
@@ -1008,7 +1008,7 @@ export default function App() {
                 {allDone && (
                   <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
                     <div className="flex items-center gap-3">
-                      <Thappa mood="settled" size={34} className="animate-thappa-stamp shrink-0" />
+                      <Thappa mood="settled" size={34} className="shrink-0" />
                       <span className="font-semibold leading-snug text-[var(--color-settled)]">
                         All steps cleared.
                         <br className="sm:hidden" /> That's off your desk.
@@ -1089,7 +1089,7 @@ export default function App() {
                 <div className="flex shrink-0 flex-col gap-3">
                   <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3.5">
-                      <Thappa mood="settled" size={38} className="animate-thappa-stamp shrink-0" />
+                      <Thappa mood="settled" size={38} className="shrink-0" />
                       <div className="flex flex-col gap-0.5">
                         <span className="text-[14px] font-semibold text-[var(--color-settled)]">
                           All clear — nothing to send.
