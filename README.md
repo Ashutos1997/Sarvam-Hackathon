@@ -7,7 +7,8 @@
 **Stop putting off scary paperwork.**  
 Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in ~15 seconds.
 
-**Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon) · **Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper file](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
+**Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
+**Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper file](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**
 
 <p align="center">
