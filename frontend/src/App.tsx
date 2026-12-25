@@ -154,7 +154,7 @@ export default function App() {
   const [doc, setDoc] = useState<DocRecord | null>(null);
   const [checklist, setChecklist] = useState<ChecklistStep[]>([]);
   const [replyTone, setReplyTone] = useState<ReplyTone>('firm');
-  const [copied, setCopied] = useState<'reply' | 'wa' | null>(null);
+  const [copied, setCopied] = useState<'reply' | 'wa' | 'ocr' | null>(null);
   const [sourceTab, setSourceTab] = useState<'original' | 'text'>('original');
   const [mobileTab, setMobileTab] = useState<'verdict' | 'original'>('verdict');
   const [currentPage, setCurrentPage] = useState(1);
@@ -181,6 +181,24 @@ export default function App() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [localPreviews, setLocalPreviews] = useState<{ url: string; type: string; name: string }[]>([]);
+  const prevPreviewsRef = useRef<{ url: string; type: string; name: string }[]>([]);
+
+  useEffect(() => {
+    prevPreviewsRef.current = localPreviews;
+  }, [localPreviews]);
+
+  useEffect(() => {
+    return () => {
+      prevPreviewsRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+  }, []);
+
+  const clearPreviews = () => {
+    prevPreviewsRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    prevPreviewsRef.current = [];
+    setLocalPreviews([]);
+  };
   const dragStartY = useRef<number | null>(null);
   const [sheetDragY, setSheetDragY] = useState(0);
 
@@ -246,7 +264,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [parentsOpen, overlayError]);
 
-  const openDoc = (record: DocRecord) => {
+  const openDoc = (record: DocRecord, keepPreviews = false) => {
+    if (!keepPreviews) clearPreviews();
     setDoc(record);
     setChecklist(record.verdict.checklist.map((c) => ({ ...c })));
     setReplyTone('firm');
@@ -338,6 +357,13 @@ export default function App() {
         });
         return;
       }
+      clearPreviews();
+      const nextPreviews = files.map((f) => ({
+        url: URL.createObjectURL(f),
+        type: f.type,
+        name: f.name,
+      }));
+      setLocalPreviews(nextPreviews);
       const form = new FormData();
       compressed.forEach((f) => form.append('files', f));
       const res = await fetch('/api/analyze/stream', { method: 'POST', body: form });
@@ -408,7 +434,7 @@ export default function App() {
           }
         }
         if (finalDoc) {
-          openDoc(finalDoc);
+          openDoc(finalDoc, true);
           return;
         }
         setOverlayError({
@@ -420,7 +446,7 @@ export default function App() {
       }
 
       const data = await res.json();
-      openDoc(data);
+      openDoc(data, true);
     } catch {
       setOverlayError({
         code: 'timeout',
@@ -520,7 +546,7 @@ export default function App() {
     }
   };
 
-  const copyText = (text: string, which: 'reply' | 'wa') => {
+  const copyText = (text: string, which: 'reply' | 'wa' | 'ocr') => {
     navigator.clipboard.writeText(text).catch(() => {});
     setCopied(which);
     setTimeout(() => setCopied(null), 1800);
@@ -1013,91 +1039,145 @@ export default function App() {
                 </span>
               </div>
 
-              <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
-                {sourceTab === 'original' && doc.verdict.source_header ? (
-                  <>
-                    <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
-                      <div>
-                        <div className="font-mono-num text-[13px] font-semibold tracking-[0.02em] text-[var(--color-ink)]">
-                          {doc.verdict.source_header.org}
-                        </div>
-                        <div className="text-[12px] text-[var(--color-ink-muted)]">{doc.verdict.source_header.dept}</div>
+              {sourceTab === 'original' ? (
+                <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
+                  {localPreviews.length > 0 ? (() => {
+                    const activePreview =
+                      localPreviews.length === 1
+                        ? localPreviews[0]
+                        : localPreviews[Math.min(currentPage - 1, localPreviews.length - 1)];
+                    if (activePreview.type === 'application/pdf') {
+                      return (
+                        <iframe
+                          key={`${activePreview.url}#page=${currentPage}`}
+                          src={`${activePreview.url}#page=${currentPage}&view=FitH`}
+                          title={activePreview.name}
+                          className="min-h-[460px] w-full flex-1 rounded-[4px] border border-[var(--color-line)] bg-white"
+                        />
+                      );
+                    }
+                    return (
+                      <div className="flex flex-1 items-start justify-center overflow-auto">
+                        <img
+                          src={activePreview.url}
+                          alt={activePreview.name}
+                          className="max-h-[600px] w-full rounded-[4px] border border-[var(--color-line)] object-contain"
+                        />
                       </div>
-                      <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
-                        {doc.verdict.source_header.date}
-                      </span>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      {doc.verdict.source_header.meta_lines.map((line) => (
-                        <span key={line} className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
-                          {line}
+                    );
+                  })() : doc.verdict.source_header ? (
+                    <>
+                      <div className="flex items-start justify-between border-b border-[var(--color-line)] pb-3.5">
+                        <div>
+                          <div className="font-mono-num text-[13px] font-semibold tracking-[0.02em] text-[var(--color-ink)]">
+                            {doc.verdict.source_header.org}
+                          </div>
+                          <div className="text-[12px] text-[var(--color-ink-muted)]">{doc.verdict.source_header.dept}</div>
+                        </div>
+                        <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
+                          {doc.verdict.source_header.date}
                         </span>
-                      ))}
-                      <div className="pt-2 text-[13px] font-semibold text-[var(--color-ink)]">
-                        {doc.verdict.source_header.subject}
                       </div>
-                    </div>
-                    <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
-                      {doc.verdict.source_header.body_before}
-                    </p>
-                    <div
-                      id="niptara-highlight"
-                      key={citePulseKey}
-                      className={`flex flex-col gap-2 border-y py-2.5 transition-colors ${
-                        citePulseKey > 0 ? 'animate-cite-pulse ' : ''
-                      }${
-                        highlightActive
-                          ? 'border-[var(--color-line-strong)]'
-                          : 'border-[var(--color-line)]'
-                      }`}
-                    >
-                      <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
-                        {doc.verdict.source_header.highlight_text}
-                      </p>
-                      <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
-                        ✓ Verified on page {currentPage} · Line 4
-                      </span>
-                    </div>
-                    <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
-                      {doc.verdict.source_header.body_after}
-                    </p>
-                    <div className="mt-auto border-t border-[#F0F3F7] pt-3">
-                      {doc.verdict.source_header.footer_lines.map((line) => (
-                        <div key={line} className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
-                          {line}
+                      <div className="flex flex-col gap-1">
+                        {doc.verdict.source_header.meta_lines.map((line) => (
+                          <span key={line} className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
+                            {line}
+                          </span>
+                        ))}
+                        <div className="pt-2 text-[13px] font-semibold text-[var(--color-ink)]">
+                          {doc.verdict.source_header.subject}
                         </div>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className="flex flex-col gap-2.5">
-                    {highlightActive && doc.verdict.highlight_text && (
+                      </div>
+                      <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
+                        {doc.verdict.source_header.body_before}
+                      </p>
                       <div
                         id="niptara-highlight"
                         key={citePulseKey}
-                        className={`flex flex-col gap-2 border-y border-[var(--color-line-strong)] py-2.5 ${
-                          citePulseKey > 0 ? 'animate-cite-pulse' : ''
+                        className={`flex flex-col gap-2 border-y py-2.5 transition-colors ${
+                          citePulseKey > 0 ? 'animate-cite-pulse ' : ''
+                        }${
+                          highlightActive
+                            ? 'border-[var(--color-line-strong)]'
+                            : 'border-[var(--color-line)]'
                         }`}
                       >
-                        <p className="text-[12px] font-medium leading-[19px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
-                          “{doc.verdict.highlight_text}”
+                        <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
+                          {doc.verdict.source_header.highlight_text}
                         </p>
                         <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
-                          ✓ Verified on page {currentPage}
+                          ✓ Verified on page {currentPage} · Line 4
                         </span>
                       </div>
-                    )}
-                    <pre className="whitespace-pre-wrap break-words font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
-                      {renderHighlightedText(
-                        doc.verdict.pages && doc.verdict.pages.length > 0
-                          ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
-                          : doc.verdict.extracted_markdown,
-                        highlightActive ? doc.verdict.highlight_text : undefined,
-                      )}
-                    </pre>
+                      <p className="text-[12.5px] leading-[20px] text-[var(--color-ink-muted)]">
+                        {doc.verdict.source_header.body_after}
+                      </p>
+                      <div className="mt-auto border-t border-[#F0F3F7] pt-3">
+                        {doc.verdict.source_header.footer_lines.map((line) => (
+                          <div key={line} className="font-mono-num text-[11px] text-[var(--color-ink-subtle)]">
+                            {line}
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  ) : null}
+                </div>
+              ) : (() => {
+                const rawPageText =
+                  doc.verdict.pages && doc.verdict.pages.length > 0
+                    ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
+                    : doc.verdict.extracted_markdown;
+                const lines = rawPageText.split('\n');
+                const wordCount = rawPageText.trim() ? rawPageText.trim().split(/\s+/).length : 0;
+                const hlLower = (doc.verdict.highlight_text || '').trim().toLowerCase();
+                return (
+                  <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[8px] border border-[var(--color-line)] bg-[var(--color-desk)]">
+                    <div className="flex shrink-0 items-center justify-between border-b border-[var(--color-line)] bg-[var(--color-tray)] px-3.5 py-2">
+                      <span className="font-mono-num text-[11px] text-[var(--color-ink-muted)]">
+                        {wordCount} words · {lines.length} lines
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copyText(rawPageText, 'ocr')}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] border border-[var(--color-line-strong)] bg-white px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-ink)] hover:bg-[var(--color-desk)]"
+                      >
+                        {copied === 'ocr' ? <Check size={12} weight="bold" /> : <Copy size={12} />}
+                        <span>{copied === 'ocr' ? 'Copied' : 'Copy text'}</span>
+                      </button>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+                      {lines.map((line, idx) => {
+                        const isMatch =
+                          highlightActive &&
+                          hlLower.length >= 8 &&
+                          line.toLowerCase().includes(hlLower.slice(0, Math.min(28, hlLower.length)));
+                        return (
+                          <div
+                            key={idx}
+                            id={isMatch ? 'niptara-highlight' : undefined}
+                            className={`flex gap-3 py-[2px] ${isMatch ? 'rounded-[4px] bg-white px-1.5' : ''}`}
+                          >
+                            <span
+                              className={`font-mono-num w-6 shrink-0 select-none text-right text-[11px] ${
+                                isMatch ? 'font-bold text-[var(--color-brand)]' : 'text-[#94A3B8]'
+                              }`}
+                            >
+                              {String(idx + 1).padStart(2, '0')}
+                            </span>
+                            <span
+                              className={`font-mono-num min-w-0 flex-1 whitespace-pre-wrap break-words text-[11.5px] leading-[19px] text-[var(--color-ink)] ${
+                                isMatch ? 'font-semibold underline decoration-[var(--color-brand)]/60 underline-offset-3' : ''
+                              }`}
+                            >
+                              {line || ' '}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                )}
-              </div>
+                );
+              })()}
 
               {(() => {
                 const totalPages = Math.max(doc.page_count, doc.verdict.pages?.length || 1);
