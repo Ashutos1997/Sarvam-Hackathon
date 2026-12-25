@@ -5,11 +5,13 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 from typing import Any
 import httpx
 from dotenv import load_dotenv
 
-load_dotenv(os.path.expanduser("~/Desktop/Projects/Sarvam Hackathon/.env"))
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+load_dotenv()
 
 BASE_URL = "https://api.sarvam.ai"
 
