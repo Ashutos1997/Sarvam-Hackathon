@@ -88,7 +88,7 @@ function renderHighlightedText(text: string, query?: string) {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="rounded-[4px] bg-[#FEF3C7] px-1 py-0.5 text-[#0F172A]">
+      <mark className="bg-transparent font-semibold text-[#0F172A] underline decoration-[#1B4332]/50 decoration-[1.5px] underline-offset-4">
         {text.slice(idx, idx + q.length)}
       </mark>
       {text.slice(idx + q.length)}
@@ -934,15 +934,15 @@ export default function App() {
                     <div
                       id="niptara-highlight"
                       key={citePulseKey}
-                      className={`flex flex-col gap-1.5 rounded-[6px] px-3 py-2.5 transition-colors ${
+                      className={`flex flex-col gap-2 border-y py-2.5 transition-colors ${
                         citePulseKey > 0 ? 'animate-cite-pulse ' : ''
                       }${
                         highlightActive
-                          ? 'bg-[#FEF3C7]'
-                          : 'bg-[var(--color-tray)]'
+                          ? 'border-[var(--color-line-strong)]'
+                          : 'border-[var(--color-line)]'
                       }`}
                     >
-                      <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)]">
+                      <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
                         {doc.verdict.source_header.highlight_text}
                       </p>
                       <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
@@ -966,11 +966,11 @@ export default function App() {
                       <div
                         id="niptara-highlight"
                         key={citePulseKey}
-                        className={`flex flex-col gap-1.5 rounded-[6px] bg-[#FEF3C7] px-3 py-2 ${
+                        className={`flex flex-col gap-2 border-y border-[var(--color-line-strong)] py-2.5 ${
                           citePulseKey > 0 ? 'animate-cite-pulse' : ''
                         }`}
                       >
-                        <p className="text-[12px] font-medium leading-[18px] text-[var(--color-ink)]">
+                        <p className="text-[12px] font-medium leading-[19px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
                           “{doc.verdict.highlight_text}”
                         </p>
                         <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
