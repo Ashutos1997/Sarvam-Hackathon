@@ -830,7 +830,7 @@ export default function App() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
+            className="animate-sheet paper-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_12px_36px_rgba(15,23,42,0.16)] sm:rounded-[16px] sm:p-8"
           >
             <div aria-hidden="true" className="mx-auto h-1 w-9 shrink-0 rounded-full bg-[#CBD5E1] sm:hidden" />
             <div className="flex items-start justify-between">
