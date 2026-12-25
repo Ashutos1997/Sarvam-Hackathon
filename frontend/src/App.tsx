@@ -813,16 +813,34 @@ export default function App() {
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]'
                 }`}
               >
-                <span aria-hidden="true" className={`pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
-                <span aria-hidden="true" className={`pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
-                <span aria-hidden="true" className={`pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
-                <span aria-hidden="true" className={`pointer-events-none absolute right-3 bottom-3 h-3.5 w-3.5 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] transition-colors ${dragOver ? 'border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:border-[var(--color-brand)]'}`} />
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.05)] transition-transform duration-200 ${
-                    dragOver ? '-translate-y-1 -rotate-6 scale-105' : 'group-hover:-translate-y-0.5'
-                  }`}
-                >
-                  <Thappa mood="idle" size={34} />
+                <span aria-hidden="true" className={`pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] transition-all duration-200 ${dragOver ? 'translate-x-1.5 translate-y-1.5 border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 rounded-tr-[3px] border-t-[1.5px] border-r-[1.5px] transition-all duration-200 ${dragOver ? '-translate-x-1.5 translate-y-1.5 border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:-translate-x-0.5 group-hover:translate-y-0.5 group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 rounded-bl-[3px] border-b-[1.5px] border-l-[1.5px] transition-all duration-200 ${dragOver ? 'translate-x-1.5 -translate-y-1.5 border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[var(--color-brand)]'}`} />
+                <span aria-hidden="true" className={`pointer-events-none absolute right-3 bottom-3 h-3.5 w-3.5 rounded-br-[3px] border-r-[1.5px] border-b-[1.5px] transition-all duration-200 ${dragOver ? '-translate-x-1.5 -translate-y-1.5 border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:border-[var(--color-brand)]'}`} />
+                <div className="relative flex h-12 w-12 items-center justify-center">
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 rounded-[12px] border border-[var(--color-line)] bg-[#F1F5F9] transition-transform duration-200 ${
+                      dragOver
+                        ? '-translate-x-2 -translate-y-1 -rotate-12'
+                        : 'rotate-[-4deg] group-hover:-translate-x-1.5 group-hover:-rotate-8'
+                    }`}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 rounded-[12px] border border-[var(--color-line)] bg-[#E2E8F0] transition-transform duration-200 ${
+                      dragOver
+                        ? 'translate-x-2 -translate-y-1 rotate-12'
+                        : 'rotate-[4deg] group-hover:translate-x-1.5 group-hover:rotate-8'
+                    }`}
+                  />
+                  <div
+                    className={`relative flex h-12 w-12 items-center justify-center rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.06)] transition-transform duration-200 ${
+                      dragOver ? '-translate-y-1.5 -rotate-3 scale-105' : 'group-hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <Thappa mood="idle" size={34} />
+                  </div>
                 </div>
                 <div className="flex flex-col items-center gap-0.5">
                   <span className="text-[16px] font-semibold tracking-[-0.015em] text-[var(--color-ink)]">
@@ -1445,6 +1463,22 @@ export default function App() {
                   <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
                     <div className="flex items-center gap-3">
                       <Thappa mood="settled" size={34} className="shrink-0" />
+                      <svg
+                        viewBox="0 0 20 20"
+                        className="h-5 w-5 shrink-0 text-[var(--color-settled)]"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle cx="10" cy="10" r="8.5" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
+                        <path
+                          d="M6.2 10.3L8.8 12.9L14 7.5"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="animate-check-draw"
+                        />
+                      </svg>
                       <span className="font-semibold leading-snug text-[var(--color-settled)]">
                         All steps cleared.
                         <br className="sm:hidden" /> That's off your desk.
