@@ -117,18 +117,18 @@
   - Ready: `▶ 0:20` *(waveform pill)* + `Download audio`
 - **Share button:** `Copy for WhatsApp` → `Copied for WhatsApp ✓`
 
-#### 20-Second Voice Script Template *(latest TTS model, ≤400 chars, native script)*
+#### 20-Second Voice Script Template *(`Bulbul v4 Pro`, ≤400 chars, native script)*
 Always follow 3 beats — **never read the raw notice aloud**:
 1. **What it is** *(1 sentence)*
 2. **Pay or wait reassurance** *(1 sentence)*
 3. **Next step** *(1 warm instruction)*
 
-**Voice script rules (latest TTS model):**
+**Voice script rules (`Bulbul v4 Pro`):**
 - Write Indic words in **native script** (not romanized Hinglish) — e.g. `आपका claim ₹14,200 का है`.
 - Write dates as words (`3 January`, not `3/1`).
 - Only use the **12 supported English tags** if needed (e.g. `<happy>` for good-news/relief beats; never SSML/HTML/`(calm)` or other words, which get spoken aloud!). Close emotion tags early if switching tone (`</happy>`).
 
-> *Example (Hindi / Hinglish in Devanagari for latest TTS model):*
+> *Example (Hindi / Hinglish in Devanagari for `Bulbul v4 Pro`):*
 > *"नमस्ते, यह आपके health insurance का letter है। उन्होंने ₹14,200 का claim waiting period कह कर रोका है। <happy>घबराने की बात नहीं है, इस पर appeal हो सकती है।</happy> अभी खुद कुछ pay मत कीजिए; हमने email draft तैयार कर दिया है, पहले यह message अपने बेटे या बेटी को forward कर दीजिए।"*
 
 ---

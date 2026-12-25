@@ -48,7 +48,7 @@ That's the entire main flow. Everything else is optional:
 Only opens when the user clicks **`Share with parents`** on Step 3 *(keeps `Mayura` + `Bulbul` strictly on-demand so you don't waste credits)*.
 1. Pick a language (`हिन्दी`, `தமிழ்`, `తెలుగు`, `मराठी`, `বাংলা`, `ಕನ್ನಡ`).
 2. Shows a big, plain **everyday-language card** (*What it is · Pay or wait? · What to do*).
-3. Click **Play 20s voice note** (latest TTS model) or **Copy for WhatsApp**.
+3. Click **Play 20s voice note** (`Bulbul v4 Pro`) or **Copy for WhatsApp**.
 
 ---
 
