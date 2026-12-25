@@ -203,7 +203,7 @@ Live checks against `https://niptara.vercel.app`:
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
 - **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper for Vercel)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAMN6Y68P2F9X2H55719J78C/Pa1) — UI Kit, UX Flow, 5-Step Pipeline, Desktop & Mobile screens
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAMPN8W82WBNM256EV0B3NK0/Pa1) — UI Kit, UX Flow, 5-Step Pipeline, Desktop & Mobile screens
 
 ---
 
