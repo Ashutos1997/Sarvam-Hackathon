@@ -117,9 +117,16 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 </details>
 
 <details>
-<summary><strong>Components · Niptara UI Kit (full sheet)</strong></summary>
+<summary><strong>Design System · 3 organized boards (Foundations, Core Components, Patterns & Mascot)</strong></summary>
 
-![Components · Niptara UI Kit](./assets/screens/components-ui-kit.jpg)
+#### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
+![Design System — 01 Foundations](./assets/screens/ds-01-foundations.jpg)
+
+#### 02 · Core Components (Buttons, Badges, Citations, Cards, StepRow, Checklist)
+![Design System — 02 Core Components](./assets/screens/ds-02-components.jpg)
+
+#### 03 · Patterns & Mascot (Adaptive S3, Guardrails, Voice Q&A, Thappa)
+![Design System — 03 Patterns & Mascot](./assets/screens/ds-03-patterns-mascot.jpg)
 
 </details>
 
@@ -216,7 +223,7 @@ Live checks run against `https://niptara.vercel.app`:
 
 - **Color & typography:** Crisp Neutral (`#F8FAFC` desk, `#FFFFFF` surface, `#F1F5F9` tray, `#E2E8F0` hairline) + **Deep Pine (`#1B4332`)** primary actions, `Newsreader` serif headlines, `Inter` UI, `IBM Plex Mono` numbers/citations, and `Noto Sans Devanagari` *(other Indic fonts lazy-load inside Share with parents)*. Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified **`≥ 5.19:1`** (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and `focus-visible` outlines.
-- **Rive-authored motion (`0 KB` WASM):** `scene.rml` artboards (**Thappa** 4 moods + **`doc_scan`** OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
+- **Rive-authored motion (`0 KB` WASM):** `scene.rml` artboards (**Thappa** 4 moods, **`thappa_loop`** seamless 8s 4-state transition loop, and **`doc_scan`** OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
 - **Mascot — Thappa:** Pure hand-authored vector SVG rubber stamp — **zero genAI**.
 
 | Idle | Scanning | Error | Settled |
@@ -224,9 +231,9 @@ Live checks run against `https://niptara.vercel.app`:
 | <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa idle" width="48" /> | <img src="./assets/thappa/thappa-scanning-animated.svg" alt="Thappa scanning" width="48" /> | <img src="./assets/thappa/thappa-error-animated.svg" alt="Thappa error" width="48" /> | <img src="./assets/thappa/thappa-settled-animated.svg" alt="Thappa settled" width="48" /> |
 
 <p align="left">
-  <img src="./assets/thappa-showcase.gif" alt="Thappa 4-state Rive animation showcase (idle, scanning, error, settled)" width="420" />
+  <img src="./assets/thappa-loop.gif" alt="Thappa seamless 8s 4-state Rive loop (idle → scanning → error → settled → idle)" width="360" />
   <br />
-  <sub>Rendered with Rive CLI + ffmpeg · <a href="./assets/thappa-showcase.mp4">Download 1080×1080 MP4</a></sub>
+  <sub>Seamless 8s Rive loop (<code>idle → scanning → error → settled → idle</code>) · zero genAI · <a href="./assets/thappa-loop.mp4">Download 640×640 MP4</a> · <a href="./assets/thappa-showcase.gif">4-state grid GIF</a></sub>
 </p>
 
 ---
@@ -252,9 +259,10 @@ Live checks run against `https://niptara.vercel.app`:
 ├── assets/
 │   ├── screens/                  # Desktop & mobile UI screen previews
 │   ├── thappa/                   # Hand-authored vector SVG mascot states
-│   ├── thappa-rive/              # Rive CLI source (scene.rml) — Thappa + doc_scan
+│   ├── thappa-rive/              # Rive CLI source (scene.rml) — Thappa, thappa_loop & doc_scan
 │   ├── niptara-demo.mp4          # 78s talking-Thappa demo video (EN + HI)
-│   └── thappa-showcase.gif       # 4-state Thappa Rive showcase
+│   ├── thappa-loop.gif           # Seamless 8s 4-state looping Rive animation (+ .mp4)
+│   └── thappa-showcase.gif       # 4-state Thappa Rive showcase grid
 ├── backend/                      # FastAPI app, Sarvam API client & 4 zero-credit fixtures
 ├── frontend/                     # Vite + React + TypeScript + Tailwind v4 app
 ├── sample_docs/                  # Synthetic sample PDF for local upload testing
