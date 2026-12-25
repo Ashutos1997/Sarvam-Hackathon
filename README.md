@@ -67,7 +67,7 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 ## Target Audiences
 
 - **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
-- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (`Bulbul v4 Pro`) structured as *what it is → pay/wait reassurance → next step*.
+- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (latest TTS model) structured as *what it is → pay/wait reassurance → next step*.
 
 ## Real-World Use Cases
 
@@ -136,9 +136,9 @@ quadrantChart
 | **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
 | **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Plain-language verdict, escalation ladder, checklist, replies & `parents_en` script |
 | **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
-| **5. Voice Note** | **Bulbul v4 Pro** (`bulbul:v4-pro`) | `POST /text-to-speech` | Early-access native Indic MP3 audio, 500-char safe chunking, SHA-256 cached |
+| **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, SHA-256 cached |
 
-**Why Sarvam and not one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. Splitting the job lets **Document AI** handle scanned layouts, **Prism** return calibrated probabilities we can threshold (so routine/paid bills automatically hide Reply), **105B** apply IRDAI/RBI/deposit norms, and **Mayura + Bulbul v4 Pro** speak to parents in everyday speech instead of stiff textbook translation.
+**Why Sarvam and not one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. Splitting the job lets **Document AI** handle scanned layouts, **Prism** return calibrated probabilities we can threshold (so routine/paid bills automatically hide Reply), **105B** apply IRDAI/RBI/deposit norms, and **Mayura + latest TTS model** speak to parents in everyday speech instead of stiff textbook translation.
 
 ---
 
@@ -149,7 +149,7 @@ Live checks against `https://niptara.vercel.app`:
 | Check | Result |
 |---|---|
 | `Mayura` translation (6 Indic languages) | **6/6 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
-| Bulbul v4 Pro voice note (`hi-IN`, `ta-IN`) | **2/2 `200 OK`**, `2.7s` cold (`~126–137 KB` MP3) · **`428ms` cached** (6× faster, 0 credits) |
+| Latest TTS model voice note (`hi-IN`, `ta-IN`) | **2/2 `200 OK`**, `2.7s` cold (`~126–137 KB` MP3) · **`428ms` cached** (6× faster, 0 credits) |
 | 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
 | Bad-file guardrails (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe under Vercel's `4.5 MB` body cap) |
 | Corrupt/spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)** with 0 credits burned *(down from `12s` bogus `200 OK`)* |
@@ -159,7 +159,7 @@ Live checks against `https://niptara.vercel.app`:
 - **`sarvam-prism`:** `score` expects `criteria` as an **array**, and `choice` expects `criteria` as a **dictionary `{key: description}`** (not `options`).
 - **`sarvam-105b`:** Emits ~2,000–2,500 `reasoning_tokens` on structured JSON extraction; `max_tokens` is set to `6144` with an automatic `8192` retry so JSON output isn't truncated. (`reasoning_effort: "low"` did not lower reasoning token usage.)
 - **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
-- **`bulbul:v4-pro` (early access):** Powers the **20-second parent-friendly voice note** inside *Share with parents*. REST endpoint is capped at 500 chars with longer timeout headroom (`timeout=90`); we write native Indic scripts, pass `speaker` + `language_code`, and cache generated MP3s by `(doc_id, language_code, text_hash)`.
+- **Latest TTS model:** Powers the **20-second parent-friendly voice note** inside *Share with parents*. REST endpoint is capped at 500 chars with longer timeout headroom (`timeout=90`); we write native Indic scripts, pass `speaker` + `language_code`, and cache generated MP3s by `(doc_id, language_code, text_hash)`.
 
 ---
 
@@ -244,7 +244,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and `Bulbul v4 Pro` voice note audio use `SARVAM_API_KEY`.
+Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and voice note audio (latest TTS model) use `SARVAM_API_KEY`.
 
 ---
 

@@ -27,7 +27,7 @@
 
 ## 3. UX & Real-World Edge Cases
 
-- [x] **Test live `Share with parents` end-to-end (API verified 10/10!):** All 6 `Mayura` languages (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) returned natural colloquial text (`200 OK`, `~6.5s` cold, **`333ms` cached**). **`Bulbul v4 Pro`** (`bulbul:v4-pro`) returned `~137 KB` MP3 in **`2.7s`** (`hi-IN`) & **`2.7s`** (`ta-IN`), **`428ms` cached**.
+- [x] **Test live `Share with parents` end-to-end (API verified 10/10!):** All 6 `Mayura` languages (`hi`, `ta`, `te`, `mr`, `bn`, `kn`) returned natural colloquial text (`200 OK`, `~6.5s` cold, **`333ms` cached**). **Latest TTS model** returned `~137 KB` MP3 in **`2.7s`** (`hi-IN`) & **`2.7s`** (`ta-IN`), **`428ms` cached**.
 - [x] **Test live error states deliberately (automated stress test caught & fixed 2 real bugs!):**
   - Magic-byte check rejects corrupt/spoofed files in `<5ms` with 0 credits burned (previously returned `200 OK` after 12s).
   - Vercel 4.5 MB payload limit handled cleanly (`4 MB` PDF cap + safe `413` / non-JSON handling in `App.tsx`).

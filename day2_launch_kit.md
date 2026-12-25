@@ -33,7 +33,7 @@
 > 1. **Parse** messy Indian PDFs & phone photos (auto-compressed in-browser)
 > 2. **Triage** urgency, financial risk & whether a reply is even needed (`Sarvam Prism`)
 > 3. **Decode** plain-language verdict, key facts & IRDAI/RBI/deposit steps (`Sarvam 105B`)
-> 4. **Translate & Speak** a 20s voice note in 6 Indian languages (`Mayura` + `Bulbul v4 Pro`) so parents hear *"don't worry, nothing to pay"* instead of panicking over PDFs.
+> 4. **Translate & Speak** a 20s voice note in 6 Indian languages (`Mayura` + latest TTS model) so parents hear *"don't worry, nothing to pay"* instead of panicking over PDFs.
 >
 > One detail I love: if your bill is already paid or routine (`FYI ONLY` / `pay_now`), Niptara **hides the reply box** and stamps it clear — no unnecessary work.
 >
