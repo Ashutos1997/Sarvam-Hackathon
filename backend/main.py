@@ -3,12 +3,14 @@
 import asyncio
 import hashlib
 import io
+import json
 import time
 from collections import defaultdict
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from pypdf import PdfReader
 
@@ -169,6 +171,17 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
     prism = await triage_with_prism(combined_md)
     decoded = await decode_with_105b(combined_md, prism)
 
+    return _build_verdict_payload(first_name, page_count, combined_md, page_texts, prism, decoded)
+
+
+def _build_verdict_payload(
+    first_name: str,
+    page_count: int,
+    combined_md: str,
+    page_texts: list[str],
+    prism: dict[str, Any],
+    decoded: dict[str, Any],
+) -> dict[str, Any]:
     doc_hash = hashlib.sha256(combined_md.encode("utf-8")).hexdigest()[:12]
     mode = prism.get("recommended_mode", "dispute_reply")
     pct = int(round(max(prism.get("financial_risk", 0.5), prism.get("action_required", 0.5)) * 100))
@@ -204,6 +217,81 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
             "prism_raw": prism,
         },
     }
+
+
+@app.post("/api/analyze/stream")
+async def analyze_stream(request: Request, files: list[UploadFile] = File(...)) -> StreamingResponse:
+    """SSE streaming variant of /api/analyze so S2 shows real backend stage progress."""
+    def _sse(obj: dict[str, Any]) -> str:
+        return f"data: {json.dumps(obj, ensure_ascii=False)}\n\n"
+
+    if not files:
+        raise HTTPException(status_code=400, detail={"code": "no_file", "title": "No file selected", "body": "Drop a PDF or up to 5 photos."})
+    if len(files) > MAX_FILES:
+        raise HTTPException(status_code=400, detail={"code": "too_many_pages", "title": "Too many pages", "body": "Niptara handles up to 5 pages right now. Upload just the main notice or bill page."})
+    has_pdf = any(f.content_type == "application/pdf" for f in files)
+    if has_pdf and len(files) > 1:
+        raise HTTPException(status_code=400, detail={"code": "mixed_types", "title": "Pick PDF or photos", "body": "Upload either one PDF (up to 5 pages) or up to 5 photos of the same document."})
+
+    client_ip = request.client.host if request.client else "local"
+    _check_rate_limit(client_ip)
+
+    buffered: list[tuple[bytes, str, str]] = []
+    page_count = len(files)
+    first_name = files[0].filename or "document"
+    for uf in files:
+        ctype = uf.content_type or ""
+        if ctype not in ALLOWED_TYPES:
+            raise HTTPException(status_code=400, detail={"code": "unsupported", "title": "Unsupported file type", "body": "Please upload a PDF, JPG, or PNG file."})
+        raw = await uf.read()
+        if len(raw) > MAX_FILE_BYTES:
+            raise HTTPException(status_code=413, detail={"code": "too_large", "title": "File is too large", "body": "Keep each file under 4 MB (or upload a clear phone photo — we compress photos automatically)."})
+        if not _has_valid_magic(raw, ctype):
+            raise HTTPException(status_code=400, detail={"code": "parse_failed", "title": "Couldn't read that file", "body": "This file looks corrupted or renamed. Try uploading the original PDF or a fresh photo."})
+        if ctype == "application/pdf":
+            try:
+                pages = len(PdfReader(io.BytesIO(raw)).pages)
+            except Exception:
+                pages = 1
+            if pages > MAX_FILES:
+                raise HTTPException(status_code=400, detail={"code": "too_many_pages", "title": "Too many pages", "body": "Niptara handles up to 5 pages right now. Upload just the main notice or bill page."})
+            page_count = pages
+        buffered.append((raw, uf.filename or "page", ctype))
+
+    async def event_gen():
+        nonlocal page_count
+        try:
+            yield _sse({"stage": "parse"})
+            md_parts: list[str] = []
+            for raw, fname, ctype in buffered:
+                md_parts.append(await parse_document_ai(raw, fname, ctype))
+
+            combined_md = "\n\n---\n\n".join(md_parts).strip()
+            page_texts = [p.strip() for chunk in md_parts for p in chunk.split("\n\n---\n\n") if p.strip()]
+            if page_texts:
+                page_count = max(page_count, len(page_texts))
+            if len(combined_md) < 25:
+                yield _sse({"stage": "error", "detail": {"code": "unreadable", "title": "Couldn't read that clearly", "body": "Try taking the photo on a flat surface in good light, cropped close to the text."}})
+                return
+
+            yield _sse({"stage": "prism"})
+            prism = await triage_with_prism(combined_md)
+
+            yield _sse({"stage": "decode"})
+            decoded = await decode_with_105b(combined_md, prism)
+
+            result = _build_verdict_payload(first_name, page_count, combined_md, page_texts, prism, decoded)
+            yield _sse({"stage": "done", "data": result})
+        except TimeoutError:
+            yield _sse({"stage": "error", "detail": {"code": "timeout", "title": "Taking longer than usual", "body": "Your document didn't finish decoding in time. Please try again."}})
+        except Exception as e:
+            yield _sse({"stage": "error", "detail": {"code": "parse_failed", "title": "Couldn't read that clearly", "body": f"Try taking the photo on a flat surface in good light. ({e})"}})
+
+    return StreamingResponse(
+        event_gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 class ParentsRequest(BaseModel):

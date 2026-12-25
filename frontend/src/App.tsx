@@ -282,15 +282,11 @@ export default function App() {
     setPendingName(files[0].name);
     setScanStep(0);
     setScreen('scanning');
-    const t1 = setTimeout(() => setScanStep(1), 2200);
-    const t2 = setTimeout(() => setScanStep(2), 4800);
 
     try {
       const compressed = await Promise.all(files.map(compressImageIfNeeded));
       const totalSize = compressed.reduce((sum, f) => sum + f.size, 0);
       if (totalSize > 4.2 * 1024 * 1024) {
-        clearTimeout(t1);
-        clearTimeout(t2);
         setScreen('landing');
         setInlineError({
           code: 'too_large',
@@ -301,9 +297,7 @@ export default function App() {
       }
       const form = new FormData();
       compressed.forEach((f) => form.append('files', f));
-      const res = await fetch('/api/analyze', { method: 'POST', body: form });
-      clearTimeout(t1);
-      clearTimeout(t2);
+      const res = await fetch('/api/analyze/stream', { method: 'POST', body: form });
       if (res.status === 413) {
         setScreen('landing');
         setInlineError({
@@ -313,14 +307,15 @@ export default function App() {
         });
         return;
       }
-      const rawText = await res.text();
-      let data: any = null;
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        data = null;
-      }
+      const contentType = res.headers.get('content-type') || '';
       if (!res.ok) {
+        const rawText = await res.text();
+        let data: any = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = null;
+        }
         const detail = data?.detail || {
           code: 'parse_failed',
           title: "Couldn't read that clearly",
@@ -334,10 +329,56 @@ export default function App() {
         }
         return;
       }
+
+      if (contentType.includes('text/event-stream') && res.body) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let finalDoc: DocRecord | null = null;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop() || '';
+          for (const evt of events) {
+            const line = evt.split('\n').find((l) => l.startsWith('data: '));
+            if (!line) continue;
+            try {
+              const payload = JSON.parse(line.slice(6));
+              if (payload.stage === 'parse') setScanStep(0);
+              else if (payload.stage === 'prism') setScanStep(1);
+              else if (payload.stage === 'decode') setScanStep(2);
+              else if (payload.stage === 'error') {
+                setOverlayError(payload.detail || {
+                  code: 'parse_failed',
+                  title: "Couldn't read that clearly",
+                  body: 'Try taking the photo on a flat surface in good light.',
+                });
+                return;
+              } else if (payload.stage === 'done' && payload.data) {
+                finalDoc = payload.data as DocRecord;
+              }
+            } catch {
+              /* ignore malformed chunk */
+            }
+          }
+        }
+        if (finalDoc) {
+          openDoc(finalDoc);
+          return;
+        }
+        setOverlayError({
+          code: 'timeout',
+          title: 'Taking longer than usual',
+          body: "Your document didn't finish decoding in time. Please try again.",
+        });
+        return;
+      }
+
+      const data = await res.json();
       openDoc(data);
     } catch {
-      clearTimeout(t1);
-      clearTimeout(t2);
       setOverlayError({
         code: 'timeout',
         title: 'Taking longer than usual',
