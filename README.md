@@ -5,10 +5,10 @@
 # Niptara (निपटारा)
 
 **Stop putting off scary paperwork.**  
-Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in 15 seconds.
+Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in ~15 seconds.
 
-**Live:** [https://niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [github.com/Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon) · **Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4)  
-Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**.
+**Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon) · **Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper file](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
+Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/Ashutos1997/Sarvam-Hackathon/main/assets/niptara-demo.mp4">
@@ -18,27 +18,60 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
   <sub>Click to watch the <strong>78s demo with sound</strong> — Thappa talks using Sarvam's latest TTS model + plays a live Hindi parent voice note.</sub>
 </p>
 
----
-
-## Why Niptara?
-
-People avoid intimidating or multilingual paperwork — health insurance rejections, credit card penalty notices, rent deposit deductions, and Hindi/regional RWA circulars. Niptara lowers the activation energy to zero:
-
-1. **Upload once (S1 → S2):** Drop a PDF or photo (up to 5 pages, 4 MB max) — or click one of **4 zero-credit instant samples**. Nothing is stored after decoding.
-2. **Bounded verdict & closure (S3):**
-   - Calibrated verdict stamp (`Dispute this · 88%`, urgency, deadline)
-   - Split-view **original notice** with editorial hairline rule & pen underline tied to the matched clause
-   - 3-column key-fact strip (`At stake`, `Urgency`, `Deadline`) with inline citation links
-   - Plain-code **scam signs warning** + **reply fact-check** (`✓ Facts checked`)
-   - Micro-step checklist ending in a calm **`Settled`** state + **Thappa** rubber-stamp animation
-   - Real Indian escalation ladders (`IRDAI` / `RBI` / rent deposit norms) and `Polite` / `Firm` / `WhatsApp` reply drafts
-3. **Share with parents (S4):** On-demand colloquial translation + **20-second voice note** in **10 Indian languages** (**Hindi, Tamil, Telugu, Marathi, Bengali, Kannada, Malayalam, Gujarati, Punjabi, and Odia**), ready to forward on WhatsApp.
+<p align="center">
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#product-tour">Screens</a> ·
+  <a href="#who-its-for--use-cases">Use cases</a> ·
+  <a href="#positioning-maps">Positioning</a> ·
+  <a href="#benchmarks--engineering-notes">Measured</a> ·
+  <a href="#design-system--motion">Design</a> ·
+  <a href="#local-setup">Setup</a>
+</p>
 
 ---
 
-## UI Screens
+## At a Glance
 
-### Desktop (`1440×900`)
+| Track | Sarvam AI Stack | Parent Languages | Footprint |
+|---|---|---|---|
+| **Track 05 · Stop Procrastinating** | **6 products:** Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3 | **10 Indian languages** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) | **`73.49 KB`** JS gz · **`9.75 KB`** CSS gz · **`0 KB`** WASM |
+
+### Try It in 15 Seconds (Zero Credits)
+
+Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 built-in samples** — or drop your own PDF/photo (up to **5 pages / 4 MB**, nothing stored after decoding):
+
+| Sample Card | Real Indian Scenario |
+|---|---|
+| **Claim rejection notice** | Waiting-period denial letter (`₹14,200`, IRDAI 5-year moratorium) |
+| **Penalty & fee statement** | Credit card late fee after failed auto-debit (`₹1,450`, RBI rules) |
+| **Maintenance circular** | Devanagari housing society / RWA notice |
+| **Deduction breakdown** | Rent deposit painting & wear-and-tear claim |
+
+---
+
+## How It Works
+
+![How One Paper Flows — 5-Step Sarvam AI Pipeline](./assets/screens/how-one-paper-flows.jpg)
+<sub>Step 6 runs on demand inside <em>Share with parents</em>: <strong>Saaras v3</strong> transcribes a parent's spoken follow-up in any of 10 languages and <strong>Sarvam 105B</strong> answers strictly from the notice.</sub>
+
+### 6-Product Sarvam AI Pipeline
+
+| Stage | Sarvam Product | Endpoint | Role |
+|---|---|---|---|
+| **1. Parse** | **Document AI Parse** | `POST /doc-ai/v1/job/parse` | Fast PDF/image OCR to markdown (`output_format: "md"`) |
+| **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
+| **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Verdict, escalation ladder, checklist, replies & `parents_en` script |
+| **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
+| **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | 20s native Indic MP3, 500-char safe chunking, SHA-256 cached |
+| **6. Voice Q&A** | **Saaras** (`saaras:v3`) | `POST /speech-to-text` | Spoken follow-up question in any of 10 languages, answered by `105B` |
+
+**Why 6 products instead of one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. **Document AI** reads scanned layouts, **Prism** produces calibrated probabilities we can threshold (hiding the Reply box automatically on paid/FYI bills), **105B** applies IRDAI/RBI/deposit norms, **Mayura + the latest TTS model** explain calmly to parents across 10 languages on demand (protecting API credits), and **Saaras** lets parents ask follow-ups aloud instead of typing.
+
+---
+
+## Product Tour
+
+### Desktop
 
 | S1 · Landing Desk | S2 · Scanning State |
 |---|---|
@@ -46,35 +79,41 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 | **S3 · Verdict & Closure** | **S4 · Share with Parents** |
 | ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents.jpg) |
 
-### Mobile (`390×844`)
+### Mobile
 
 | S1 · Landing | S2 · Scanning | S3 · Verdict | S4 · Share with Parents |
 |---|---|---|---|
 | ![Mobile S1 Landing](./assets/screens/mobile-s1-landing.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
 
-### How One Paper Flows
+### Smart States, Safety & Voice Q&A
 
-![How One Paper Flows — 5-Step Sarvam AI Pipeline](./assets/screens/how-one-paper-flows.jpg)
-
-### Adaptive FYI / Paid / Action States *(Smart Bottom Card)*
+**Adaptive FYI / Paid / Action Bottom Card** — routine bills hide the Reply composer automatically.
 
 ![S3 FYI / Paid Bill / Action Needed States (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
 
-### Scam Warning & Reply Fact-Check *(Plain-Code Guardrails)*
+**Scam Warning & Reply Fact-Check** — plain-code guardrails (0 extra credits) flag OTP/UPI/digital-arrest patterns and verify rupee amounts and policy/claim IDs inside drafts.
 
 ![S3 Scam Warning & Reply Fact-Check (Desktop & Mobile)](./assets/screens/s3-scam-fact-check.jpg)
 
-### Ask by Voice States *(Saaras v3 STT → 105B)*
+**S4b · Ask by Voice (`Saaras v3` → `105B`)**
 
-| S4b · Ask by Voice (Desktop) | Mobile · S4b Ask by Voice |
+| Desktop | Mobile |
 |---|---|
 | ![S4b Ask by Voice Desktop](./assets/screens/desktop-s4b-voice.jpg) | ![Mobile S4b Ask by Voice](./assets/screens/mobile-s4b-voice.jpg) |
 
+<details>
+<summary><strong>S4b · Ask by Voice states sheet (Listening, Thinking, Answered, Error)</strong></summary>
+
 ![S4b Ask by Voice States (Desktop & Mobile)](./assets/screens/s4b-voice-states.jpg)
 
-### UX Flow & UI Kit
+</details>
+
+<details>
+<summary><strong>UX Flow (S1 → S2 → S3 → S4 → S4b, error & credit-safe branches)</strong></summary>
 
 ![Niptara UX Flow](./assets/screens/ux-flow.jpg)
+
+</details>
 
 <details>
 <summary><strong>Components · Niptara UI Kit (full sheet)</strong></summary>
@@ -85,21 +124,19 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 ---
 
-## Target Audiences
+## Who It's For & Use Cases
 
-- **Primary — Young urban Indians (22–32):** Avoiding dense or intimidating notices (health insurance rejections, credit card penalty fees, rent deposit deductions, telecom bills, RWA circulars) — want a calm bounded verdict, micro-step checklist, and ready written reply in 15 seconds.
-- **Secondary — Tier-2/3 families & parents (45–65+):** Reached via 1-click **Share with parents** (no login or new app needed). Receives a WhatsApp-ready colloquial explanation (`Mayura`) plus a calm **20-second voice note** (latest TTS model) structured as *what it is → pay/wait reassurance → next step*.
-
-## Real-World Use Cases
+- **Young urban Indians (22–32):** Facing dense notices they keep putting off. Niptara turns an unopened PDF into a calibrated stamp (`Dispute this · 88%`), cited facts with hairline pen-underlined source quotes, a live-synced checklist, and `Polite` / `Firm` / `WhatsApp` drafts ending in **`Settled`**.
+- **Parents & elders (45–65+):** Reached via 1-click **Share with parents** (no login or app install). Delivers a colloquial WhatsApp message + 20-second voice note structured as *what it is → pay/wait reassurance → next step*, plus voice Q&A.
 
 | Use Case | What happens in Niptara |
 |---|---|
-| **Family WhatsApp Group ("Beta, dekh ke bata")** | A parent or elder drops a blurry bill or notice photo in the family group. You run it through Niptara, copy the plain-language **WhatsApp summary**, download the **20s voice note MP3**, and drop both straight back into the group — no app install, no squinting at English jargon. |
-| **Health Insurance Claim Rejection** | Flags waiting-period / non-disclosure disputes under IRDAI's 5-year (60-month) moratorium rule, marks the exact declined clause with a clean hairline rule & pen underline, and drafts a written Grievance Officer appeal (`Grievance Officer → Bima Bharosa → Insurance Ombudsman`). |
-| **Credit Card Penalty / Late Fee Notice** | Catches late fees caused by failed auto-debit or bank-end errors under RBI rules and drafts a fee-waiver email (`Nodal Officer → Principal Nodal Officer → RBI Ombudsman`). |
-| **Rent Deposit Deduction Breakdown** | Separates normal wear-and-tear from valid deductions, drafts a firm itemized-bill request before you accept a reduced refund, and tracks your move-out checklist. |
-| **Routine Paid / Monthly Bills (e.g. Airtel Black)** | `Sarvam Prism` tags it **`FYI only`** — **hides the Reply box automatically** and shows a calm *"All clear — nothing to send"* closure card with key dates, amount paid, and clean per-page text. |
-| **Hindi / Regional RWA & Society Circulars** | Parses Devanagari or regional-script PDFs/photos, confirms whether action is required, and translates key dates and rules into everyday language with optional audio. |
+| **Family WhatsApp ("Beta, dekh ke bata")** | Drop a blurry forwarded notice photo → copy the plain-language summary + 20s MP3 straight back into the group. |
+| **Health insurance claim denial** | Flags waiting-period disputes under IRDAI's 5-year (60-month) moratorium rule and drafts the escalation (`Grievance Officer → Bima Bharosa → Insurance Ombudsman`). |
+| **Credit card penalty / late fee** | Catches fees caused by failed auto-debit or bank errors under RBI rules (`Nodal Officer → Principal Nodal Officer → RBI Ombudsman`). |
+| **Rent deposit deduction** | Separates normal wear-and-tear from valid charges and drafts an itemized-bill request. |
+| **Routine paid bills (e.g. Airtel Black)** | `Sarvam Prism` tags it **`FYI only`**, hides Reply, and renders an *"All clear — nothing to send"* closure card. |
+| **Hindi / regional RWA circulars** | Reads Devanagari and regional scripts, confirms if action is needed, and explains dates/amounts in everyday speech. |
 
 ---
 
@@ -107,7 +144,7 @@ People avoid intimidating or multilingual paperwork — health insurance rejecti
 
 *Interactive version: [niptara_positioning_map.html](./niptara_positioning_map.html)*
 
-### 1. Audience × Closure
+### Audience × Closure
 
 ```mermaid
 quadrantChart
@@ -127,7 +164,7 @@ quadrantChart
     "Enterprise Notice CLMs": [0.84, 0.11]
 ```
 
-### 2. India × Domain Depth
+### India × Domain Depth
 
 ```mermaid
 quadrantChart
@@ -149,55 +186,37 @@ quadrantChart
 
 ---
 
-## Sarvam AI Pipeline (6 Products)
+## Benchmarks & Engineering Notes
 
-| Stage | Sarvam Product | Endpoint | Notes |
-|---|---|---|---|
-| **1. Parse** | **Document AI Parse** | `POST /doc-ai/v1/job/parse` | Uses `output_format: "md"` (fast PDF/image OCR to markdown) |
-| **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
-| **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Plain-language verdict, escalation ladder, checklist, replies & `parents_en` script |
-| **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
-| **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, SHA-256 cached |
-| **6. Voice Q&A** | **Saaras** (`saaras:v3`) | `POST /speech-to-text` | Lets parents ask a spoken follow-up question in any of 10 languages, answered by `105B` |
+Live checks run against `https://niptara.vercel.app`:
 
-**Why Sarvam and not one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. Splitting the job lets **Document AI** handle scanned layouts, **Prism** return calibrated probabilities we can threshold (so routine/paid bills automatically hide Reply), **105B** apply IRDAI/RBI/deposit norms, **Mayura + latest TTS model** speak to parents in everyday speech across **10 Indian languages**, and **Saaras** transcribe spoken follow-up questions cleanly.
-
----
-
-## What We Measured
-
-Live checks against `https://niptara.vercel.app`:
-
-| Check | Result |
+| Check | Measured Result |
 |---|---|
-| `Mayura` translation (10 Indic languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
-| Latest TTS model voice note (`hi`, `ta`, `ml`, `gu`, `pa`, `od`) | **6/6 verified `200 OK`**, `~2.7s` cold MP3 · **`428ms` cached** (6× faster, 0 credits) |
-| `Saaras` v3 voice Q&A (`POST /api/parents/ask`) | Verified live on Hindi audio → crisp transcription + grounded `105B` reply in 1–2 sentences |
-| Scam & reply fact-check (plain code) | Catches **5/5** synthetic scam flags + verifies rupee amounts & policy/claim IDs with 0 extra credits |
+| `Mayura` translation (`10` languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallel `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
+| Latest TTS model (`hi`, `ta`, `ml`, `gu`, `pa`, `od`) | **6/6 verified `200 OK`** · `~2.7s` cold MP3 · **`428ms` cached** (6× faster, 0 credits) |
+| `Saaras` v3 voice Q&A (`POST /api/parents/ask`) | **`~2.1s`** total on live Hindi audio (**`~0.52s`** STT + **`~1.60s`** grounded `105B` reply) |
+| Plain-code guardrails (scam + fact-check) | **5/5** synthetic scam flags caught + rupee amounts & ref IDs verified (`0` extra credits) |
 | 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
-| Bad-file guardrails (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe under Vercel's `4.5 MB` body cap) |
-| Corrupt/spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)** with 0 credits burned *(down from `12s` bogus `200 OK`)* |
+| Bad-file checks (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe inside Vercel's `4.5 MB` body cap) |
+| Spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)**, 0 credits burned *(down from `12s` bogus `200 OK`)* |
 | Real 5-page Airtel Black PDF | Decoded end-to-end live with clean per-page text & smart reply hiding |
 
 ### Live API Integration Findings
-- **`sarvam-prism`:** `score` expects `criteria` as an **array**, and `choice` expects `criteria` as a **dictionary `{key: description}`** (not `options`).
-- **`sarvam-105b`:** Emits ~2,000–2,500 `reasoning_tokens` on structured JSON extraction; `max_tokens` is set to `6144` with an automatic `8192` retry (and `3072` for short `Saaras` voice Q&A replies — `300` starved `content`). (`reasoning_effort: "low"` did not lower reasoning token usage.)
-- **`saaras:v3`:** Browser `MediaRecorder` emits `audio/webm;codecs=opus`, which returns `400 Invalid file type`. Stripping `;codecs=...` to clean `audio/webm` (and mapping `audio/m4a` → `audio/mp4`) returned `200 OK` in **`~0.52s`**.
+
+- **`sarvam-prism`:** `score` takes `criteria` as an **array**; `choice` takes `criteria` as a **dictionary `{key: description}`** (not `options`).
+- **`sarvam-105b`:** Uses ~2,000–2,500 `reasoning_tokens` on structured JSON extraction. `max_tokens` is set to `6144` with an `8192` retry (and `3072` for short voice Q&A replies — `300` starved `content`). `reasoning_effort: "low"` did not cut reasoning tokens.
+- **`saaras:v3`:** Browser `MediaRecorder` emits `audio/webm;codecs=opus`, causing `400 Invalid file type`. Stripping `;codecs=...` to clean `audio/webm` (and mapping `audio/m4a` → `audio/mp4`) returns `200 OK` in **`~0.52s`**.
 - **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
-- **Latest TTS model:** Powers the **20-second parent-friendly voice note** inside *Share with parents*. REST endpoint is capped at 500 chars with longer timeout headroom (`timeout=90`); we write native Indic scripts, pass `speaker` + `language_code`, and cache generated MP3s by `(doc_id, language_code, text_hash)`.
+- **Latest TTS model:** Capped at 500 chars with longer timeout headroom (`timeout=90`); MP3s are SHA-256 cached by `(doc_id, language_code, text_hash)`.
 
 ---
 
-## Design System & Craft
+## Design System & Motion
 
-- **Palette:** Crisp Neutral + **Deep Pine (`#1B4332`)** across every primary CTA, focus ring, and active state.
-  - Desk `#F8FAFC` · Surface `#FFFFFF` · Tray `#F1F5F9` · Hairline `#E2E8F0`
-  - Ink `#0F172A` · Muted `#475569` · Subtle `#526074`
-  - Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`
-- **Typography:** `Newsreader` editorial serif headlines + `Inter` UI + `IBM Plex Mono` numbers/citations + `Noto Sans Devanagari` *(other Indic scripts — Tamil, Telugu, Kannada, Bengali, Malayalam, Gujarati, Gurmukhi, Oriya — load lazily when opening Share with parents)*.
-- **Motion (0 KB WASM):** Rive-authored `scene.rml` artboards (**Thappa** 4 moods + **`doc_scan`** sequential OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
-- **Radius & spacing:** Strict even scale (`4 / 8 / 12 / 16 / full`), single-viewport desktop framing (`0` page scroll).
-- **Mascot — Thappa:** Hand-authored pure geometric vector SVG rubber-stamp mascot (`idle`, `scanning`, `error`, `settled`) — **zero genAI**.
+- **Color & typography:** Crisp Neutral (`#F8FAFC` desk, `#FFFFFF` surface, `#F1F5F9` tray, `#E2E8F0` hairline) + **Deep Pine (`#1B4332`)** primary actions, `Newsreader` serif headlines, `Inter` UI, `IBM Plex Mono` numbers/citations, and `Noto Sans Devanagari` *(other Indic fonts lazy-load inside Share with parents)*. Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`.
+- **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified **`≥ 5.19:1`** (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and `focus-visible` outlines.
+- **Rive-authored motion (`0 KB` WASM):** `scene.rml` artboards (**Thappa** 4 moods + **`doc_scan`** OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
+- **Mascot — Thappa:** Pure hand-authored vector SVG rubber stamp — **zero genAI**.
 
 | Idle | Scanning | Error | Settled |
 |:---:|:---:|:---:|:---:|
@@ -209,44 +228,41 @@ Live checks against `https://niptara.vercel.app`:
   <sub>Rendered with Rive CLI + ffmpeg · <a href="./assets/thappa-showcase.mp4">Download 1080×1080 MP4</a></sub>
 </p>
 
-- **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified `≥ 5.19:1` (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and unified Deep Pine `focus-visible` outlines.
-- **Lightweight bundle:** `73.49 KB` JS gzipped · `9.75 KB` CSS gzipped · `1.6 KB` SVG favicon · `0 KB` WASM.
-
 ---
 
-## What It Can't Do Yet
+## Known Limits
 
-- **4 MB / 5-page limit:** Kept intentionally tight for Vercel's `4.5 MB` serverless payload cap and credit budget (phone photos are auto-compressed in-browser first).
+- **4 MB / 5-page cap:** Keeps uploads safely under Vercel's `4.5 MB` serverless payload ceiling and protects API credits (phone photos are auto-compressed in-browser first).
 - **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisy OCR.
-- **Not legal or financial advice:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not counsel.
-- **Early real-world testing:** Tested on real telecom bills and curated fixtures — needs a broader cohort of Indian households and parents across all 10 languages.
+- **Informational guide only:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not legal or financial advice.
+- **Early real-world testing:** Verified on real telecom bills and curated fixtures — needs a broader cohort of households across all 10 languages.
 
 ---
 
-## Tech Stack
+## Tech Stack & Project Structure
 
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
-- **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper for Vercel)
+- **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1) — UI Kit, UX Flow, 5-Step Pipeline, Desktop & Mobile screens (including S3 Scam/Fact-Check & S4b Ask by Voice)
-
----
-
-## Project Structure
+- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)
 
 ```text
-├── api/                  # Vercel serverless FastAPI entrypoint & requirements
+├── api/                          # Vercel serverless FastAPI entrypoint & requirements
 ├── assets/
-│   ├── screens/          # Desktop & mobile UI screen previews
-│   ├── thappa/           # Hand-crafted vector SVG mascot states (static + animated)
-│   └── thappa-rive/      # Rive CLI source (scene.rml) with cubic-eased keyframes
-├── backend/              # FastAPI app, Sarvam API client & zero-credit demo fixtures
-├── frontend/             # Vite + React + TypeScript + Tailwind v4 app
-├── project_plan_track05.md
-├── research_niptara.md
-├── ux_flow_niptara.md
-├── ux_writing_niptara.md
-└── mobbin_research_niptara.md
+│   ├── screens/                  # Desktop & mobile UI screen previews
+│   ├── thappa/                   # Hand-authored vector SVG mascot states
+│   ├── thappa-rive/              # Rive CLI source (scene.rml) — Thappa + doc_scan
+│   ├── niptara-demo.mp4          # 78s talking-Thappa demo video (EN + HI)
+│   └── thappa-showcase.gif       # 4-state Thappa Rive showcase
+├── backend/                      # FastAPI app, Sarvam API client & 4 zero-credit fixtures
+├── frontend/                     # Vite + React + TypeScript + Tailwind v4 app
+├── sample_docs/                  # Synthetic sample PDF for local upload testing
+├── niptara_positioning_map.html  # Interactive positioning quadrants
+├── project_plan_track05.md       # Spec & API credit budget
+├── research_niptara.md           # Behavioral & market research
+├── ux_flow_niptara.md            # Screen & error-recovery flow
+├── ux_writing_niptara.md         # Tone & microcopy rules
+└── mobbin_research_niptara.md    # UI reference study
 ```
 
 ---
@@ -263,13 +279,13 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 
-# 3. Run Vite frontend (in a second terminal)
+# 3. Run Vite frontend (second terminal)
 cd frontend
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. Demo samples work with **zero API credits**; real PDF/image uploads, `Mayura` translation, and voice note audio (latest TTS model) use `SARVAM_API_KEY`.
+Open `http://localhost:5173`. The **4 built-in samples** work with **zero API credits**; real PDF/image uploads, `Mayura` translation, voice notes (latest TTS model), and `Saaras` voice Q&A require `SARVAM_API_KEY`.
 
 ---
 
@@ -280,6 +296,7 @@ Open `http://localhost:5173`. Demo samples work with **zero API credits**; real 
 - [UX Flow](./ux_flow_niptara.md)
 - [UX Writing & Microcopy](./ux_writing_niptara.md)
 - [Mobbin UI References](./mobbin_research_niptara.md)
+- [Interactive Positioning Map](./niptara_positioning_map.html)
 - [Hackathon Notes](./sarvam_year_end_hackathon.md)
 
 ---
