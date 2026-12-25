@@ -8,15 +8,15 @@
 Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in ~15 seconds.
 
 **Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
-**Demo:** [78s video (EN + HI)](./assets/niptara-demo.mp4) · **Design:** [Paper · App Screens](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1)  
+**Demo:** [6m 07s walkthrough on YouTube](https://youtu.be/9mEg8STl2PU) · **Design:** Paper (`Sarvam Hackathon`)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/Ashutos1997/Sarvam-Hackathon/main/assets/niptara-demo.mp4">
-    <img src="./assets/niptara-demo-poster.jpg" alt="Watch the 78s Niptara demo — Thappa narrated with Sarvam TTS (English + live Hindi voice note)" width="100%" />
+  <a href="https://youtu.be/9mEg8STl2PU">
+    <img src="./assets/niptara-youtube-thumbnail.png" alt="Watch the 6m 07s Niptara walkthrough on YouTube — Thappa narrated with Sarvam TTS (English + live Hindi voice note & Q&A)" width="100%" />
   </a>
   <br />
-  <sub>Click to watch the <strong>78s demo with sound</strong> — Thappa talks using Sarvam's latest TTS model + plays a live Hindi parent voice note.</sub>
+  <sub>Click to watch the <strong>6m 07s walkthrough on YouTube</strong> — research, UX flow, live demo, live Hindi voice note &amp; Q&amp;A, benchmarks, and honest limits.</sub>
 </p>
 
 <p align="center">
@@ -252,7 +252,7 @@ Live checks run against `https://niptara.vercel.app`:
 - **Frontend:** Vite + React + TypeScript + Tailwind CSS v4 + `@phosphor-icons/react` (`frontend/`)
 - **Backend:** Python FastAPI + `httpx` + `pypdf` (`backend/` + `api/index.py` serverless wrapper)
 - **Hosting:** Vercel (auto-deploys from `main`, `SARVAM_API_KEY` stored as a Production Secret)
-- **Design Source:** [Paper (`Sarvam Hackathon`)](https://app.paper.design/file/01MAPRAD56HZ3V4GG7W73TAV2T/Pa1) — organized into `App Screens`, `States & Flows`, `Design System`, and `Video Explorations`
+- **Design Source:** Paper (`Sarvam Hackathon`) — organized into `App Screens`, `States & Flows`, `Design System`, and `Video Explorations`
 
 ```text
 ├── api/                          # Vercel serverless FastAPI entrypoint & requirements
@@ -260,7 +260,8 @@ Live checks run against `https://niptara.vercel.app`:
 │   ├── screens/                  # Desktop & mobile UI screen previews
 │   ├── thappa/                   # Hand-authored vector SVG mascot states
 │   ├── thappa-rive/              # Rive CLI source (scene.rml) — Thappa, thappa_loop & doc_scan
-│   ├── niptara-demo.mp4          # 78s talking-Thappa demo video (EN + HI)
+│   ├── niptara-youtube-thumbnail.png # 1280×720 YouTube thumbnail for 6m 07s walkthrough
+│   ├── niptara-demo.mp4              # Earlier 78s talking-Thappa clip (EN + HI)
 │   ├── thappa-loop.gif           # Seamless 8s 4-state looping Rive animation (+ .mp4)
 │   └── thappa-showcase.gif       # 4-state Thappa Rive showcase grid
 ├── backend/                      # FastAPI app, Sarvam API client & 4 zero-credit fixtures
