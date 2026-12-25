@@ -13,6 +13,7 @@ import {
   Microphone,
   Pause,
   Play,
+  ShareNetwork,
   WarningCircle,
   WhatsappLogo,
   X,
@@ -32,6 +33,67 @@ function loadExtraIndicFonts() {
   link.rel = 'stylesheet';
   link.href = EXTRA_INDIC_FONTS_HREF;
   document.head.appendChild(link);
+}
+
+/** Resize oversized phone photos (>2000px) to keep mobile uploads fast & light. */
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (!file.type.startsWith('image/')) return file;
+  if (file.size < 900 * 1024) return file;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxDim = 2000;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      if (scale === 1 && file.size < 2 * 1024 * 1024) {
+        resolve(file);
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || blob.size >= file.size) {
+            resolve(file);
+            return;
+          }
+          resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+        },
+        'image/jpeg',
+        0.85,
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
+function renderHighlightedText(text: string, query?: string) {
+  const q = (query || '').trim();
+  if (q.length < 8) return text;
+  const lower = text.toLowerCase();
+  const idx = lower.indexOf(q.toLowerCase());
+  if (idx === -1) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className="rounded-[4px] bg-[#FEF3C7] px-1 py-0.5 text-[#0F172A]">
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
 }
 
 function SampleIcon({ id }: { id: string }) {
@@ -148,7 +210,11 @@ export default function App() {
     setReplyTone('firm');
     setSourceTab('original');
     setMobileTab('verdict');
-    setCurrentPage(1);
+    const pages = record.verdict.pages || [];
+    const hl = (record.verdict.highlight_text || '').trim().toLowerCase();
+    const matchedIdx =
+      hl.length >= 8 ? pages.findIndex((p) => p.toLowerCase().includes(hl)) : -1;
+    setCurrentPage(matchedIdx >= 0 ? matchedIdx + 1 : 1);
     setEscalationOpen(false);
     setShowReplyOnFyi(false);
     setHighlightActive(true);
@@ -210,8 +276,9 @@ export default function App() {
     const t2 = setTimeout(() => setScanStep(2), 4800);
 
     try {
+      const compressed = await Promise.all(files.map(compressImageIfNeeded));
       const form = new FormData();
-      files.forEach((f) => form.append('files', f));
+      compressed.forEach((f) => form.append('files', f));
       const res = await fetch('/api/analyze', { method: 'POST', body: form });
       clearTimeout(t1);
       clearTimeout(t2);
@@ -856,9 +923,12 @@ export default function App() {
                   </>
                 ) : (
                   <pre className="whitespace-pre-wrap break-words font-mono-num text-[12px] leading-[20px] text-[var(--color-ink)]">
-                    {(doc.verdict.pages && doc.verdict.pages.length > 0
-                      ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
-                      : doc.verdict.extracted_markdown)}
+                    {renderHighlightedText(
+                      doc.verdict.pages && doc.verdict.pages.length > 0
+                        ? doc.verdict.pages[Math.min(currentPage - 1, doc.verdict.pages.length - 1)]
+                        : doc.verdict.extracted_markdown,
+                      highlightActive ? doc.verdict.highlight_text : undefined,
+                    )}
                   </pre>
                 )}
               </div>
@@ -1414,6 +1484,33 @@ export default function App() {
                   <span className="sm:hidden">Download MP3</span>
                   <span className="hidden sm:inline">MP3</span>
                 </a>
+              )}
+              {typeof navigator !== 'undefined' && 'share' in navigator && effectiveParentsData && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const text = `*${effectiveParentsData.status_pill}*\n\n${effectiveParentsData.what_it_is}\n\n${effectiveParentsData.next_steps
+                      .map((s, i) => `${i + 1}. ${s}`)
+                      .join('\n')}`;
+                    try {
+                      if (audioUrl) {
+                        const blob = await fetch(audioUrl).then((r) => r.blob());
+                        const file = new File([blob], `niptara-${lang}.mp3`, { type: 'audio/mpeg' });
+                        if (navigator.canShare?.({ files: [file] })) {
+                          await navigator.share({ title: 'Niptara summary', text, files: [file] });
+                          return;
+                        }
+                      }
+                      await navigator.share({ title: 'Niptara summary', text });
+                    } catch {
+                      /* user cancelled share sheet */
+                    }
+                  }}
+                  className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[8px] border border-[var(--color-line)] bg-[var(--color-tray)] px-4 py-[11px] text-[14px] font-medium text-[var(--color-ink)] hover:bg-[#E2E8F0] sm:w-fit"
+                >
+                  <ShareNetwork size={15} />
+                  <span>Share</span>
+                </button>
               )}
             </div>
           </div>

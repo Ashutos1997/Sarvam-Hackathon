@@ -6,8 +6,8 @@
 
 ## 1. Performance & Reliability
 
-- [ ] **Client-side image compression before upload:** Resize raw phone photos (`>2000px` wide) in-browser before `POST /api/analyze` so mobile uploads stay fast on 4G/5G and well below the 10 MB limit.
-- [ ] **Server-side caching for `Mayura` & TTS audio:** Cache translations and generated MP3s per `(doc_id, language, checklist_state)` so reopening **Share with parents** or replaying audio costs **0 extra credits** and returns instantly.
+- [x] **Client-side image compression before upload:** Resize raw phone photos (`>2000px` wide) in-browser before `POST /api/analyze` so mobile uploads stay fast on 4G/5G and well below the 10 MB limit.
+- [x] **Server-side caching for `Mayura` & TTS audio:** Cache translations and generated MP3s per `(doc_id, language, text_hash)` so reopening **Share with parents** or replaying audio costs **0 extra credits** and returns instantly.
 - [ ] **Faster S2 feedback & real stage status:** Replace timed `2.2s / 4.8s` stepper transitions with real backend phase updates (or SSE/polling) so users never see `"Reading text and tables"` stuck after it already finished.
 - [ ] **Dynamic `Sarvam Prism` prompt tuning for bills:** Verify how `FYI ONLY` vs `ACTION NEEDED` behaves on unpaid vs paid telecom/electricity/card bills so an *unpaid* bill always surfaces a due-date action card rather than hiding Reply.
 - [ ] **Clean up unused `SampleCard` import/component** in `frontend/src/components/UI.tsx` if no longer referenced on S1, trimming a few extra bytes from the JS bundle.
@@ -33,15 +33,15 @@
   - 6-page PDF (`10101020960850_Dec2026.pdf`) → S1 inline guardrail (`Too many pages`)
   - File `>10 MB` → S1 inline guardrail (`File is too large`)
   - Unsupported file type → S1 inline guardrail
-- [ ] **Live multi-page PDF keyword search / highlight:** On uploaded PDFs (`source_header` absent), highlight `doc.verdict.highlight_text` inside the clean extracted text of the matching page (and auto-jump to that page!).
+- [x] **Live multi-page PDF keyword search / highlight:** On uploaded PDFs (`source_header` absent), highlight `doc.verdict.highlight_text` inside the clean extracted text of the matching page (and auto-jump to that page!).
 - [ ] **Verify S4 voice note sync when toggling checkboxes:** Check 1 step, open **Share with parents**, play audio, confirm spoken script reflects progress cleanly.
-- [ ] **Clearer `"Download MP3"` label + WhatsApp share helper:** Add native Web Share API (`navigator.share`) on mobile so users can share the MP3 + summary directly to a WhatsApp family group in one tap (fallback to `Copy for WhatsApp` + `Download MP3`).
+- [x] **Clearer `"Download MP3"` label + WhatsApp share helper:** Add native Web Share API (`navigator.share`) on mobile so users can share the MP3 + summary directly to a WhatsApp family group in one tap (fallback to `Copy for WhatsApp` + `Download MP3`).
 - [ ] **Check Devanagari & regional script expansion on S3/S4:** Ensure Tamil/Telugu/Bengali/Kannada translations never overflow or clip on `390px` mobile.
 
 ---
 
 ## 4. Hackathon Submission & Day 2 Checklist
 
-- [ ] Log **Day 2 commit** (keep the 5-day streak!).
+- [x] Log **Day 2 commit** (keep the 5-day streak!).
 - [ ] Post **Social Post #1** (`@SarvamAI` `@SarvamForDevs` `#SarvamYearEndHackathon`) with the **Family WhatsApp Group *"Beta, dekh ke bata"* → 20s MP3** story + live link.
 - [ ] Start scripting the **60–90s demo video** (Insurance claim rejection OR real 5-page Airtel bill → FYI smart hide → Share with parents MP3).

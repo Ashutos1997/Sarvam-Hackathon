@@ -216,7 +216,8 @@ class AudioRequest(BaseModel):
 
 @app.post("/api/parents/audio")
 async def parents_audio(req: AudioRequest) -> dict[str, Any]:
-    cache_key = (req.doc_id, req.language_code)
+    text_hash = hashlib.sha256(req.text.encode("utf-8")).hexdigest()[:10]
+    cache_key = (req.doc_id, req.language_code, text_hash)
     if cache_key in _audio_cache:
         return {**_audio_cache[cache_key], "cached": True}
 
