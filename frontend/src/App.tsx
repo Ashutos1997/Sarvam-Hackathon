@@ -184,6 +184,13 @@ export default function App() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [voiceAnswer, setVoiceAnswer] = useState<{ transcript: string; answer: string } | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceChunksRef = useRef<Blob[]>([]);
+  const voiceTimerRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [localPreviews, setLocalPreviews] = useState<{ url: string; type: string; name: string }[]>([]);
@@ -468,6 +475,8 @@ export default function App() {
     setAudioUrl(null);
     setAudioPlaying(false);
     setAudioProgress(0);
+    setVoiceError(null);
+    setVoiceAnswer(null);
 
     if (targetLang === 'hi-IN' && doc.verdict.parents_hi) {
       setParentsData(doc.verdict.parents_hi);
@@ -1945,6 +1954,125 @@ export default function App() {
                 }}
               />
             )}
+
+            {/* Ask a follow-up question by voice (Saaras v3 STT + 105B answer, Desktop + Mobile) */}
+            <div className="flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-[#F8FAFC] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">
+                    <span className="hidden sm:inline">Have a question about this paper?</span>
+                    <span className="sm:hidden">Have a question?</span>
+                  </span>
+                  <span className="text-[11px] text-[var(--color-ink-subtle)]">
+                    <span className="hidden sm:inline">Speak in any of 10 languages · Powered by Saaras</span>
+                    <span className="sm:hidden">Speak aloud · Saaras</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={voiceBusy}
+                  onClick={async () => {
+                    if (voiceRecording && mediaRecorderRef.current) {
+                      if (voiceTimerRef.current) {
+                        window.clearTimeout(voiceTimerRef.current);
+                        voiceTimerRef.current = null;
+                      }
+                      mediaRecorderRef.current.stop();
+                      setVoiceRecording(false);
+                      return;
+                    }
+                    setVoiceError(null);
+                    setVoiceAnswer(null);
+                    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+                      setVoiceError('Microphone recording is not supported on this browser.');
+                      return;
+                    }
+                    try {
+                      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                      const recorder = new MediaRecorder(stream);
+                      voiceChunksRef.current = [];
+                      recorder.ondataavailable = (ev) => {
+                        if (ev.data.size > 0) voiceChunksRef.current.push(ev.data);
+                      };
+                      recorder.onstop = async () => {
+                        stream.getTracks().forEach((t) => t.stop());
+                        const blob = new Blob(voiceChunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+                        if (blob.size < 400) {
+                          setVoiceError('Recording was too short. Try speaking for 2–3 seconds.');
+                          return;
+                        }
+                        setVoiceBusy(true);
+                        try {
+                          const fd = new FormData();
+                          const ext = (recorder.mimeType || '').includes('mp4') ? 'm4a' : 'webm';
+                          fd.append('audio', blob, `question.${ext}`);
+                          fd.append('language_code', lang);
+                          const ctx = [
+                            doc.verdict.headline,
+                            doc.verdict.due,
+                            doc.verdict.extracted_markdown.slice(0, 1800),
+                          ]
+                            .filter(Boolean)
+                            .join('\n');
+                          fd.append('doc_context', ctx);
+                          const res = await fetch('/api/parents/ask', { method: 'POST', body: fd });
+                          const data = await res.json().catch(() => null);
+                          if (!res.ok || !data) {
+                            const msg = data?.detail?.body || 'Could not process voice question right now.';
+                            setVoiceError(msg);
+                          } else {
+                            setVoiceAnswer({ transcript: data.transcript, answer: data.answer });
+                          }
+                        } catch {
+                          setVoiceError('Network error while checking your question. Try again.');
+                        } finally {
+                          setVoiceBusy(false);
+                        }
+                      };
+                      mediaRecorderRef.current = recorder;
+                      recorder.start();
+                      setVoiceRecording(true);
+                      voiceTimerRef.current = window.setTimeout(() => {
+                        if (recorder.state === 'recording') {
+                          recorder.stop();
+                          setVoiceRecording(false);
+                        }
+                      }, 15000);
+                    } catch {
+                      setVoiceError('Allow microphone access to ask a question by voice.');
+                    }
+                  }}
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-all active:scale-[0.97] disabled:opacity-60 ${
+                    voiceRecording
+                      ? 'animate-pulse border-[#FCA5A5] bg-[#FEF2F2] text-[#991B1B]'
+                      : 'border-[var(--color-line-strong)] bg-white text-[var(--color-brand)] hover:border-[var(--color-brand)]'
+                  }`}
+                >
+                  <Microphone size={13} weight="bold" />
+                  <span>
+                    {voiceBusy ? 'Thinking…' : voiceRecording ? 'Stop' : (
+                      <>
+                        <span className="hidden sm:inline">Ask by voice</span>
+                        <span className="sm:hidden">Ask</span>
+                      </>
+                    )}
+                  </span>
+                </button>
+              </div>
+              {voiceError && (
+                <span className="text-[11.5px] text-[#991B1B]">{voiceError}</span>
+              )}
+              {voiceAnswer && (
+                <div className="flex flex-col gap-1 border-t border-[var(--color-line)] pt-2">
+                  <span className="font-indic text-[11.5px] text-[var(--color-ink-subtle)]">
+                    “{voiceAnswer.transcript}”
+                  </span>
+                  <span className="font-indic text-[13px] leading-[19px] text-[var(--color-ink)]">
+                    {voiceAnswer.answer}
+                  </span>
+                </div>
+              )}
+            </div>
 
             <div className="flex flex-col gap-2.5 sm:flex-row">
               <Button

@@ -330,3 +330,52 @@ async def synthesize_bulbul_v4_pro(text: str, language_code: str = "hi-IN") -> d
             "speaker": cfg["speaker"],
             "model": "bulbul:v4-pro",
         }
+
+
+async def transcribe_saaras(
+    audio_bytes: bytes,
+    filename: str = "question.webm",
+    content_type: str = "audio/webm",
+    language_code: str = "hi-IN",
+) -> str:
+    """Transcribe a short spoken parent question using Sarvam Saaras v3."""
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/speech-to-text",
+            headers=_headers(),
+            files={"file": (filename, audio_bytes, content_type)},
+            data={
+                "model": "saaras:v3",
+                "language_code": language_code,
+            },
+        )
+        r.raise_for_status()
+        return (r.json().get("transcript") or "").strip()
+
+
+async def answer_followup_105b(question: str, doc_context: str, language_code: str = "hi-IN") -> str:
+    """Return a calm, concise 1-2 sentence answer grounded strictly in the document."""
+    cfg = LANG_CONFIG.get(language_code, LANG_CONFIG["hi-IN"])
+    lang_label = cfg.get("name", "Hindi")
+    prompt = (
+        f"You are Niptara, a calm paperwork assistant helping a family understand a notice.\n"
+        f"Answer the user's question in 1-2 short plain sentences strictly based on the notice context below.\n"
+        f"If the notice does not state the answer, say so calmly.\n"
+        f"Reply in the same language as the selected language ({lang_label}, code {language_code}).\n\n"
+        f"Notice summary/context:\n{doc_context[:2400]}\n\n"
+        f"User question: {question.strip()}"
+    )
+    async with httpx.AsyncClient(timeout=35.0) as client:
+        r = await client.post(
+            f"{BASE_URL}/v2/chat/completions",
+            headers={**_headers(), "Content-Type": "application/json"},
+            json={
+                "model": "sarvam-105b",
+                "temperature": 0.2,
+                "max_tokens": 3072,
+                "messages": [{"role": "user", "content": prompt}],
+            },
+        )
+        r.raise_for_status()
+        content = r.json().get("choices", [{}])[0].get("message", {}).get("content") or ""
+        return content.strip()

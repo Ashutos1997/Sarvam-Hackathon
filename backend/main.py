@@ -9,7 +9,7 @@ import time
 from collections import defaultdict
 from typing import Any
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -18,9 +18,11 @@ from pypdf import PdfReader
 from fixtures import SAMPLE_MAP, SAMPLES
 from sarvam_client import (
     LANG_CONFIG,
+    answer_followup_105b,
     decode_with_105b,
     parse_document_ai,
     synthesize_bulbul_v4_pro,
+    transcribe_saaras,
     translate_mayura,
     triage_with_prism,
 )
@@ -453,3 +455,43 @@ async def parents_audio(req: AudioRequest) -> dict[str, Any]:
         )
     _audio_cache[cache_key] = res
     return {**res, "cached": False}
+
+
+@app.post("/api/parents/ask")
+async def parents_ask(
+    audio: UploadFile = File(...),
+    language_code: str = Form("hi-IN"),
+    doc_context: str = Form(""),
+) -> dict[str, Any]:
+    """Accept a short spoken question, transcribe with Saaras v3, and answer calmly with 105B."""
+    if language_code not in LANG_CONFIG:
+        language_code = "hi-IN"
+    raw = await audio.read()
+    if not raw:
+        raise HTTPException(status_code=400, detail={"code": "empty_audio", "title": "No audio recorded", "body": "Hold the mic and ask a short question."})
+    if len(raw) > MAX_FILE_BYTES:
+        raise HTTPException(status_code=413, detail={"code": "audio_too_large", "title": "Recording is too long", "body": "Keep voice questions under 15 seconds."})
+
+    try:
+        transcript = await transcribe_saaras(
+            raw,
+            filename=audio.filename or "question.webm",
+            content_type=audio.content_type or "audio/webm",
+            language_code=language_code,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=502, detail={"code": "stt_failed", "title": "Couldn't hear that clearly", "body": f"Please try speaking closer to the mic. ({e})"})
+
+    if not transcript:
+        raise HTTPException(status_code=422, detail={"code": "no_speech", "title": "Didn't catch any words", "body": "Tap Ask by voice and try a short question again."})
+
+    try:
+        answer = await answer_followup_105b(transcript, doc_context, language_code)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail={"code": "qa_failed", "title": "Couldn't answer right now", "body": f"Please try again in a moment. ({e})"})
+
+    return {
+        "transcript": transcript,
+        "answer": answer,
+        "language_code": language_code,
+    }

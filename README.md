@@ -150,6 +150,7 @@ quadrantChart
 | **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Plain-language verdict, escalation ladder, checklist, replies & `parents_en` script |
 | **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
 | **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | Native Indic MP3 audio, 500-char safe chunking, SHA-256 cached |
+| **6. Voice Q&A** | **Saaras** (`saaras:v3`) | `POST /speech-to-text` | Lets parents ask a spoken follow-up question in any of 10 languages, answered by `105B` |
 
 **Why Sarvam and not one big chatbot?** Real Indian paperwork mixes English legalese, Devanagari/regional notices, and colloquial family voice notes. Splitting the job lets **Document AI** handle scanned layouts, **Prism** return calibrated probabilities we can threshold (so routine/paid bills automatically hide Reply), **105B** apply IRDAI/RBI/deposit norms, and **Mayura + latest TTS model** speak to parents in everyday speech instead of stiff textbook translation.
 
@@ -162,7 +163,9 @@ Live checks against `https://niptara.vercel.app`:
 | Check | Result |
 |---|---|
 | `Mayura` translation (10 Indic languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallelized with `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
-| Latest TTS model voice note (`hi-IN`, `ta-IN`) | **2/2 `200 OK`**, `2.7s` cold (`~126–137 KB` MP3) · **`428ms` cached** (6× faster, 0 credits) |
+| Latest TTS model voice note (`hi`, `ta`, `ml`, `gu`, `pa`, `od`) | **6/6 verified `200 OK`**, `~2.7s` cold MP3 · **`428ms` cached** (6× faster, 0 credits) |
+| `Saaras` v3 voice Q&A (`POST /api/parents/ask`) | Verified live on Hindi audio → crisp transcription + grounded `105B` reply in 1–2 sentences |
+| Scam & reply fact-check (plain code) | Catches **5/5** synthetic scam flags + verifies rupee amounts & policy/claim IDs with 0 extra credits |
 | 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
 | Bad-file guardrails (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe under Vercel's `4.5 MB` body cap) |
 | Corrupt/spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)** with 0 credits burned *(down from `12s` bogus `200 OK`)* |
@@ -182,7 +185,8 @@ Live checks against `https://niptara.vercel.app`:
   - Desk `#F8FAFC` · Surface `#FFFFFF` · Tray `#F1F5F9` · Hairline `#E2E8F0`
   - Ink `#0F172A` · Muted `#475569` · Subtle `#526074`
   - Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`
-- **Typography:** `Newsreader` editorial serif headlines + `Inter` UI + `IBM Plex Mono` numbers/citations + `Noto Sans Devanagari` *(other Indic scripts load lazily when opening Share with parents)*.
+- **Typography:** `Newsreader` editorial serif headlines + `Inter` UI + `IBM Plex Mono` numbers/citations + `Noto Sans Devanagari` *(other Indic scripts — Tamil, Telugu, Kannada, Bengali, Malayalam, Gujarati, Gurmukhi, Oriya — load lazily when opening Share with parents)*.
+- **Motion (0 KB WASM):** Rive-authored `scene.rml` artboards (**Thappa** 4 moods + **`doc_scan`** sequential OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
 - **Radius & spacing:** Strict even scale (`4 / 8 / 12 / 16 / full`), single-viewport desktop framing (`0` page scroll).
 - **Mascot — Thappa:** Hand-authored pure geometric vector SVG rubber-stamp mascot (`idle`, `scanning`, `error`, `settled`) — **zero genAI**.
 
