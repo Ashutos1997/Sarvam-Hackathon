@@ -156,6 +156,16 @@ async def triage_with_prism(text: str) -> dict[str, Any]:
                 "type": "noul",
                 "instructions": "Does the document state a specific deadline or expiry date?",
             },
+            "not_a_notice": {
+                "type": "noul",
+                "instructions": (
+                    "Is this clearly NOT a practical administrative, financial, medical, legal, housing, "
+                    "work, or school document (for example, a comic strip, meme, resume/CV, fiction story, "
+                    "novel page, recipe, restaurant menu, or casual photo with no civic, billing, or notice purpose)? "
+                    "Answer yes ONLY if you are very confident it is unrelated to bills, notices, claims, receipts, "
+                    "agreements, circulars, or formal letters."
+                ),
+            },
             "urgency": {
                 "type": "score",
                 "instructions": "How urgently must the recipient act?",
@@ -206,6 +216,7 @@ async def triage_with_prism(text: str) -> dict[str, Any]:
             "action_required": answers.get("action_required", {}).get("noul", 0.5),
             "financial_risk": answers.get("financial_risk", {}).get("noul", 0.5),
             "hard_deadline": answers.get("hard_deadline", {}).get("noul", 0.5),
+            "not_a_notice": answers.get("not_a_notice", {}).get("noul", 0.0),
             "urgency": answers.get("urgency", {}).get("score", 2.0),
             "category": answers.get("category", {}).get("choice", "other"),
             "recommended_mode": answers.get("recommended_mode", {}).get("choice", "dispute_reply"),

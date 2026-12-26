@@ -1118,56 +1118,88 @@ export default function App() {
             >
               <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
             </div>
-            <div className="flex items-start justify-between">
-              <div className="flex h-[52px] w-[52px] items-center justify-center rounded-[12px] bg-[var(--color-dispute-bg)]">
-                <Thappa mood="error" size={42} />
-              </div>
-              <button
-                type="button"
-                aria-label="Close error dialog"
-                onClick={() => {
-                  setOverlayError(null);
-                  setScreen('landing');
-                }}
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
-              >
-                <X size={16} />
-              </button>
-            </div>
-            <div className="flex flex-col gap-2">
-              <h2 id="scan-error-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">{overlayError.title}</h2>
-              <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
-            </div>
-            <div className="flex flex-col gap-1 rounded-[12px] bg-[var(--color-dispute-bg)] px-4 py-3">
-              <span className="text-[12.5px] font-semibold text-[var(--color-dispute)]">Quick tips</span>
-              <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
-                Place the page on a flat surface · Avoid glare · Crop close to the text
-              </span>
-            </div>
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <Button
-                variant="primary"
-                fullWidth
-                onClick={() => {
-                  setOverlayError(null);
-                  setScreen('landing');
-                }}
-              >
-                Retake photo
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full shrink-0 whitespace-nowrap sm:w-fit"
-                onClick={() => {
-                  setOverlayError(null);
-                  setScreen('landing');
-                  fileInputRef.current?.click();
-                }}
-              >
-                <span className="sm:hidden">Upload PDF instead</span>
-                <span className="hidden sm:inline">Upload PDF</span>
-              </Button>
-            </div>
+            {(() => {
+              const isNotNotice = overlayError.code === 'not_a_notice';
+              return (
+                <>
+                  <div className="flex items-start justify-between">
+                    <div
+                      className={`flex h-[52px] w-[52px] items-center justify-center rounded-[12px] ${
+                        isNotNotice ? 'bg-[var(--color-action-bg)]' : 'bg-[var(--color-dispute-bg)]'
+                      }`}
+                    >
+                      <Thappa mood={isNotNotice ? 'idle' : 'error'} size={42} />
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="Close error dialog"
+                      onClick={() => {
+                        setOverlayError(null);
+                        setScreen('landing');
+                      }}
+                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <h2 id="scan-error-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
+                      {overlayError.title}
+                    </h2>
+                    <p className="text-[14px] leading-[22px] text-[var(--color-ink-muted)]">{overlayError.body}</p>
+                  </div>
+                  <div
+                    className={`flex flex-col gap-1 rounded-[12px] px-4 py-3 ${
+                      isNotNotice ? 'bg-[var(--color-action-bg)]' : 'bg-[var(--color-dispute-bg)]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[12.5px] font-semibold ${
+                        isNotNotice ? 'text-[var(--color-action)]' : 'text-[var(--color-dispute)]'
+                      }`}
+                    >
+                      {isNotNotice ? 'What works best' : 'Quick tips'}
+                    </span>
+                    <span className="text-[13px] leading-[20px] text-[var(--color-ink-muted)]">
+                      {isNotNotice
+                        ? 'Insurance claims · Card statements · Rent notices · Society circulars · Utility bills'
+                        : 'Place the page on a flat surface · Avoid glare · Crop close to the text'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <Button
+                      variant="primary"
+                      fullWidth
+                      onClick={() => {
+                        setOverlayError(null);
+                        setScreen('landing');
+                        if (isNotNotice) fileInputRef.current?.click();
+                      }}
+                    >
+                      {isNotNotice ? 'Upload another' : 'Retake photo'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full shrink-0 whitespace-nowrap sm:w-fit"
+                      onClick={() => {
+                        setOverlayError(null);
+                        setScreen('landing');
+                        if (!isNotNotice) fileInputRef.current?.click();
+                      }}
+                    >
+                      {isNotNotice ? (
+                        'Try a sample'
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Upload PDF instead</span>
+                          <span className="hidden sm:inline">Upload PDF</span>
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}

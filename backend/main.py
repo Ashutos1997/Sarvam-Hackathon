@@ -377,6 +377,25 @@ async def analyze_stream(request: Request, files: list[UploadFile] = File(...)) 
             yield _sse({"stage": "prism"})
             prism = await triage_with_prism(combined_md)
 
+            # High-confidence non-notice guard (saves a wasted 105B call while keeping weird real docs safe)
+            not_notice_score = prism.get("not_a_notice", 0.0)
+            fin_risk = prism.get("financial_risk", 0.0)
+            action_req = prism.get("action_required", 0.0)
+            if (not_notice_score >= 0.92 and fin_risk < 0.30) or (
+                not_notice_score >= 0.85 and fin_risk < 0.30 and action_req < 0.35
+            ):
+                yield _sse(
+                    {
+                        "stage": "error",
+                        "detail": {
+                            "code": "not_a_notice",
+                            "title": "This doesn't look like a notice or bill",
+                            "body": "Niptara works best on bills, bank or insurance letters, rent notices, and circulars.",
+                        },
+                    }
+                )
+                return
+
             yield _sse({"stage": "decode"})
             decoded = await decode_with_105b(combined_md, prism)
 
