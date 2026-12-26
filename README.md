@@ -37,7 +37,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 | Track | Sarvam AI Stack | Parent Languages | Footprint |
 |---|---|---|---|
-| **Track 05 · Stop Procrastinating** | **6 products:** Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3 | **10 Indian languages** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) | **`73.49 KB`** JS gz · **`9.75 KB`** CSS gz · **`0 KB`** WASM |
+| **Track 05 · Stop Procrastinating** | **6 products:** Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3 | **10 Indian languages** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) | **`78.74 KB`** JS gz · **`10.32 KB`** CSS gz · lazy Rive chunk |
 
 ### Try It in 15 Seconds (Zero Credits)
 
@@ -253,6 +253,11 @@ Tested 3 difficult public-domain photos live on `niptara.vercel.app` (all return
 - **Scam stamp clarity:** Docs with `>= 2` scam flags now stamp **`Scam alert · {pct}%`** (crimson `dispute` tone) instead of `Dispute this`.
 - **Headline brevity:** `decode_with_105b` prompt tightened to `<= 18 words` so multi-page headlines stay scannable.
 - **Non-Hindi progress sync:** `effectiveParentsData` in `frontend/src/App.tsx` previously fell back to English progress text on the 9 non-Hindi languages when checklist boxes were ticked — now localized across all 10 Indian languages.
+
+**Non-notice guardrails via `sarvam-prism` (`08ffa4d`, 10/10 live):**
+- Rather than adding a separate pre-OCR classifier, Niptara asks a single extra `noul` question (`not_a_notice`) inside the existing **`sarvam-prism`** triage call — **zero extra round-trip**.
+- Triggers the calm amber **`S2c · Not a Notice`** overlay (skipping `105B` completely) only when `(not_a_notice >= 0.92 and financial_risk < 0.30)` or `(not_a_notice >= 0.85 and financial_risk < 0.30 and action_required < 0.35)`. That extra branch stops comic dialogue questions (`action_required: 0.74`) from slipping through while keeping weird real paperwork safe.
+- **10/10 live separation:** non-notices scored **`0.97–0.98`** (resume, comic strip, source code, tweet, study notes, recipe), while real/tricky docs scored **`0.02–0.03`** (hospital claim denial, handwritten rent note, Chinese VAT fapiao, society circular).
 
 ---
 
