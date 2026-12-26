@@ -217,6 +217,21 @@ Live checks run against `https://niptara.vercel.app`:
 - **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
 - **Latest TTS model:** Capped at 500 chars with longer timeout headroom (`timeout=90`); MP3s are SHA-256 cached by `(doc_id, language_code, text_hash)`.
 
+### Photo Stress Tests & Edge-Case Fixes
+
+Tested 3 difficult public-domain photos live on `niptara.vercel.app` (all returned `HTTP 200` in `15–21s` end-to-end):
+
+| Test photo | Challenge | Result |
+|---|---|---|
+| Outdoor bank notice (`1.0 MB`) | White text on blue, dense 2-col table, glare & tape | `2,980` chars extracted · `FYI only · 88%` · exact highlight verified |
+| Branch closure sign (`1.0 MB`) | Shot behind reflective glass, sky glare, skew, fine print | Read through glare · `Action needed · 51%` · extracted `28 July 2022` deadline |
+| Out-of-domain Chinese VAT invoice (`224 KB`) | Non-Latin script, QR code, heavy red official stamps | `1,109` chars extracted · surfaced 3 subtle bugs below (fixed in `1241444`) |
+
+**Edge cases caught & fixed live (`1241444`):**
+- **Contradictory low-risk stamp:** When `sarvam-prism` scored `action_required < 0.35` and `financial_risk < 0.35` alongside `recommended_mode: "pay_now"`, the UI showed `Action needed · 9%`. Fixed to override cleanly to `FYI only · 90%` (`settled`).
+- **Raw `<ocr>` XML tags:** `sarvam-vision-v1` wrapped non-Latin OCR blocks in `<ocr>...</ocr>`. Now stripped in `_extract_text_from_results`.
+- **Currency symbol conversion:** `105B` occasionally converted foreign symbols (e.g. `¥1` → `₹1`) in reply drafts. Prompt now preserves the document's original currency symbol.
+
 ---
 
 ## Design System & Motion
