@@ -367,7 +367,27 @@ body {
   transform-origin: 50% 50%;
 }
 
+/* Whisper-soft Luma-style flowing ambient wash for S1 landing only (GPU transform, zero jank) */
+@keyframes ambientDriftA {
+  0%, 100% { transform: translate3d(-4%, 3%, 0) scale(1); }
+  50%      { transform: translate3d(5%, -4%, 0) scale(1.06); }
+}
+@keyframes ambientDriftB {
+  0%, 100% { transform: translate3d(4%, -2%, 0) scale(1.02); }
+  50%      { transform: translate3d(-5%, 4%, 0) scale(0.96); }
+}
+@keyframes ambientDriftC {
+  0%, 100% { transform: translate3d(0%, 2%, 0) scale(1); }
+  50%      { transform: translate3d(-3%, -3%, 0) scale(1.08); }
+}
+.animate-ambient-a { animation: ambientDriftA 22s ease-in-out infinite; will-change: transform; }
+.animate-ambient-b { animation: ambientDriftB 26s ease-in-out infinite; will-change: transform; }
+.animate-ambient-c { animation: ambientDriftC 30s ease-in-out infinite; will-change: transform; }
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-ambient-a,
+  .animate-ambient-b,
+  .animate-ambient-c,
   .animate-scan-line,
   .animate-doc-float,
   .animate-crop-breath,
