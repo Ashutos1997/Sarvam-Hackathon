@@ -272,11 +272,14 @@ def _build_verdict_payload(
     decoded: dict[str, Any],
 ) -> dict[str, Any]:
     doc_hash = hashlib.sha256(combined_md.encode("utf-8")).hexdigest()[:12]
+    scam_flags = _detect_scam_signals(combined_md)
     mode = prism.get("recommended_mode", "dispute_reply")
     action_prob = float(prism.get("action_required", 0.5))
     risk_prob = float(prism.get("financial_risk", 0.5))
     pct = int(round(max(risk_prob, action_prob) * 100))
-    if mode == "read_and_ignore" or (action_prob < 0.35 and risk_prob < 0.35):
+    if len(scam_flags) >= 2:
+        stamp_label, stamp_tone = f"Scam alert · {max(pct, 90)}%", "dispute"
+    elif mode == "read_and_ignore" or (action_prob < 0.35 and risk_prob < 0.35):
         mode = "read_and_ignore"
         stamp_label, stamp_tone = f"FYI only · {max(70, 100 - pct)}%", "settled"
     elif mode == "dispute_reply":
@@ -305,7 +308,7 @@ def _build_verdict_payload(
             "checklist": decoded.get("checklist", []),
             "escalation": decoded.get("escalation", ""),
             "replies": decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
-            "scam_flags": _detect_scam_signals(combined_md),
+            "scam_flags": scam_flags,
             "reply_fact_check": _verify_reply_facts(
                 decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
                 combined_md,

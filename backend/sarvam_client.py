@@ -226,7 +226,7 @@ async def decode_with_105b(text: str, prism: dict[str, Any]) -> dict[str, Any]:
         "- Rent deposit: normal wear and tear is not arbitrarily deductible; request itemized GST invoices.\n"
         "Preserve the document's original currency symbol (never convert ¥, $, £, or € to ₹).\n"
         "Return STRICT JSON ONLY with keys:\n"
-        "headline (1 calm sentence), due (e.g. 'Due 3 Jan' or 'No deadline'), category (short label), "
+        "headline (1 crisp calm sentence, <=18 words), due (e.g. 'Due 3 Jan' or 'No deadline'), category (short label), "
         "summary (array of 3 objects: {text (<=15 words), cite (short ref), cite_tone: 'dispute'|'action'|'settled'|'neutral'}), "
         "checklist (array of 3 objects: {id, label, done: false}), "
         "escalation (string ladder or empty string), "

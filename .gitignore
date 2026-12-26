@@ -11,3 +11,4 @@ dist/
 *.tsbuildinfo
 .DS_Store
 sample_docs/
+docs/day3_backlog.md

@@ -153,9 +153,17 @@ const WAVE_BARS = [
   12, 20, 14, 25, 15, 10, 21, 17, 13, 19, 11, 23,
 ];
 
+// Instant 0ms card stubs matching backend/fixtures.py so S1 never jumps during serverless cold start
+const SAMPLE_STUBS = [
+  { id: 'insurance-rejection', title: 'Claim rejection notice', tag: 'HEALTH INSURANCE', meta: '₹14,200', filename: 'claim_denial_p1.pdf', subtitle: 'Waiting-period denial letter' },
+  { id: 'credit-card-fee', title: 'Penalty & fee statement', tag: 'CREDIT CARD', meta: '₹1,450', filename: 'card_statement_nov.pdf', subtitle: 'Late fee after failed auto-debit' },
+  { id: 'hindi-rwa-circular', title: 'Maintenance circular', tag: 'HINDI RWA', meta: 'FYI', filename: 'rwa_circular_dec.jpg', subtitle: 'Society notice in Devanagari' },
+  { id: 'rent-deposit-deduction', title: 'Deduction breakdown', tag: 'RENT DEPOSIT', meta: '₹18,000', filename: 'exit_deposit_note.jpg', subtitle: 'Painting & wear-and-tear claim' },
+] as unknown as DocRecord[];
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>('landing');
-  const [samples, setSamples] = useState<DocRecord[]>([]);
+  const [samples, setSamples] = useState<DocRecord[]>(SAMPLE_STUBS);
   const [doc, setDoc] = useState<DocRecord | null>(null);
   const [checklist, setChecklist] = useState<ChecklistStep[]>([]);
   const [replyTone, setReplyTone] = useState<ReplyTone>('firm');
@@ -654,18 +662,26 @@ export default function App() {
   const effectiveParentsData = (() => {
     if (!parentsData) return null;
     if (doneCount === 0) return parentsData;
-    const isHindi = lang === 'hi-IN';
+    const L: Record<string, { allPill: string; allStep: string; allTail: string; donePill: string; done: string; left: string; partTail: (d: number, t: number, l: string) => string }> = {
+      'hi-IN': { allPill: 'सब पूरा हो गया ✓', allStep: 'सारे ज़रूरी कदम पूरे हो गए हैं — अब घबराने या कुछ pay करने की ज़रूरत नहीं है।', allTail: 'खुशखबरी — सारे ज़रूरी कदम पूरे हो गए हैं। अब घबराने या कुछ pay करने की ज़रूरत नहीं है।', donePill: `${doneCount}/${checklist.length} कदम पूरे`, done: 'हो गया', left: 'बाकी', partTail: (d, _t, l) => `${d} कदम पूरे हो चुके हैं। अब बस यह बाकी है: ${l}।` },
+      'mr-IN': { allPill: 'सर्व पूर्ण झाले ✓', allStep: 'सर्व आवश्यक पायऱ्या पूर्ण झाल्या आहेत — आता काळजी किंवा काही भरण्याची गरज नाही.', allTail: 'आनंदाची बातमी — सर्व पायऱ्या पूर्ण झाल्या आहेत. आता काळजी करू नका.', donePill: `${doneCount}/${checklist.length} पायऱ्या पूर्ण`, done: 'झाले', left: 'बाकी', partTail: (d, t, l) => `${t} पैकी ${d} पायऱ्या पूर्ण झाल्या आहेत. फक्त हे बाकी आहे: ${l}.` },
+      'ta-IN': { allPill: 'எல்லாம் முடிந்தது ✓', allStep: 'அனைத்து படிகளும் முடிந்துவிட்டன — இனி கவலைப்படவோ பணம் செலுத்தவோ தேவையில்லை.', allTail: 'நல்ல செய்தி — அனைத்து படிகளும் முடிந்துவிட்டன. இனி கவலை வேண்டாம்.', donePill: `${doneCount}/${checklist.length} முடிந்தது`, done: 'முடிந்தது', left: 'மீதி', partTail: (d, t, l) => `${t}-இல் ${d} படிகள் முடிந்துவிட்டன. மீதி இருப்பது: ${l}.` },
+      'te-IN': { allPill: 'అన్నీ పూర్తయ్యాయి ✓', allStep: 'అన్ని దశలు పూర్తయ్యాయి — ఇక ఆందోళన పడాల్సిన లేదా చెల్లించాల్సిన అవసరం లేదు.', allTail: 'మంచి వార్త — అన్ని దశలు పూర్తయ్యాయి. ఇక చింతించకండి.', donePill: `${doneCount}/${checklist.length} పూర్తయ్యాయి`, done: 'పూర్తి', left: 'మిగిలినవి', partTail: (d, t, l) => `${t} లో ${d} దశలు పూర్తయ్యాయి. ఇక మిగిలింది: ${l}.` },
+      'bn-IN': { allPill: 'সব সম্পন্ন হয়েছে ✓', allStep: 'সব জরুরি ধাপ সম্পন্ন হয়েছে — এখন আর চিন্তা বা কিছু পে করার দরকার নেই।', allTail: 'সুখবর — সব ধাপ সম্পন্ন হয়েছে। এখন আর চিন্তা করবেন না।', donePill: `${doneCount}/${checklist.length}টি ধাপ সম্পূর্ণ`, done: 'হয়েছে', left: 'বাকি', partTail: (d, t, l) => `${t}টির মধ্যে ${d}টি ধাপ সম্পূর্ণ হয়েছে। শুধু এটি বাকি: ${l}।` },
+      'kn-IN': { allPill: 'ಎಲ್ಲಾ ಮುಗಿದಿದೆ ✓', allStep: 'ಎಲ್ಲಾ ಹಂತಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ — ಇನ್ನು ಚಿಂತೆ ಮಾಡುವ ಅಥವಾ ಪಾವತಿಸುವ ಅಗತ್ಯವಿಲ್ಲ.', allTail: 'ಶುಭ ಸುದ್ದಿ — ಎಲ್ಲಾ ಹಂತಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ. ಇನ್ನು ಚಿಂತೆ ಬೇಡ.', donePill: `${doneCount}/${checklist.length} ಪೂರ್ಣ`, done: 'ಮುಗಿದಿದೆ', left: 'ಬಾಕಿ', partTail: (d, t, l) => `${t} ರಲ್ಲಿ ${d} ಹಂತಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ. ಬಾಕಿ ಇರುವುದು: ${l}.` },
+      'ml-IN': { allPill: 'എല്ലാം പൂർത്തിയായി ✓', allStep: 'എല്ലാ ഘട്ടങ്ങളും പൂർത്തിയായി — ഇനി വിഷമിക്കാനോ പണം അടയ്ക്കാനോ ഇല്ല.', allTail: 'സന്തോഷവാർത്ത — എല്ലാ ഘട്ടങ്ങളും പൂർത്തിയായി. ഇനി പേടിക്കേണ്ട.', donePill: `${doneCount}/${checklist.length} പൂർത്തിയായി`, done: 'പൂർത്തിയായി', left: 'ബാക്കി', partTail: (d, t, l) => `${t}-ൽ ${d} ഘട്ടങ്ങൾ പൂർത്തിയായി. ബാക്കിയുള്ളത്: ${l}.` },
+      'gu-IN': { allPill: 'બધું પૂર્ણ થયું ✓', allStep: 'બધા જરૂરી પગલાં પૂર્ણ થયા છે — હવે ચિંતા કરવાની કે કંઈ ચૂકવવાની જરૂર નથી.', allTail: 'સારા સમાચાર — બધા પગલાં પૂર્ણ થયા છે. હવે ચિંતા ના કરો.', donePill: `${doneCount}/${checklist.length} પૂર્ણ`, done: 'થઈ ગયું', left: 'બાકી', partTail: (d, t, l) => `${t} માંથી ${d} પગલાં પૂર્ણ થયા છે. હવે ફક્ત આ બાકી છે: ${l}.` },
+      'pa-IN': { allPill: 'ਸਭ ਪੂਰਾ ਹੋ ਗਿਆ ✓', allStep: 'ਸਾਰੇ ਜ਼ਰੂਰੀ ਕਦਮ ਪੂਰੇ ਹੋ ਗਏ ਹਨ — ਹੁਣ ਚਿੰਤਾ ਜਾਂ ਕੁਝ ਭਰਨ ਦੀ ਲੋੜ ਨਹੀਂ ਹੈ।', allTail: 'ਖੁਸ਼ਖਬਰੀ — ਸਾਰੇ ਕਦਮ ਪੂਰੇ ਹੋ ਗਏ ਹਨ। ਹੁਣ ਚਿੰਤਾ ਨਾ ਕਰੋ।', donePill: `${doneCount}/${checklist.length} ਪੂਰੇ`, done: 'ਹੋ ਗਿਆ', left: 'ਬਾਕੀ', partTail: (d, t, l) => `${t} ਵਿੱਚੋਂ ${d} ਕਦਮ ਪੂਰੇ ਹੋ ਗਏ ਹਨ। ਸਿਰਫ਼ ਇਹ ਬਾਕੀ ਹੈ: ${l}।` },
+      'od-IN': { allPill: 'ସବୁ ସରିଗଲା ✓', allStep: 'ସବୁ ଜରୁରୀ ପଦକ୍ଷେପ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଛି — ଆଉ ଚିନ୍ତା କିମ୍ବା କିଛି ଦେବାର ଦରକାର ନାହିଁ।', allTail: 'ଭଲ ଖବର — ସବୁ ପଦକ୍ଷେପ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଛି। ଆଉ ଚିନ୍ତା କରନ୍ତୁ ନାହିଁ।', donePill: `${doneCount}/${checklist.length} ସମ୍ପୂର୍ଣ୍ଣ`, done: 'ସରିଛି', left: 'ବାକି', partTail: (d, t, l) => `${t} ରୁ ${d} ଟି ପଦକ୍ଷେପ ସରିଛି। କେବଳ ଏହା ବାକି ଅଛି: ${l}।` },
+    };
+    const loc = L[lang];
     if (allDone) {
       return {
         ...parentsData,
-        status_pill: isHindi ? 'सब पूरा हो गया ✓' : 'All settled ✓',
-        next_steps: [
-          isHindi
-            ? 'सारे ज़रूरी कदम पूरे हो गए हैं — अब घबराने या कुछ pay करने की ज़रूरत नहीं है।'
-            : 'All steps are completed — nothing left to pay or worry about.',
-        ],
-        voice_script: isHindi
-          ? `${parentsData.what_it_is} खुशखबरी — सारे ज़रूरी कदम पूरे हो गए हैं। अब घबराने या कुछ pay करने की ज़रूरत नहीं है।`
+        status_pill: loc ? loc.allPill : 'All settled ✓',
+        next_steps: [loc ? loc.allStep : 'All steps are completed — nothing left to pay or worry about.'],
+        voice_script: loc
+          ? `${parentsData.what_it_is} ${loc.allTail}`
           : `${parentsData.what_it_is} Good news — all steps are taken care of. Nothing left to pay or worry about.`,
       };
     }
@@ -673,14 +689,14 @@ export default function App() {
     const doneSummary = doneItems.map((i) => i.label).join(', ');
     return {
       ...parentsData,
-      status_pill: isHindi ? `${doneCount}/${checklist.length} कदम पूरे` : `${doneCount} of ${checklist.length} done`,
+      status_pill: loc ? loc.donePill : `${doneCount} of ${checklist.length} done`,
       next_steps: [
-        isHindi
-          ? `हो गया: ${doneSummary}. बाकी: ${leftSummary}.`
+        loc
+          ? `${loc.done}: ${doneSummary}. ${loc.left}: ${leftSummary}.`
           : `Done: ${doneSummary}. Still left: ${leftSummary}.`,
       ],
-      voice_script: isHindi
-        ? `${parentsData.what_it_is} ${doneCount} कदम पूरे हो चुके हैं। अब बस यह बाकी है: ${leftSummary}।`
+      voice_script: loc
+        ? `${parentsData.what_it_is} ${loc.partTail(doneCount, checklist.length, leftSummary)}`
         : `${parentsData.what_it_is} ${doneCount} of ${checklist.length} steps are already done. Only this is left: ${leftSummary}.`,
     };
   })();
@@ -727,7 +743,7 @@ export default function App() {
             >
               {allDone ? 'Settled' : 'Pending'}
             </span>
-            <Button variant="secondary" size="sm" onClick={openParentsSheet}>
+            <Button variant="secondary" size="sm" onClick={openParentsSheet} aria-label="Share with parents">
               <Microphone size={14} weight="regular" />
               <span className="hidden sm:inline">Share with parents</span>
             </Button>
@@ -884,7 +900,16 @@ export default function App() {
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => openDoc(s)}
+                    onClick={() => {
+                      if (s.verdict) {
+                        openDoc(s);
+                      } else {
+                        fetch(`/api/samples/${s.id}`)
+                          .then((r) => r.json())
+                          .then((full) => openDoc(full))
+                          .catch(() => {});
+                      }
+                    }}
                     className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)] active:translate-y-0 active:scale-[0.99]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -895,7 +920,7 @@ export default function App() {
                         </span>
                         <span className="line-clamp-1 break-words text-[11.5px] text-[var(--color-ink-subtle)]">
                           {s.tag
-                            ? s.tag.charAt(0) + s.tag.slice(1).toLowerCase()
+                            ? (s.tag.charAt(0) + s.tag.slice(1).toLowerCase()).replace(/\b(rwa|irdai|rbi|gst|kyc|fyi)\b/gi, (m) => m.toUpperCase())
                             : s.subtitle}
                         </span>
                       </div>
@@ -947,7 +972,7 @@ export default function App() {
               <div className="relative flex h-[126px] w-[180px] flex-col gap-2.5 overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white px-4 py-3.5 shadow-[0_8px_20px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-between">
                   <span className="h-2 w-14 rounded-full bg-[var(--color-ink)] opacity-85" />
-                  <span className="rounded-full bg-[#E2E8F0] px-2 py-0.5 font-mono-num text-[9.5px] font-medium text-[var(--color-ink-muted)]">
+                  <span className="rounded-full bg-[#E2E8F0] px-2 py-0.5 font-mono-num text-[11px] font-medium text-[var(--color-ink-muted)]">
                     DOC
                   </span>
                 </div>
@@ -1229,7 +1254,7 @@ export default function App() {
                         <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
                           {doc.verdict.source_header.highlight_text}
                         </p>
-                        <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--color-settled)]">
+                        <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-settled)]">
                           ✓ Verified on page {currentPage} · Line 4
                         </span>
                       </div>
@@ -1471,7 +1496,7 @@ export default function App() {
                   ))}
                 </div>
                 {allDone && (
-                  <div className="animate-sheet flex items-center justify-between gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px]">
+                  <div className="animate-sheet flex flex-col items-start gap-2.5 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px] sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-3">
                       <Thappa mood="settled" size={34} className="shrink-0" />
                       <svg
@@ -1491,14 +1516,13 @@ export default function App() {
                         />
                       </svg>
                       <span className="font-semibold leading-snug text-[var(--color-settled)]">
-                        All steps cleared.
-                        <br className="sm:hidden" /> That's off your desk.
+                        All steps cleared. That's off your desk.
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setScreen('landing')}
-                      className="shrink-0 cursor-pointer text-[13px] font-medium text-[var(--color-settled)] underline"
+                      className="shrink-0 cursor-pointer self-end text-[13px] font-medium text-[var(--color-settled)] underline sm:self-auto"
                     >
                       Settle another
                     </button>

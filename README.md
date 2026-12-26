@@ -1,15 +1,16 @@
-<p align="left">
-  <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa — Niptara animated mascot" width="68" />
-</p>
+<h1>
+  <img src="./assets/thappa/thappa-idle-animated.svg" alt="Thappa — Niptara animated mascot" width="44" align="absmiddle" />
+  &nbsp;Niptara (निपटारा)
+</h1>
 
-# Niptara (निपटारा)
+### Stop putting off scary paperwork.
 
-**Stop putting off scary paperwork.**  
-Drop any Indian notice, bill, or letter and get a plain-language verdict, next steps, reply draft, and parent-friendly voice note in ~15 seconds.
+**An anti-procrastination tool for Indian households — not a PDF chatbot.**  
+Drop a scary insurance denial, bank penalty, or deposit deduction and get a calm verdict, 3 tiny steps, a fact-checked reply grounded in real **IRDAI / RBI** rules, and a WhatsApp-ready voice note for parents in **10 Indian languages** — in **~15 seconds**.
 
 **Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
-**Demo:** [6m 07s walkthrough on YouTube](https://youtu.be/9mEg8STl2PU) · **Design:** Paper (`Sarvam Hackathon`)  
-Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating**
+**Demo:** [6m 07s walkthrough](https://youtu.be/9mEg8STl2PU) · [15s live clip](https://youtu.be/TbrFW0RBdK0) · **Design:** Paper (`Sarvam Hackathon`)  
+Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating** · MIT License
 
 <p align="center">
   <a href="https://youtu.be/9mEg8STl2PU">
@@ -25,6 +26,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
   <a href="#who-its-for--use-cases">Use cases</a> ·
   <a href="#positioning-maps">Positioning</a> ·
   <a href="#benchmarks--engineering-notes">Measured</a> ·
+  <a href="#photo-stress-tests--edge-case-fixes">Stress tests</a> ·
   <a href="#design-system--motion">Design</a> ·
   <a href="#local-setup">Setup</a>
 </p>
@@ -221,16 +223,26 @@ Live checks run against `https://niptara.vercel.app`:
 
 Tested 3 difficult public-domain photos live on `niptara.vercel.app` (all returned `HTTP 200` in `15–21s` end-to-end):
 
-| Test photo | Challenge | Result |
+| Test | Challenge | Result |
 |---|---|---|
 | Outdoor bank notice (`1.0 MB`) | White text on blue, dense 2-col table, glare & tape | `2,980` chars extracted · `FYI only · 88%` · exact highlight verified |
 | Branch closure sign (`1.0 MB`) | Shot behind reflective glass, sky glare, skew, fine print | Read through glare · `Action needed · 51%` · extracted `28 July 2022` deadline |
 | Out-of-domain Chinese VAT invoice (`224 KB`) | Non-Latin script, QR code, heavy red official stamps | `1,109` chars extracted · surfaced 3 subtle bugs below (fixed in `1241444`) |
+| Scam / phishing PDF | OTP + personal UPI + digital arrest + APK link | All **4/4 scam flags** triggered · warned *"Report to 1930 immediately"* (`14.8s`) |
+| Blurry skewed Hindi photo | `3.5°` tilt, blur, dim tint, mixed Devanagari/English | Nailed `₹3,200`, `10 जनवरी 2027`, `₹250` late fee · `Action needed · 94%` (`18.1s`) |
+| 5-page dense PDF (`10,493` chars) | Multi-page timeout & extraction check | **`12.3s` total** (Parse `3.65s` · Prism `0.57s` · 105B `8.10s`) · `highlight_verified` |
+| Multi-photo stitching (`2 JPGs`) | Separate phone photos merged into one verdict | `pages=2` · `Dispute this · 95%` · `Due 8 Jan` · crisp 13-word headline (`31.6s`) |
+| Guardrails & bad inputs | `.txt`, 6 files, fake `.pdf`, `>4 MB`, mixed PDF+JPG, silent audio, rate limit | Clean `400` / `413` / `422` / `429` JSON messages · zero 500s |
+| All 10 Indian languages (live) | Translate + TTS MP3 across `hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od` | **10/10 pass** (`1.7–5.5s`, valid MP3 audio) |
+| Spoken Hindi `Ask by voice` | Real `.webm/opus` audio → Saaras v3 → 105B | **`4.40s`** · accurate transcript & grounded answer *(refused to hallucinate without context)* |
 
-**Edge cases caught & fixed live (`1241444`):**
-- **Contradictory low-risk stamp:** When `sarvam-prism` scored `action_required < 0.35` and `financial_risk < 0.35` alongside `recommended_mode: "pay_now"`, the UI showed `Action needed · 9%`. Fixed to override cleanly to `FYI only · 90%` (`settled`).
-- **Raw `<ocr>` XML tags:** `sarvam-vision-v1` wrapped non-Latin OCR blocks in `<ocr>...</ocr>`. Now stripped in `_extract_text_from_results`.
-- **Currency symbol conversion:** `105B` occasionally converted foreign symbols (e.g. `¥1` → `₹1`) in reply drafts. Prompt now preserves the document's original currency symbol.
+**Edge cases caught & fixed:**
+- **Contradictory low-risk stamp (`1241444`):** When `sarvam-prism` scored `action_required < 0.35` and `financial_risk < 0.35` alongside `recommended_mode: "pay_now"`, the UI showed `Action needed · 9%`. Fixed to override cleanly to `FYI only · 90%` (`settled`).
+- **Raw `<ocr>` XML tags (`1241444`):** `sarvam-vision-v1` wrapped non-Latin OCR blocks in `<ocr>...</ocr>`. Now stripped in `_extract_text_from_results`.
+- **Currency symbol conversion (`1241444`):** `105B` occasionally converted foreign symbols (e.g. `¥1` → `₹1`) in reply drafts. Prompt now preserves the document's original currency symbol.
+- **Scam stamp clarity:** Docs with `>= 2` scam flags now stamp **`Scam alert · {pct}%`** (crimson `dispute` tone) instead of `Dispute this`.
+- **Headline brevity:** `decode_with_105b` prompt tightened to `<= 18 words` so multi-page headlines stay scannable.
+- **Non-Hindi progress sync:** `effectiveParentsData` in `frontend/src/App.tsx` previously fell back to English progress text on the 9 non-Hindi languages when checklist boxes were ticked — now localized across all 10 Indian languages.
 
 ---
 
