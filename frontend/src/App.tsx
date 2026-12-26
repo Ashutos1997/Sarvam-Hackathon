@@ -21,6 +21,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { Thappa } from './components/Thappa';
 import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './components/UI';
+import { VoiceWaveScrubber } from './components/VoiceWaveScrubber';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
 
 const EXTRA_INDIC_FONTS_HREF =
@@ -148,10 +149,12 @@ const LANGUAGES = [
   { code: 'od-IN', label: 'ଓଡ଼ିଆ', name: 'Odia' },
 ];
 
-const WAVE_BARS = [
-  10, 18, 24, 14, 20, 12, 22, 16, 26, 14, 19, 11, 23, 15, 20, 12, 17, 10, 22, 13, 18, 11, 24, 16,
-  12, 20, 14, 25, 15, 10, 21, 17, 13, 19, 11, 23,
-];
+function formatTime(seconds: number): string {
+  const safe = Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds) : 0;
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
 
 // Instant 0ms card stubs matching backend/fixtures.py so S1 never jumps during serverless cold start
 const SAMPLE_STUBS = [
@@ -191,6 +194,7 @@ export default function App() {
   const [audioLoading, setAudioLoading] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioProgress, setAudioProgress] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(20);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [voiceRecording, setVoiceRecording] = useState(false);
   const [voiceSeconds, setVoiceSeconds] = useState(0);
@@ -567,6 +571,15 @@ export default function App() {
       setParentsError("Couldn't load voice note right now. Your summary is safe.");
     } finally {
       setAudioLoading(false);
+    }
+  };
+
+  const seekVoiceNote = (percent: number) => {
+    const clamped = Math.max(0, Math.min(100, percent));
+    setAudioProgress(clamped);
+    const el = audioRef.current;
+    if (el && Number.isFinite(el.duration) && el.duration > 0) {
+      el.currentTime = (clamped / 100) * el.duration;
     }
   };
 
@@ -1951,22 +1964,14 @@ export default function App() {
                   <Play size={15} weight="fill" />
                 )}
               </button>
-              <div className="flex flex-1 items-center justify-between overflow-hidden px-0.5">
-                {WAVE_BARS.map((h, i) => {
-                  const active = (i / WAVE_BARS.length) * 100 <= audioProgress;
-                  return (
-                    <span
-                      key={i}
-                      style={{ height: h, animationDelay: `${(i % 6) * 110}ms` }}
-                      className={`w-[3px] shrink-0 rounded-full transition-colors ${
-                        active ? 'bg-[var(--color-brand)]' : 'bg-[#6FD39C]'
-                      } ${audioPlaying ? 'animate-wave-pulse' : ''}`}
-                    />
-                  );
-                })}
-              </div>
+              <VoiceWaveScrubber
+                progress={audioProgress}
+                isPlaying={audioPlaying}
+                onSeek={seekVoiceNote}
+                disabled={audioLoading || !parentsData}
+              />
               <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[var(--color-brand)]">
-                0:{String(Math.round((audioProgress / 100) * 20)).padStart(2, '0')} / 0:20
+                {formatTime((audioProgress / 100) * audioDuration)} / {formatTime(audioDuration)}
               </span>
             </div>
 
@@ -2006,6 +2011,10 @@ export default function App() {
               <audio
                 ref={audioRef}
                 src={audioUrl}
+                onLoadedMetadata={(e) => {
+                  const el = e.currentTarget;
+                  if (Number.isFinite(el.duration) && el.duration > 0) setAudioDuration(el.duration);
+                }}
                 onTimeUpdate={(e) => {
                   const el = e.currentTarget;
                   if (el.duration) setAudioProgress((el.currentTime / el.duration) * 100);
