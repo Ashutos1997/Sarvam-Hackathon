@@ -959,7 +959,15 @@ export default function App() {
               <span aria-hidden="true">·</span>
               <div className="flex items-center gap-1.5">
                 <span>Powered by</span>
-                <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11.5px] w-auto opacity-85" />
+                <a
+                  href="https://www.sarvam.ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Visit Sarvam AI"
+                  className="inline-flex items-center rounded-[4px] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+                >
+                  <img src="/sarvam_wordmark.svg" alt="Sarvam AI" className="h-[11.5px] w-auto" />
+                </a>
               </div>
             </footer>
           </main>
