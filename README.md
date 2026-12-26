@@ -139,13 +139,13 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 <summary><strong>Design System · 3 organized boards (Foundations, Core Components, Patterns &amp; Mascot)</strong></summary>
 
 #### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
-![Design System — 01 Foundations](./assets/screens/ds-01-foundations.jpg)
+![Design System — 01 Foundations](./assets/screens/ds-01-foundations-v2.jpg)
 
 #### 02 · Core Components (Buttons, Badges, Citations, Cards, StepRow, Checklist)
-![Design System — 02 Core Components](./assets/screens/ds-02-components.jpg)
+![Design System — 02 Core Components](./assets/screens/ds-02-components-v2.jpg)
 
 #### 03 · Patterns & Mascot (Adaptive S3, Guardrails, Voice Q&A, Thappa)
-![Design System — 03 Patterns & Mascot](./assets/screens/ds-03-patterns-mascot.jpg)
+![Design System — 03 Patterns & Mascot](./assets/screens/ds-03-patterns-mascot-v2.jpg)
 
 </details>
 
