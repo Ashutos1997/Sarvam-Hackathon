@@ -90,6 +90,16 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 
 ### Smart States, Safety & Voice Q&A
 
+**S2b & S2c · Unreadable & Non-Notice Guardrails** — unreadable photos stop with clear retake tips, and non-notice test uploads (resumes, comics, code, tweets, study notes, recipes) stop right at `sarvam-prism` triage with a calm amber overlay (zero wasted `105B` call).
+
+| Desktop · S2b Error Overlay | Desktop · S2c Not a Notice |
+|---|---|
+| ![Desktop S2b Error Overlay](./assets/screens/desktop-s2b-error.jpg) | ![Desktop S2c Not a Notice](./assets/screens/desktop-s2c-not-a-notice.jpg) |
+
+| Mobile · S2b Error Overlay | Mobile · S2c Not a Notice |
+|---|---|
+| ![Mobile S2b Error Overlay](./assets/screens/mobile-s2b-error.jpg) | ![Mobile S2c Not a Notice](./assets/screens/mobile-s2c-not-a-notice.jpg) |
+
 **Adaptive FYI / Paid / Action Bottom Card** — routine bills hide the Reply composer automatically.
 
 ![S3 FYI / Paid Bill / Action Needed States (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
