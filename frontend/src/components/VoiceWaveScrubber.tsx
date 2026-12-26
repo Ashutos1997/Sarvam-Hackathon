@@ -12,6 +12,7 @@ interface VoiceWaveScrubberProps {
   progress: number; // 0..100
   isPlaying: boolean;
   onSeek: (percent: number) => void;
+  audioRef?: React.RefObject<HTMLAudioElement | null>;
   riveSrc?: string;
   stateMachine?: string;
   disabled?: boolean;
@@ -34,15 +35,55 @@ export function VoiceWaveScrubber({
   progress,
   isPlaying,
   onSeek,
+  audioRef,
   riveSrc = '/voice-wave.riv',
   stateMachine = 'VoiceWave',
   disabled = false,
 }: VoiceWaveScrubberProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
+  const handleRef = useRef<HTMLSpanElement | null>(null);
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [hasRiveAsset, setHasRiveAsset] = useState(false);
 
   const clamped = Math.max(0, Math.min(100, progress));
+
+  // Paint capsule position and active bars directly on DOM nodes (zero React re-renders)
+  const applyVisualProgress = useCallback((pct: number) => {
+    const safe = Math.max(0, Math.min(100, pct));
+    if (handleRef.current) {
+      handleRef.current.style.left = `${safe}%`;
+    }
+    const lastIdx = SPEECH_BURST_BARS.length - 1;
+    barRefs.current.forEach((bar, i) => {
+      if (!bar) return;
+      const barPct = (i / lastIdx) * 100;
+      bar.style.backgroundColor = barPct <= safe ? 'var(--color-brand)' : '#A7F3D0';
+    });
+  }, []);
+
+  // Keep DOM visuals synced when paused/seeking/ended
+  useEffect(() => {
+    applyVisualProgress(clamped);
+  }, [clamped, applyVisualProgress]);
+
+  // 60fps requestAnimationFrame loop while playing (HTMLAudioElement timeupdate only fires ~4Hz)
+  useEffect(() => {
+    if (!isPlaying || isDragging) return;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    let rafId = 0;
+    const tick = () => {
+      const el = audioRef?.current;
+      if (el && Number.isFinite(el.duration) && el.duration > 0) {
+        applyVisualProgress((el.currentTime / el.duration) * 100);
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isPlaying, isDragging, audioRef, applyVisualProgress]);
 
   // Only load the Rive WASM chunk when a real .riv file is hosted (guards against SPA HTML fallback)
   useEffect(() => {
@@ -72,12 +113,16 @@ export function VoiceWaveScrubber({
     if (disabled) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
-    onSeek(percentFromClientX(e.clientX));
+    const pct = percentFromClientX(e.clientX);
+    applyVisualProgress(pct);
+    onSeek(pct);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isDragging || disabled) return;
-    onSeek(percentFromClientX(e.clientX));
+    const pct = percentFromClientX(e.clientX);
+    applyVisualProgress(pct);
+    onSeek(pct);
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -114,13 +159,17 @@ export function VoiceWaveScrubber({
         return (
           <span
             key={i}
+            ref={(el) => {
+              barRefs.current[i] = el;
+            }}
             style={{
               height: h,
+              backgroundColor: active ? 'var(--color-brand)' : '#A7F3D0',
               animationDelay: `${(i % 7) * 95}ms`,
             }}
-            className={`w-[2.5px] shrink-0 rounded-full transition-colors duration-150 ${
-              active ? 'bg-[var(--color-brand)]' : 'bg-[#A7F3D0]'
-            } ${isPlaying && !isDragging && !isQuietDot ? 'animate-wave-pulse' : ''}`}
+            className={`w-[2.5px] shrink-0 rounded-full ${
+              isPlaying && !isDragging && !isQuietDot ? 'animate-wave-pulse' : ''
+            }`}
           />
         );
       })}
@@ -164,11 +213,12 @@ export function VoiceWaveScrubber({
         nativeWaveform
       )}
 
-      {/* Centered amber capsule scrubber handle matching Paper S4 */}
+      {/* Centered amber capsule scrubber handle matching Paper S4 (60fps GPU-friendly via ref) */}
       <span
+        ref={handleRef}
         aria-hidden="true"
         style={{ left: `${clamped}%` }}
-        className={`pointer-events-none absolute top-1/2 h-[28px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#D97706] shadow-[0_1px_4px_rgba(27,67,50,0.24)] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`pointer-events-none absolute top-1/2 h-[28px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#D97706] shadow-[0_1px_4px_rgba(27,67,50,0.24)] will-change-[left,transform] transition-transform duration-150 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isDragging ? 'scale-[1.18]' : 'group-hover:scale-[1.12]'
         }`}
       />

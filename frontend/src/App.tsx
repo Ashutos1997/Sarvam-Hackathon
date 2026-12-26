@@ -1968,6 +1968,7 @@ export default function App() {
                 progress={audioProgress}
                 isPlaying={audioPlaying}
                 onSeek={seekVoiceNote}
+                audioRef={audioRef}
                 disabled={audioLoading || !parentsData}
               />
               <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[var(--color-brand)]">
