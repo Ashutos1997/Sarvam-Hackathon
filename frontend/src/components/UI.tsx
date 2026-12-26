@@ -128,7 +128,7 @@ export function StepRow({
           </div>
         )}
         {status === 'active' && (
-          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand)]">
+          <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-brand)] shadow-[0_0_0_4px_rgba(16,185,129,0.18)]">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
           </div>
         )}

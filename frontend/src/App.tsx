@@ -849,10 +849,10 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group relative flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04),0_10px_28px_rgba(15,23,42,0.04)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                className={`group relative flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center ring-1 ring-inset ring-black/[0.02] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_rgba(15,23,42,0.05)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
                   dragOver
                     ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5]'
-                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)] hover:shadow-[0_12px_32px_rgba(15,23,42,0.06)]'
+                    : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]/60 hover:shadow-[0_14px_34px_rgba(15,23,42,0.06)]'
                 }`}
               >
                 <span aria-hidden="true" className={`pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 rounded-tl-[3px] border-t-[1.5px] border-l-[1.5px] transition-all duration-200 ${dragOver ? 'translate-x-1.5 translate-y-1.5 border-[var(--color-brand)]' : 'border-[#94A3B8] group-hover:translate-x-0.5 group-hover:translate-y-0.5 group-hover:border-[var(--color-brand)]'}`} />
@@ -925,7 +925,7 @@ export default function App() {
                           .catch(() => {});
                       }
                     }}
-                    className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.05)] active:translate-y-0 active:scale-[0.99]"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)]/45 hover:shadow-[0_6px_18px_rgba(15,23,42,0.045)] active:translate-y-0 active:scale-[0.99]"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <SampleIcon id={s.id} />
