@@ -176,7 +176,7 @@ export default function App() {
   const [highlightActive, setHighlightActive] = useState(true);
   const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
-  const [pendingName, setPendingName] = useState('');
+  const [, setPendingName] = useState('');
   const [inlineError, setInlineError] = useState<ApiErrorDetail | null>(null);
   const [overlayError, setOverlayError] = useState<ApiErrorDetail | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -1027,9 +1027,7 @@ export default function App() {
                   <div className="h-[2.5px] w-full bg-[var(--color-brand)] shadow-[0_0_10px_rgba(27,67,50,0.45)]" />
                 </div>
 
-                <span className="font-mono-num mt-auto truncate text-center text-[11px] text-[var(--color-ink-subtle)]">
-                  {pendingName}
-                </span>
+                <div className="mt-auto h-1.5 w-[52%] rounded-full bg-[#E2E8F0]" />
               </div>
             </div>
 
