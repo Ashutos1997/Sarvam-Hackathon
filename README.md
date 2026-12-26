@@ -23,10 +23,9 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 <p align="center">
   <a href="#how-it-works">How it works</a> ·
   <a href="#product-tour">Screens</a> ·
-  <a href="#who-its-for--use-cases">Use cases</a> ·
-  <a href="#positioning-maps">Positioning</a> ·
-  <a href="#benchmarks--engineering-notes">Measured</a> ·
+  <a href="#benchmarks--engineering-notes">Benchmarks</a> ·
   <a href="#photo-stress-tests--edge-case-fixes">Stress tests</a> ·
+  <a href="#who-its-for--use-cases">Use cases</a> ·
   <a href="#design-system--motion">Design</a> ·
   <a href="#local-setup">Setup</a>
 </p>
@@ -62,7 +61,7 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 | Stage | Sarvam Product | Endpoint | Role |
 |---|---|---|---|
 | **1. Parse** | **Document AI Parse** | `POST /doc-ai/v1/job/parse` | Fast PDF/image OCR to markdown (`output_format: "md"`) |
-| **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake & action probabilities |
+| **2. Triage** | **Sarvam Prism** (`sarvam-prism`) | `POST /v2/systemone` | Calibrated urgency, money-at-stake, non-notice & action probabilities |
 | **3. Decode & Draft** | **Sarvam 105B** (`sarvam-105b`) | `POST /v2/chat/completions` | Verdict, escalation ladder, checklist, replies & `parents_en` script |
 | **4. Translate** | **Mayura** (`mayura:v1`) | `POST /translate` | `mode: "modern-colloquial"`, cached per `(doc_id, language)` |
 | **5. Voice Note** | **Latest TTS Model** | `POST /text-to-speech` | 20s native Indic MP3, 500-char safe chunking, SHA-256 cached |
@@ -74,7 +73,7 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 
 ## Product Tour
 
-### Desktop
+### Desktop (`S1–S4`)
 
 | S1 · Landing Desk | S2 · Scanning State |
 |---|---|
@@ -82,15 +81,18 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 | **S3 · Verdict & Closure** | **S4 · Share with Parents** |
 | ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents.jpg) |
 
-### Mobile
+### Mobile (`S1–S4`)
 
 | S1 · Landing | S2 · Scanning | S3 · Verdict | S4 · Share with Parents |
 |---|---|---|---|
 | ![Mobile S1 Landing](./assets/screens/mobile-s1-landing.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
 
-### Smart States, Safety & Voice Q&A
+### Deep Dives & Edge States
 
-**S2b & S2c · Unreadable & Non-Notice Guardrails** — unreadable photos stop with clear retake tips, and non-notice test uploads (resumes, comics, code, tweets, study notes, recipes) stop right at `sarvam-prism` triage with a calm amber overlay (zero wasted `105B` call).
+<details open>
+<summary><strong>S2b &amp; S2c · Unreadable &amp; Non-Notice Guardrails (Desktop &amp; Mobile)</strong></summary>
+
+Unreadable photos stop with clear retake tips, and non-notice test uploads (resumes, comics, code, tweets, study notes, recipes) stop right at `sarvam-prism` triage with a calm amber overlay (zero wasted `105B` call).
 
 | Desktop · S2b Error Overlay | Desktop · S2c Not a Notice |
 |---|---|
@@ -100,6 +102,11 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 |---|---|
 | ![Mobile S2b Error Overlay](./assets/screens/mobile-s2b-error.jpg) | ![Mobile S2c Not a Notice](./assets/screens/mobile-s2c-not-a-notice.jpg) |
 
+</details>
+
+<details>
+<summary><strong>Adaptive S3 · FYI / Paid / Action States &amp; Scam Fact-Check</strong></summary>
+
 **Adaptive FYI / Paid / Action Bottom Card** — routine bills hide the Reply composer automatically.
 
 ![S3 FYI / Paid Bill / Action Needed States (Desktop & Mobile)](./assets/screens/s3-fyi-no-reply.jpg)
@@ -108,28 +115,28 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 
 ![S3 Scam Warning & Reply Fact-Check (Desktop & Mobile)](./assets/screens/s3-scam-fact-check.jpg)
 
-**S4b · Ask by Voice (`Saaras v3` → `105B`)**
+</details>
+
+<details>
+<summary><strong>S4b · Ask by Voice (<code>Saaras v3</code> → <code>105B</code>) &amp; States Sheet</strong></summary>
 
 | Desktop | Mobile |
 |---|---|
 | ![S4b Ask by Voice Desktop](./assets/screens/desktop-s4b-voice.jpg) | ![Mobile S4b Ask by Voice](./assets/screens/mobile-s4b-voice.jpg) |
-
-<details>
-<summary><strong>S4b · Ask by Voice states sheet (Listening, Thinking, Answered, Error)</strong></summary>
 
 ![S4b Ask by Voice States (Desktop & Mobile)](./assets/screens/s4b-voice-states.jpg)
 
 </details>
 
 <details>
-<summary><strong>UX Flow (S1 → S2 → S3 → S4 → S4b, error & credit-safe branches)</strong></summary>
+<summary><strong>UX Flow (S1 → S2 → S3 → S4 → S4b, error &amp; credit-safe branches)</strong></summary>
 
 ![Niptara UX Flow](./assets/screens/ux-flow.jpg)
 
 </details>
 
 <details>
-<summary><strong>Design System · 3 organized boards (Foundations, Core Components, Patterns & Mascot)</strong></summary>
+<summary><strong>Design System · 3 organized boards (Foundations, Core Components, Patterns &amp; Mascot)</strong></summary>
 
 #### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
 ![Design System — 01 Foundations](./assets/screens/ds-01-foundations.jpg)
@@ -141,6 +148,61 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 ![Design System — 03 Patterns & Mascot](./assets/screens/ds-03-patterns-mascot.jpg)
 
 </details>
+
+---
+
+## Benchmarks & Engineering Notes
+
+Live checks run against `https://niptara.vercel.app`:
+
+| Check | Measured Result |
+|---|---|
+| `Mayura` translation (`10` languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallel `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
+| Latest TTS model (`hi`, `ta`, `ml`, `gu`, `pa`, `od`) | **6/6 verified `200 OK`** · `~2.7s` cold MP3 · **`428ms` cached** (6× faster, 0 credits) |
+| `Saaras` v3 voice Q&A (`POST /api/parents/ask`) | **`~2.1s`** total on live Hindi audio (**`~0.52s`** STT + **`~1.60s`** grounded `105B` reply) |
+| Plain-code guardrails (scam + fact-check) | **5/5** synthetic scam flags caught + rupee amounts & ref IDs verified (`0` extra credits) |
+| 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
+| Bad-file checks (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe inside Vercel's `4.5 MB` body cap) |
+| Spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)**, 0 credits burned *(down from `12s` bogus `200 OK`)* |
+| Real 5-page Airtel Black PDF | Decoded end-to-end live with clean per-page text & smart reply hiding |
+
+### Photo Stress Tests & Edge-Case Fixes
+
+Tested 3 difficult public-domain photos live on `niptara.vercel.app` (all returned `HTTP 200` in `15–21s` end-to-end):
+
+| Test | Challenge | Result |
+|---|---|---|
+| Outdoor bank notice (`1.0 MB`) | White text on blue, dense 2-col table, glare & tape | `2,980` chars extracted · `FYI only · 88%` · exact highlight verified |
+| Branch closure sign (`1.0 MB`) | Shot behind reflective glass, sky glare, skew, fine print | Read through glare · `Action needed · 51%` · extracted `28 July 2022` deadline |
+| Out-of-domain Chinese VAT invoice (`224 KB`) | Non-Latin script, QR code, heavy red official stamps | `1,109` chars extracted · surfaced 3 subtle bugs below (fixed in `1241444`) |
+| Scam / phishing PDF | OTP + personal UPI + digital arrest + APK link | All **4/4 scam flags** triggered · warned *"Report to 1930 immediately"* (`14.8s`) |
+| Blurry skewed Hindi photo | `3.5°` tilt, blur, dim tint, mixed Devanagari/English | Nailed `₹3,200`, `10 जनवरी 2027`, `₹250` late fee · `Action needed · 94%` (`18.1s`) |
+| 5-page dense PDF (`10,493` chars) | Multi-page timeout & extraction check | **`12.3s` total** (Parse `3.65s` · Prism `0.57s` · 105B `8.10s`) · `highlight_verified` |
+| Multi-photo stitching (`2 JPGs`) | Separate phone photos merged into one verdict | `pages=2` · `Dispute this · 95%` · `Due 8 Jan` · crisp 13-word headline (`31.6s`) |
+| Guardrails & bad inputs | `.txt`, 6 files, fake `.pdf`, `>4 MB`, mixed PDF+JPG, silent audio, rate limit | Clean `400` / `413` / `422` / `429` JSON messages · zero 500s |
+| All 10 Indian languages (live) | Translate + TTS MP3 across `hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od` | **10/10 pass** (`1.7–5.5s`, valid MP3 audio) |
+| Spoken Hindi `Ask by voice` | Real `.webm/opus` audio → Saaras v3 → 105B | **`4.40s`** · accurate transcript & grounded answer *(refused to hallucinate without context)* |
+
+**Non-notice guardrails via `sarvam-prism` (`08ffa4d`, 10/10 live):**
+- Rather than adding a separate pre-OCR classifier, Niptara asks a single extra `noul` question (`not_a_notice`) inside the existing **`sarvam-prism`** triage call — **zero extra round-trip**.
+- Triggers the calm amber **`S2c · Not a Notice`** overlay (skipping `105B` completely) only when `(not_a_notice >= 0.92 and financial_risk < 0.30)` or `(not_a_notice >= 0.85 and financial_risk < 0.30 and action_required < 0.35)`. That extra branch stops comic dialogue questions (`action_required: 0.74`) from slipping through while keeping weird real paperwork safe.
+- **10/10 live separation:** non-notices scored **`0.97–0.98`** (resume, comic strip, source code, tweet, study notes, recipe), while real/tricky docs scored **`0.02–0.03`** (hospital claim denial, handwritten rent note, Chinese VAT fapiao, society circular).
+
+**Edge cases caught & fixed:**
+- **Contradictory low-risk stamp (`1241444`):** When `sarvam-prism` scored `action_required < 0.35` and `financial_risk < 0.35` alongside `recommended_mode: "pay_now"`, the UI showed `Action needed · 9%`. Fixed to override cleanly to `FYI only · 90%` (`settled`).
+- **Raw `<ocr>` XML tags (`1241444`):** `sarvam-vision-v1` wrapped non-Latin OCR blocks in `<ocr>...</ocr>`. Now stripped in `_extract_text_from_results`.
+- **Currency symbol conversion (`1241444`):** `105B` occasionally converted foreign symbols (e.g. `¥1` → `₹1`) in reply drafts. Prompt now preserves the document's original currency symbol.
+- **Scam stamp clarity:** Docs with `>= 2` scam flags now stamp **`Scam alert · {pct}%`** (crimson `dispute` tone) instead of `Dispute this`.
+- **Headline brevity:** `decode_with_105b` prompt tightened to `<= 18 words` so multi-page headlines stay scannable.
+- **Non-Hindi progress sync:** `effectiveParentsData` in `frontend/src/App.tsx` previously fell back to English progress text on the 9 non-Hindi languages when checklist boxes were ticked — now localized across all 10 Indian languages.
+
+### Live API Integration Findings
+
+- **`sarvam-prism`:** `score` takes `criteria` as an **array**; `choice` takes `criteria` as a **dictionary `{key: description}`** (not `options`).
+- **`sarvam-105b`:** Uses ~2,000–2,500 `reasoning_tokens` on structured JSON extraction. `max_tokens` is set to `6144` with an `8192` retry (and `3072` for short voice Q&A replies — `300` starved `content`). `reasoning_effort: "low"` did not cut reasoning tokens.
+- **`saaras:v3`:** Browser `MediaRecorder` emits `audio/webm;codecs=opus`, causing `400 Invalid file type`. Stripping `;codecs=...` to clean `audio/webm` (and mapping `audio/m4a` → `audio/mp4`) returns `200 OK` in **`~0.52s`**.
+- **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
+- **Latest TTS model:** Capped at 500 chars with longer timeout headroom (`timeout=90`); MP3s are SHA-256 cached by `(doc_id, language_code, text_hash)`.
 
 ---
 
@@ -158,9 +220,8 @@ Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 b
 | **Routine paid bills (e.g. Airtel Black)** | `Sarvam Prism` tags it **`FYI only`**, hides Reply, and renders an *"All clear — nothing to send"* closure card. |
 | **Hindi / regional RWA circulars** | Reads Devanagari and regional scripts, confirms if action is needed, and explains dates/amounts in everyday speech. |
 
----
-
-## Positioning Maps
+<details>
+<summary><strong>Positioning Maps (Audience × Closure &amp; India × Domain Depth)</strong></summary>
 
 *Interactive version: [docs/niptara_positioning_map.html](./docs/niptara_positioning_map.html)*
 
@@ -204,60 +265,7 @@ quadrantChart
     "PDF Translators": [0.59, 0.13]
 ```
 
----
-
-## Benchmarks & Engineering Notes
-
-Live checks run against `https://niptara.vercel.app`:
-
-| Check | Measured Result |
-|---|---|
-| `Mayura` translation (`10` languages) | **10/10 `200 OK`** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) · parallel `asyncio.gather()` · **`333ms` cached** (20× faster, 0 credits) |
-| Latest TTS model (`hi`, `ta`, `ml`, `gu`, `pa`, `od`) | **6/6 verified `200 OK`** · `~2.7s` cold MP3 · **`428ms` cached** (6× faster, 0 credits) |
-| `Saaras` v3 voice Q&A (`POST /api/parents/ask`) | **`~2.1s`** total on live Hindi audio (**`~0.52s`** STT + **`~1.60s`** grounded `105B` reply) |
-| Plain-code guardrails (scam + fact-check) | **5/5** synthetic scam flags caught + rupee amounts & ref IDs verified (`0` extra credits) |
-| 10× concurrent burst (`/health` + `/api/samples`) | **10/10 `200 OK`** · min `329ms` · **p50 `347ms`** · max `377ms` |
-| Bad-file checks (`.txt`, 6 PNGs, mixed, `4.3 MB` PDF) | **4/4 clean JSON errors** (safe inside Vercel's `4.5 MB` body cap) |
-| Spoofed `.jpg` magic-byte check | Blocked in **`661ms` (`400`)**, 0 credits burned *(down from `12s` bogus `200 OK`)* |
-| Real 5-page Airtel Black PDF | Decoded end-to-end live with clean per-page text & smart reply hiding |
-
-### Live API Integration Findings
-
-- **`sarvam-prism`:** `score` takes `criteria` as an **array**; `choice` takes `criteria` as a **dictionary `{key: description}`** (not `options`).
-- **`sarvam-105b`:** Uses ~2,000–2,500 `reasoning_tokens` on structured JSON extraction. `max_tokens` is set to `6144` with an `8192` retry (and `3072` for short voice Q&A replies — `300` starved `content`). `reasoning_effort: "low"` did not cut reasoning tokens.
-- **`saaras:v3`:** Browser `MediaRecorder` emits `audio/webm;codecs=opus`, causing `400 Invalid file type`. Stripping `;codecs=...` to clean `audio/webm` (and mapping `audio/m4a` → `audio/mp4`) returns `200 OK` in **`~0.52s`**.
-- **`Document AI Parse`:** Expects `output_format: "md"` rather than `"markdown"`.
-- **Latest TTS model:** Capped at 500 chars with longer timeout headroom (`timeout=90`); MP3s are SHA-256 cached by `(doc_id, language_code, text_hash)`.
-
-### Photo Stress Tests & Edge-Case Fixes
-
-Tested 3 difficult public-domain photos live on `niptara.vercel.app` (all returned `HTTP 200` in `15–21s` end-to-end):
-
-| Test | Challenge | Result |
-|---|---|---|
-| Outdoor bank notice (`1.0 MB`) | White text on blue, dense 2-col table, glare & tape | `2,980` chars extracted · `FYI only · 88%` · exact highlight verified |
-| Branch closure sign (`1.0 MB`) | Shot behind reflective glass, sky glare, skew, fine print | Read through glare · `Action needed · 51%` · extracted `28 July 2022` deadline |
-| Out-of-domain Chinese VAT invoice (`224 KB`) | Non-Latin script, QR code, heavy red official stamps | `1,109` chars extracted · surfaced 3 subtle bugs below (fixed in `1241444`) |
-| Scam / phishing PDF | OTP + personal UPI + digital arrest + APK link | All **4/4 scam flags** triggered · warned *"Report to 1930 immediately"* (`14.8s`) |
-| Blurry skewed Hindi photo | `3.5°` tilt, blur, dim tint, mixed Devanagari/English | Nailed `₹3,200`, `10 जनवरी 2027`, `₹250` late fee · `Action needed · 94%` (`18.1s`) |
-| 5-page dense PDF (`10,493` chars) | Multi-page timeout & extraction check | **`12.3s` total** (Parse `3.65s` · Prism `0.57s` · 105B `8.10s`) · `highlight_verified` |
-| Multi-photo stitching (`2 JPGs`) | Separate phone photos merged into one verdict | `pages=2` · `Dispute this · 95%` · `Due 8 Jan` · crisp 13-word headline (`31.6s`) |
-| Guardrails & bad inputs | `.txt`, 6 files, fake `.pdf`, `>4 MB`, mixed PDF+JPG, silent audio, rate limit | Clean `400` / `413` / `422` / `429` JSON messages · zero 500s |
-| All 10 Indian languages (live) | Translate + TTS MP3 across `hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od` | **10/10 pass** (`1.7–5.5s`, valid MP3 audio) |
-| Spoken Hindi `Ask by voice` | Real `.webm/opus` audio → Saaras v3 → 105B | **`4.40s`** · accurate transcript & grounded answer *(refused to hallucinate without context)* |
-
-**Edge cases caught & fixed:**
-- **Contradictory low-risk stamp (`1241444`):** When `sarvam-prism` scored `action_required < 0.35` and `financial_risk < 0.35` alongside `recommended_mode: "pay_now"`, the UI showed `Action needed · 9%`. Fixed to override cleanly to `FYI only · 90%` (`settled`).
-- **Raw `<ocr>` XML tags (`1241444`):** `sarvam-vision-v1` wrapped non-Latin OCR blocks in `<ocr>...</ocr>`. Now stripped in `_extract_text_from_results`.
-- **Currency symbol conversion (`1241444`):** `105B` occasionally converted foreign symbols (e.g. `¥1` → `₹1`) in reply drafts. Prompt now preserves the document's original currency symbol.
-- **Scam stamp clarity:** Docs with `>= 2` scam flags now stamp **`Scam alert · {pct}%`** (crimson `dispute` tone) instead of `Dispute this`.
-- **Headline brevity:** `decode_with_105b` prompt tightened to `<= 18 words` so multi-page headlines stay scannable.
-- **Non-Hindi progress sync:** `effectiveParentsData` in `frontend/src/App.tsx` previously fell back to English progress text on the 9 non-Hindi languages when checklist boxes were ticked — now localized across all 10 Indian languages.
-
-**Non-notice guardrails via `sarvam-prism` (`08ffa4d`, 10/10 live):**
-- Rather than adding a separate pre-OCR classifier, Niptara asks a single extra `noul` question (`not_a_notice`) inside the existing **`sarvam-prism`** triage call — **zero extra round-trip**.
-- Triggers the calm amber **`S2c · Not a Notice`** overlay (skipping `105B` completely) only when `(not_a_notice >= 0.92 and financial_risk < 0.30)` or `(not_a_notice >= 0.85 and financial_risk < 0.30 and action_required < 0.35)`. That extra branch stops comic dialogue questions (`action_required: 0.74`) from slipping through while keeping weird real paperwork safe.
-- **10/10 live separation:** non-notices scored **`0.97–0.98`** (resume, comic strip, source code, tweet, study notes, recipe), while real/tricky docs scored **`0.02–0.03`** (hospital claim denial, handwritten rent note, Chinese VAT fapiao, society circular).
+</details>
 
 ---
 
