@@ -273,8 +273,11 @@ def _build_verdict_payload(
 ) -> dict[str, Any]:
     doc_hash = hashlib.sha256(combined_md.encode("utf-8")).hexdigest()[:12]
     mode = prism.get("recommended_mode", "dispute_reply")
-    pct = int(round(max(prism.get("financial_risk", 0.5), prism.get("action_required", 0.5)) * 100))
-    if mode == "read_and_ignore":
+    action_prob = float(prism.get("action_required", 0.5))
+    risk_prob = float(prism.get("financial_risk", 0.5))
+    pct = int(round(max(risk_prob, action_prob) * 100))
+    if mode == "read_and_ignore" or (action_prob < 0.35 and risk_prob < 0.35):
+        mode = "read_and_ignore"
         stamp_label, stamp_tone = f"FYI only · {max(70, 100 - pct)}%", "settled"
     elif mode == "dispute_reply":
         stamp_label, stamp_tone = f"Dispute this · {pct}%", "dispute"
