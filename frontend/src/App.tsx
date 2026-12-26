@@ -968,8 +968,23 @@ export default function App() {
 
       {/* S2 · Scanning State */}
       {screen === 'scanning' && (
-        <main className="animate-fade-rise desk-grid relative flex flex-1 flex-col items-center justify-center px-5 py-12">
-          <div className="flex w-full max-w-[460px] flex-col items-center gap-8">
+        <main className="animate-fade-rise desk-grid relative flex flex-1 flex-col items-center justify-center overflow-hidden px-5 py-12">
+          {/* Matching whisper-soft ambient wash behind the floating doc_scan animation */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+            <div
+              className="animate-ambient-a absolute -bottom-[28%] -left-[12%] h-[68vw] max-h-[680px] w-[68vw] max-w-[680px] rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(27, 67, 50, 0.085) 0%, rgba(27, 67, 50, 0) 68%)' }}
+            />
+            <div
+              className="animate-ambient-b absolute -bottom-[30%] -right-[10%] h-[66vw] max-h-[660px] w-[66vw] max-w-[660px] rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(16, 185, 129, 0.075) 0%, rgba(16, 185, 129, 0) 68%)' }}
+            />
+            <div
+              className="animate-ambient-c absolute -bottom-[36%] left-[22%] h-[58vw] max-h-[580px] w-[58vw] max-w-[580px] rounded-full"
+              style={{ background: 'radial-gradient(circle, rgba(253, 230, 138, 0.16) 0%, rgba(253, 230, 138, 0) 66%)' }}
+            />
+          </div>
+          <div className="relative z-10 flex w-full max-w-[460px] flex-col items-center gap-8">
             {/* Stacked paper doc-scan animation (ported 1:1 from Rive doc_scan artboard) */}
             <div className="animate-doc-float relative flex h-[148px] w-[204px] items-center justify-center">
               {/* Breathing scanner crop marks */}
