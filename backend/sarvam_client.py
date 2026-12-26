@@ -160,10 +160,16 @@ async def triage_with_prism(text: str) -> dict[str, Any]:
                 "type": "noul",
                 "instructions": (
                     "Is this clearly NOT a practical administrative, financial, medical, legal, housing, "
-                    "work, or school document (for example, a comic strip, meme, resume/CV, fiction story, "
-                    "novel page, recipe, restaurant menu, or casual photo with no civic, billing, or notice purpose)? "
-                    "Answer yes ONLY if you are very confident it is unrelated to bills, notices, claims, receipts, "
-                    "agreements, circulars, or formal letters."
+                    "work, or school notice/bill? Examples that ARE NOT notices (answer yes): "
+                    "resumes/CVs, portfolios, homework, lecture slides, exam papers, study notes, "
+                    "source code screenshots, tweets/social feeds, casual chat screenshots, news/blog articles, "
+                    "Wikipedia pages, marketing flyers/brochures, product catalogs, comic strips, memes, "
+                    "novel/book pages, poems, song lyrics, recipes, restaurant menus, movie posters, maps, "
+                    "selfies, food/pet/landscape photos, or blank pages. "
+                    "DO NOT answer yes for real practical paperwork (answer no): bills, invoices, receipts "
+                    "(even foreign-language ones), bank/card/UPI notices, insurance claims, hospital bills, "
+                    "prescriptions/lab reports, rent/lease/deposit notes (even handwritten), RWA/society circulars, "
+                    "govt/tax/challan/legal notices, warranty notices, or formal HR/school memos."
                 ),
             },
             "urgency": {
