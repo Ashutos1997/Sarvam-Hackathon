@@ -201,7 +201,7 @@ export default function App() {
       return;
     }
     setParentsClosing(true);
-    const delay = window.innerWidth < 640 ? 260 : 180;
+    const delay = window.innerWidth < 640 ? 260 : 240;
     if (parentsCloseTimerRef.current) window.clearTimeout(parentsCloseTimerRef.current);
     parentsCloseTimerRef.current = window.setTimeout(() => {
       setParentsOpen(false);
@@ -227,7 +227,7 @@ export default function App() {
       return;
     }
     setPrivacyClosing(true);
-    const delay = window.innerWidth < 640 ? 260 : 180;
+    const delay = window.innerWidth < 640 ? 260 : 240;
     if (privacyCloseTimerRef.current) window.clearTimeout(privacyCloseTimerRef.current);
     privacyCloseTimerRef.current = window.setTimeout(() => {
       setPrivacyOpen(false);
