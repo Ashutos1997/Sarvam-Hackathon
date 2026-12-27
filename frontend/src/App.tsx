@@ -1975,7 +1975,7 @@ export default function App() {
                 aria-label={audioPlaying ? 'Pause voice note' : 'Play voice note'}
                 disabled={audioLoading || !parentsData}
                 onClick={playVoiceNote}
-                className={`flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--color-brand)] text-white transition-shadow focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 disabled:opacity-50 ${
+                className={`flex h-[42px] w-[42px] shrink-0 cursor-pointer items-center justify-center rounded-full border-b-[3px] border-b-[#0B2118] bg-[var(--color-brand)] text-white shadow-[0_3px_8px_-2px_rgba(27,67,50,0.35)] transition-all active:translate-y-[2px] active:border-b active:shadow-none focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 disabled:opacity-50 ${
                   audioPlaying ? 'shadow-[0_0_0_5px_rgba(27,67,50,0.16)]' : ''
                 }`}
               >
@@ -1994,7 +1994,7 @@ export default function App() {
                 audioRef={audioRef}
                 disabled={audioLoading || !parentsData}
               />
-              <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[var(--color-brand)]">
+              <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[#162038]">
                 {formatTime((audioProgress / 100) * audioDuration)} / {formatTime(audioDuration)}
               </span>
             </div>

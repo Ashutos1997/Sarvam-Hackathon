@@ -58,7 +58,7 @@ export function VoiceWaveScrubber({
     barRefs.current.forEach((bar, i) => {
       if (!bar) return;
       const barPct = (i / lastIdx) * 100;
-      bar.style.backgroundColor = barPct <= safe ? 'var(--color-brand)' : '#A7F3D0';
+      bar.style.backgroundColor = barPct <= safe ? '#162038' : '#A7F3D0';
     });
   }, []);
 
@@ -151,7 +151,12 @@ export function VoiceWaveScrubber({
   };
 
   const nativeWaveform = (
-    <div className="pointer-events-none flex h-[36px] w-full items-center justify-between">
+    <div className="pointer-events-none relative flex h-[36px] w-full items-center justify-between">
+      {/* Whisper-faint drafting-ruler baseline tying S4 into the Thappa desk motif */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-[#CBD5E1]/65"
+      />
       {SPEECH_BURST_BARS.map((h, i) => {
         const pct = (i / (SPEECH_BURST_BARS.length - 1)) * 100;
         const active = pct <= clamped;
@@ -164,10 +169,10 @@ export function VoiceWaveScrubber({
             }}
             style={{
               height: h,
-              backgroundColor: active ? 'var(--color-brand)' : '#A7F3D0',
+              backgroundColor: active ? '#162038' : '#A7F3D0',
               animationDelay: `${(i % 7) * 95}ms`,
             }}
-            className={`w-[2.5px] shrink-0 rounded-full ${
+            className={`relative w-[2.5px] shrink-0 rounded-full ${
               isPlaying && !isDragging && !isQuietDot ? 'animate-wave-pulse' : ''
             }`}
           />
