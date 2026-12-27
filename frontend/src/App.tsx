@@ -190,6 +190,31 @@ export default function App() {
 
   // Share with Parents sheet state
   const [parentsOpen, setParentsOpen] = useState(false);
+  const [parentsClosing, setParentsClosing] = useState(false);
+  const parentsCloseTimerRef = useRef<number | null>(null);
+
+  const closeParents = () => {
+    if (!parentsOpen || parentsClosing) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setParentsOpen(false);
+      setParentsClosing(false);
+      return;
+    }
+    setParentsClosing(true);
+    const delay = window.innerWidth < 640 ? 260 : 180;
+    if (parentsCloseTimerRef.current) window.clearTimeout(parentsCloseTimerRef.current);
+    parentsCloseTimerRef.current = window.setTimeout(() => {
+      setParentsOpen(false);
+      setParentsClosing(false);
+      parentsCloseTimerRef.current = null;
+    }, delay);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (parentsCloseTimerRef.current) window.clearTimeout(parentsCloseTimerRef.current);
+    };
+  }, []);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [privacyClosing, setPrivacyClosing] = useState(false);
   const privacyCloseTimerRef = useRef<number | null>(null);
@@ -317,7 +342,7 @@ export default function App() {
       if (privacyOpen) {
         closePrivacy();
       } else if (parentsOpen) {
-        setParentsOpen(false);
+        closeParents();
       } else if (overlayError) {
         setOverlayError(null);
         setScreen('landing');
@@ -2103,25 +2128,31 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="parents-sheet-title"
-          style={{
-            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
-          }}
-          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
-          onClick={() => setParentsOpen(false)}
+          style={
+            parentsClosing
+              ? undefined
+              : {
+                  backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+                }
+          }
+          className={`${parentsClosing ? 'animate-backdrop-exit bg-[#0F172A]/[0.42] ' : sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
+          onClick={closeParents}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={
-              sheetDragY > 0
-                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
-                : { transition: 'transform 180ms ease-out' }
+              parentsClosing
+                ? undefined
+                : sheetDragY > 0
+                  ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                  : { transition: 'transform 180ms ease-out' }
             }
-            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[16px] border border-[var(--color-line-strong)] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:max-h-[88dvh] sm:rounded-[16px]`}
+            className={`${parentsClosing ? 'animate-sheet-exit ' : sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[16px] border border-[var(--color-line-strong)] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:max-h-[88dvh] sm:rounded-[16px]`}
           >
             {/* Pinned header (drag handle + title + close) */}
             <div className="shrink-0 px-5 pb-2 pt-2 sm:px-6 sm:pb-3 sm:pt-5">
               <div
-                {...makeHandleProps(() => setParentsOpen(false))}
+                {...makeHandleProps(closeParents)}
                 aria-hidden="true"
                 className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-1.5 active:cursor-grabbing sm:hidden"
               >
@@ -2139,7 +2170,7 @@ export default function App() {
                 <button
                   type="button"
                   aria-label="Close share with parents dialog"
-                  onClick={() => setParentsOpen(false)}
+                  onClick={closeParents}
                   className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
                 >
                   <X size={16} />
