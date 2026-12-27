@@ -1917,34 +1917,40 @@ export default function App() {
                 ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
                 : { transition: 'transform 180ms ease-out' }
             }
-            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-3.5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:gap-3.5 sm:rounded-[16px] sm:p-6`}
+            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[16px] border border-[var(--color-line-strong)] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:max-h-[88dvh] sm:rounded-[16px]`}
           >
-            <div
-              {...makeHandleProps(() => setParentsOpen(false))}
-              role="button"
-              aria-label="Drag down to close"
-              className="mx-auto flex w-full shrink-0 cursor-grab touch-none items-center justify-center py-2 active:cursor-grabbing sm:hidden"
-            >
-              <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
-            </div>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 id="parents-sheet-title" className="text-[22px] font-bold tracking-[-0.025em] text-[var(--color-ink)]">
-                  Share with parents
-                </h2>
-                <p className="text-[13.5px] text-[var(--color-ink-muted)]">
-                  Simple, everyday explanation — ready to play aloud or send on WhatsApp.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close share with parents dialog"
-                onClick={() => setParentsOpen(false)}
-                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+            {/* Pinned header (drag handle + title + close) */}
+            <div className="shrink-0 px-5 pb-2 pt-2 sm:px-6 sm:pb-3 sm:pt-5">
+              <div
+                {...makeHandleProps(() => setParentsOpen(false))}
+                role="button"
+                aria-label="Drag down to close"
+                className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-1.5 active:cursor-grabbing sm:hidden"
               >
-                <X size={16} />
-              </button>
+                <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
+              </div>
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <h2 id="parents-sheet-title" className="text-[20px] font-bold tracking-[-0.025em] text-[var(--color-ink)] sm:text-[22px]">
+                    Share with parents
+                  </h2>
+                  <p className="text-[13px] text-[var(--color-ink-muted)] sm:text-[13.5px]">
+                    Simple, everyday explanation — ready to play aloud or send on WhatsApp.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close share with parents dialog"
+                  onClick={() => setParentsOpen(false)}
+                  className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
+                >
+                  <X size={16} />
+                </button>
+              </div>
             </div>
+
+            {/* Scrollable body */}
+            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-2 sm:gap-3.5 sm:px-6 sm:py-2.5">
 
             <div className="flex items-center justify-between gap-3">
               <label
@@ -2250,8 +2256,10 @@ export default function App() {
                 </div>
               )}
             </div>
+            </div>
 
-            <div className="sticky bottom-0 -mx-6 -mb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 border-t border-[var(--color-line)]/70 bg-white/95 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px] sm:-mx-6 sm:-mb-6 sm:flex-row sm:px-6 sm:pb-5 sm:pt-3">
+            {/* Pinned footer CTA */}
+            <div className="flex shrink-0 flex-col gap-2.5 border-t border-[var(--color-line)]/70 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:px-6 sm:pb-5">
               <Button
                 variant="primary"
                 fullWidth
