@@ -799,7 +799,7 @@ export default function App() {
                 Stop putting off scary paperwork.
               </h1>
               <p className="text-[15px] leading-[22px] text-[var(--color-ink-muted)] md:text-[15.5px] md:leading-[22px]">
-                Drop any notice. Get the verdict &amp; reply in 15s.
+                Upload a bill, notice, or receipt. We explain it, list next steps &amp; draft your reply.
               </p>
 
               {inlineError && (
