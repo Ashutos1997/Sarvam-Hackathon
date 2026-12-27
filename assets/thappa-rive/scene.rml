@@ -1609,4 +1609,409 @@
             </KeyedObject>
         </LinearAnimation>
     </Artboard>
+
+    <!-- 7 Hand-Authored Thappa-Family Animated Icons (24x24 scaled x5 -> 120x120, zero genAI) -->
+    <!-- Note: Rive draws children top-down in RML (first child = frontmost, last child = backmost) -->
+    <Artboard defaultStateMachineId="7:2" width="120" height="120" x="0" y="260" isComponent="true" name="icon_health" id="7:1">
+        <Node x="60" y="60" name="Root" id="7:5">
+            <Shape x="29" y="-9.5" name="accent_dot" id="7:6">
+                <Ellipse originX="0.5" originY="0.5" width="13" height="13" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF9E2A2B" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="1.5" name="cross_h">
+                <Rectangle originX="0.5" originY="0.5" width="28" height="10" cornerRadiusTL="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="1.5" name="cross_v">
+                <Rectangle originX="0.5" originY="0.5" width="10" height="28" cornerRadiusTL="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="27" name="bevel">
+                <Rectangle originX="0.5" originY="0.5" width="80" height="10" cornerRadiusTL="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF324468" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="5" name="body">
+                <Rectangle originX="0.5" originY="0.5" width="90" height="60" cornerRadiusTL="12.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-29" name="handle">
+                <Rectangle originX="0.5" originY="0.5" width="35" height="20" cornerRadiusTL="7" name="Path"/>
+                <Stroke thickness="8.75" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF324468" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="75" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="7:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="7:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="7:3" id="7:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="7:3">
+            <KeyedObject objectId="7:5">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="60" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="55" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="60" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="7:6">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.72" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.72" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="8:2" width="120" height="120" x="160" y="260" isComponent="true" name="icon_card" id="8:1">
+        <Node x="60" y="61" name="Root" id="8:5">
+            <Shape x="16" y="15" name="line">
+                <Rectangle originX="0.5" originY="0.5" width="30" height="8" cornerRadiusTL="4" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            </Shape>
+            <Shape x="-22.5" y="13" name="chip" id="8:6">
+                <Rectangle originX="0.5" originY="0.5" width="20" height="14" cornerRadiusTL="4" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFD97706" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-11" name="stripe">
+                <Rectangle originX="0.5" originY="0.5" width="95" height="14" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF324468" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="0" name="body">
+                <Rectangle originX="0.5" originY="0.5" width="95" height="67.5" cornerRadiusTL="12.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="75" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="8:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="8:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="8:3" id="8:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="8:3">
+            <KeyedObject objectId="8:5">
+                <KeyedProperty propertyKey="15">
+                    <KeyFrameDouble value="-0.06" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.06" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-0.06" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="8:6">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.65" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="9:2" width="120" height="120" x="320" y="260" isComponent="true" name="icon_rwa" id="9:1">
+        <Node x="60" y="60" name="Root" id="9:5">
+            <Shape x="0" y="23" name="door" id="9:6">
+                <Rectangle originX="0.5" originY="0.5" width="18" height="16" cornerRadiusTL="4" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF6FD39C" name="Color"/></Fill>
+            </Shape>
+            <Shape x="13" y="0.5" name="w4"><Rectangle originX="0.5" originY="0.5" width="12" height="11" cornerRadiusTL="3" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+            <Shape x="-13" y="0.5" name="w3"><Rectangle originX="0.5" originY="0.5" width="12" height="11" cornerRadiusTL="3" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+            <Shape x="13" y="-19.5" name="w2"><Rectangle originX="0.5" originY="0.5" width="12" height="11" cornerRadiusTL="3" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+            <Shape x="-13" y="-19.5" name="w1"><Rectangle originX="0.5" originY="0.5" width="12" height="11" cornerRadiusTL="3" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill></Shape>
+            <Shape x="0" y="36" name="plinth">
+                <Rectangle originX="0.5" originY="0.5" width="85" height="10" cornerRadiusTL="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF324468" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-1" name="body">
+                <Rectangle originX="0.5" originY="0.5" width="70" height="82.5" cornerRadiusTL="11" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="75" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="9:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="9:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="9:3" id="9:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="9:3">
+            <KeyedObject objectId="9:5">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="60" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="56" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="60" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="9:6">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.6" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="10:2" width="120" height="120" x="480" y="260" isComponent="true" name="icon_rent" id="10:1">
+        <Node x="60" y="60" name="Root" id="10:5">
+            <Shape x="4.5" y="24" name="knob">
+                <Ellipse originX="0.5" originY="0.5" width="7" height="7" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="24" name="door">
+                <Rectangle originX="0.5" originY="0.5" width="22" height="32" cornerRadiusTL="5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-8" name="roof">
+                <PointsPath name="Path">
+                    <StraightVertex x="-44" y="4"/>
+                    <StraightVertex x="0" y="-33"/>
+                    <StraightVertex x="44" y="4"/>
+                </PointsPath>
+                <Stroke thickness="10" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF324468" name="Color"/></Stroke>
+            </Shape>
+            <Shape x="0" y="6" name="house_body">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-35" y="-14"/>
+                    <StraightVertex x="0" y="-44"/>
+                    <StraightVertex x="35" y="-14"/>
+                    <StraightVertex x="35" y="34"/>
+                    <StraightVertex x="-35" y="34"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="22" y="-24" name="chimney" id="10:6">
+                <Rectangle originX="0.5" originY="0.5" width="11" height="17" cornerRadiusTL="2.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF6FD39C" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="75" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="10:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="10:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="10:3" id="10:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="10:3">
+            <KeyedObject objectId="10:5">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="60" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="55.5" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="60" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="10:6">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.62" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="11:2" width="120" height="120" x="640" y="260" isComponent="true" name="icon_lock" id="11:1">
+        <Node x="60" y="60" name="Root" id="11:5">
+            <Shape x="0" y="19" name="slot">
+                <Rectangle originX="0.5" originY="0.5" width="7" height="10" cornerRadiusTL="3.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF6FD39C" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="11" name="keyhole" id="11:7">
+                <Ellipse originX="0.5" originY="0.5" width="16" height="16" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF6FD39C" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="32" name="bevel">
+                <Rectangle originX="0.5" originY="0.5" width="60" height="9" cornerRadiusTL="4.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF324468" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="15" name="body">
+                <Rectangle originX="0.5" originY="0.5" width="70" height="50" cornerRadiusTL="12.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-21" name="shackle" id="11:6">
+                <Rectangle originX="0.5" originY="0.5" width="35" height="36" cornerRadiusTL="17.5" name="Path"/>
+                <Stroke thickness="10" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF324468" name="Color"/></Stroke>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="65" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="11:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="11:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="11:3" id="11:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="11:3">
+            <KeyedObject objectId="11:6">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="-21" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-27" frame="40" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="-21" frame="70" interpolationType="linear"/>
+                    <KeyFrameDouble value="-21" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="11:7">
+                <KeyedProperty propertyKey="18">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.65" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="12:2" width="120" height="120" x="800" y="260" isComponent="true" name="icon_mic" id="12:1">
+        <Node x="60" y="60" name="Root" id="12:5">
+            <Shape x="29" y="-31" name="live_dot" id="12:6">
+                <Ellipse originX="0.5" originY="0.5" width="15" height="15" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFD97706" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-25" name="grille">
+                <Rectangle originX="0.5" originY="0.5" width="16" height="7" cornerRadiusTL="3.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="-17" name="capsule">
+                <Rectangle originX="0.5" originY="0.5" width="32" height="51" cornerRadiusTL="16" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="10" name="cradle">
+                <PointsPath name="Path">
+                    <StraightVertex x="-29" y="-14"/>
+                    <StraightVertex x="-24" y="6"/>
+                    <StraightVertex x="0" y="14"/>
+                    <StraightVertex x="24" y="6"/>
+                    <StraightVertex x="29" y="-14"/>
+                </PointsPath>
+                <Stroke thickness="9" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF324468" name="Color"/></Stroke>
+            </Shape>
+            <Shape x="0" y="31" name="stem">
+                <Rectangle originX="0.5" originY="0.5" width="9" height="15" cornerRadiusTL="4.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="38" name="base">
+                <Rectangle originX="0.5" originY="0.5" width="32" height="9" cornerRadiusTL="4.5" name="Path"/>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="60" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="12:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="12:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="12:3" id="12:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="12:3">
+            <KeyedObject objectId="12:5">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="60" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="56" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.42" y1="0" x2="0.58" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="60" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="12:6">
+                <KeyedProperty propertyKey="16">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.65" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+                <KeyedProperty propertyKey="17">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0.65" frame="60" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="1" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <Artboard defaultStateMachineId="13:2" width="120" height="120" x="960" y="260" isComponent="true" name="icon_upload" id="13:1">
+        <Node x="60" y="60" name="Root" id="13:5">
+            <Node x="0" y="6" name="arrow" id="13:6">
+                <Shape x="0" y="-5" name="arrow_head">
+                    <PointsPath name="Path">
+                        <StraightVertex x="-14" y="4"/>
+                        <StraightVertex x="0" y="-10"/>
+                        <StraightVertex x="14" y="4"/>
+                    </PointsPath>
+                    <Stroke thickness="9.5" cap="round" join="round" name="Stroke"><SolidColor colorValue="FF6FD39C" name="Color"/></Stroke>
+                </Shape>
+                <Shape x="0" y="4" name="arrow_stem">
+                    <Rectangle originX="0.5" originY="0.5" width="9.5" height="28" cornerRadiusTL="4.75" name="Path"/>
+                    <Fill name="Fill"><SolidColor colorValue="FF6FD39C" name="Color"/></Fill>
+                </Shape>
+            </Node>
+            <Shape x="0" y="0" name="fold">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="10" y="-42"/>
+                    <StraightVertex x="10" y="-20"/>
+                    <StraightVertex x="32" y="-20"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF324468" name="Color"/></Fill>
+            </Shape>
+            <Shape x="0" y="0" name="doc">
+                <PointsPath isClosed="true" name="Path">
+                    <StraightVertex x="-32" y="-42"/>
+                    <StraightVertex x="10" y="-42"/>
+                    <StraightVertex x="32" y="-20"/>
+                    <StraightVertex x="32" y="42"/>
+                    <StraightVertex x="-32" y="42"/>
+                </PointsPath>
+                <Fill name="Fill"><SolidColor colorValue="FF162038" name="Color"/></Fill>
+            </Shape>
+        </Node>
+        <Shape x="60" y="105" name="shadow">
+            <Ellipse originX="0.5" originY="0.5" width="65" height="12" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="FFE2E8F0" name="Color"/></Fill>
+        </Shape>
+        <StateMachine name="State Machine 1" id="13:2">
+            <StateMachineLayer name="Layer 1">
+                <AnyState/>
+                <EntryState><StateTransition stateToId="13:4"/></EntryState>
+                <ExitState/>
+                <AnimationState animationId="13:3" id="13:4"/>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation name="Loop" duration="120" fps="60" loopValue="1" id="13:3">
+            <KeyedObject objectId="13:6">
+                <KeyedProperty propertyKey="14">
+                    <KeyFrameDouble value="8" frame="0" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="0" frame="56" interpolationType="cubic"><CubicEaseInterpolator x1="0.16" y1="1" x2="0.3" y2="1"/></KeyFrameDouble>
+                    <KeyFrameDouble value="8" frame="120" interpolationType="linear"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
 </Rive>
