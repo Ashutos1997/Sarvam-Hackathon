@@ -256,6 +256,7 @@ SAMPLES = [
             },
             "extracted_markdown": (
                 "# सूर्योदय रेज़िडेंट्स एसोसिएशन\n\n"
+                "- सूचना क्र.: **RWA-2026-114**\n"
                 "- लिफ्ट संख्या 2 जांच: **28 दिसंबर, सुबह 10 से दोपहर 2 बजे**\n"
                 "- मासिक शुल्क: **₹3,200** (कोई अतिरिक्त शुल्क नहीं)\n"
                 "- अंतिम तिथि: **10 जनवरी 2027**"
@@ -345,6 +346,7 @@ SAMPLES = [
                 "- Total deposit: **₹1,00,000**\n"
                 "- Proposed painting deduction: **₹14,000** (no invoice attached)\n"
                 "- Deep cleaning: **₹4,000**\n"
+                "- Total proposed deduction: **₹18,000**\n"
                 "- Refund offered: **₹82,000**"
             ),
             "summary": [

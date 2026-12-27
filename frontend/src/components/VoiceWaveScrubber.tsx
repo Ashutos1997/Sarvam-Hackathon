@@ -36,7 +36,7 @@ export function VoiceWaveScrubber({
   isPlaying,
   onSeek,
   audioRef,
-  riveSrc = '/voice-wave.riv',
+  riveSrc,
   stateMachine = 'VoiceWave',
   disabled = false,
 }: VoiceWaveScrubberProps) {
@@ -85,8 +85,9 @@ export function VoiceWaveScrubber({
     return () => window.cancelAnimationFrame(rafId);
   }, [isPlaying, isDragging, audioRef, applyVisualProgress]);
 
-  // Only load the Rive WASM chunk when a real .riv file is hosted (guards against SPA HTML fallback)
+  // Only load the Rive WASM chunk when a riveSrc is explicitly passed and hosted (guards against 404s & SPA HTML fallback)
   useEffect(() => {
+    if (!riveSrc) return;
     let cancelled = false;
     fetch(riveSrc, { method: 'HEAD' })
       .then((res) => {
@@ -200,7 +201,7 @@ export function VoiceWaveScrubber({
         disabled ? 'cursor-default opacity-80' : isDragging ? 'cursor-grabbing' : 'cursor-pointer'
       }`}
     >
-      {hasRiveAsset ? (
+      {hasRiveAsset && riveSrc ? (
         <RiveErrorBoundary fallback={nativeWaveform}>
           <Suspense fallback={nativeWaveform}>
             <div className="pointer-events-none h-[36px] w-full">

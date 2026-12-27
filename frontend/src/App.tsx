@@ -190,6 +190,7 @@ export default function App() {
 
   // Share with Parents sheet state
   const [parentsOpen, setParentsOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const [lang, setLang] = useState('hi-IN');
   const [parentsData, setParentsData] = useState<ParentsSummary | null>(null);
   const [parentsLoading, setParentsLoading] = useState(false);
@@ -234,7 +235,7 @@ export default function App() {
 
   // Lock background scroll while a bottom sheet / modal is open
   useEffect(() => {
-    const anyOpen = parentsOpen || Boolean(screen === 'scanning' && overlayError);
+    const anyOpen = parentsOpen || privacyOpen || Boolean(screen === 'scanning' && overlayError);
     if (!anyOpen) {
       setSheetDragY(0);
       return;
@@ -244,7 +245,7 @@ export default function App() {
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [parentsOpen, overlayError, screen]);
+  }, [parentsOpen, privacyOpen, overlayError, screen]);
 
   const makeHandleProps = (onClose: () => void) => ({
     onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
@@ -916,9 +917,17 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 pb-6 pt-2.5 text-[12px] text-[var(--color-ink-subtle)]">
+              <div className="flex flex-wrap items-center gap-1.5 pb-6 pt-2.5 text-[12px] text-[var(--color-ink-subtle)]">
                 <PrivacyLockIcon size={15} />
                 <span>Deleted right after decoding. Nothing is stored.</span>
+                <span aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => setPrivacyOpen(true)}
+                  className="cursor-pointer font-medium text-[var(--color-ink-muted)] underline underline-offset-2 hover:text-[var(--color-ink)]"
+                >
+                  How it works
+                </button>
               </div>
             </div>
 
@@ -1665,8 +1674,11 @@ export default function App() {
                 })()}
               </div>
 
-              {/* Smart Bottom Card: Calm closure on FYI/pay_now, Quick Action on action_needed, full Reply Composer on disputes */}
-              {(doc.verdict.stamp_tone === 'settled' || doc.verdict.stamp_tone === 'action' || doc.verdict.recommended_mode === 'pay_now') && !showReplyOnFyi ? (
+              {/* Smart Bottom Card: Calm closure on FYI/pay_now, Quick Action on non-dispute action_needed, full Reply Composer on disputes */}
+              {(doc.verdict.stamp_tone === 'settled' ||
+                (doc.verdict.stamp_tone === 'action' && doc.verdict.recommended_mode !== 'dispute_reply') ||
+                doc.verdict.recommended_mode === 'pay_now') &&
+              !showReplyOnFyi ? (
                 <div className="flex shrink-0 flex-col gap-3">
                   {doc.verdict.stamp_tone === 'settled' ? (
                     <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1905,7 +1917,7 @@ export default function App() {
                 ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
                 : { transition: 'transform 180ms ease-out' }
             }
-            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90vh] w-full max-w-[600px] flex-col gap-5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-8`}
+            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[92vh] w-full max-w-[600px] flex-col gap-3.5 overflow-y-auto rounded-t-[16px] border border-[var(--color-line-strong)] px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:gap-3.5 sm:rounded-[16px] sm:p-6`}
           >
             <div
               {...makeHandleProps(() => setParentsOpen(false))}
@@ -2003,7 +2015,7 @@ export default function App() {
               </span>
             </div>
 
-            <div className="flex flex-col gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-4">
+            <div className="flex flex-col gap-2 rounded-[12px] border border-[var(--color-line)] bg-[var(--color-desk)] p-3.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono-num text-[11px] font-semibold text-[var(--color-ink-subtle)]">
                   WhatsApp preview
@@ -2012,7 +2024,7 @@ export default function App() {
                   {LANGUAGES.find((l) => l.code === lang)?.label || 'हिन्दी'} · Ready
                 </span>
               </div>
-              <div className="relative flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-white p-4">
+              <div className="relative flex flex-col gap-1.5 rounded-[10px] border border-[var(--color-line)] bg-white p-3.5">
                 <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 h-[6px] w-[6px] border-l border-t border-[#94A3B8]/60" />
                 <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 h-[6px] w-[6px] border-r border-t border-[#94A3B8]/60" />
                 <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 h-[6px] w-[6px] border-b border-l border-[#94A3B8]/60" />
@@ -2239,7 +2251,7 @@ export default function App() {
               )}
             </div>
 
-            <div className="flex flex-col gap-2.5 sm:flex-row">
+            <div className="sticky bottom-0 -mx-6 -mb-[max(1.25rem,env(safe-area-inset-bottom))] flex flex-col gap-2.5 border-t border-[var(--color-line)]/70 bg-white/95 px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-[2px] sm:-mx-6 sm:-mb-6 sm:flex-row sm:px-6 sm:pb-5 sm:pt-3">
               <Button
                 variant="primary"
                 fullWidth
@@ -2265,6 +2277,59 @@ export default function App() {
                   <span>Save MP3</span>
                 </a>
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {privacyOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="privacy-dialog-title"
+          className="animate-backdrop fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+          onClick={() => setPrivacyOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-sheet paper-sheet flex w-full max-w-[460px] flex-col gap-4 rounded-t-[16px] border border-[var(--color-line-strong)] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)]">
+                  <PrivacyLockIcon size={18} />
+                </span>
+                <h2 id="privacy-dialog-title" className="text-[17px] font-bold tracking-[-0.02em] text-[var(--color-ink)]">
+                  How your paper is handled
+                </h2>
+              </div>
+              <button
+                type="button"
+                aria-label="Close privacy info"
+                onClick={() => setPrivacyOpen(false)}
+                className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <ul className="flex flex-col gap-2.5 text-[13.5px] leading-[20px] text-[var(--color-ink-muted)]">
+              <li>
+                <strong className="font-semibold text-[var(--color-ink)]">No storage or accounts:</strong>{' '}
+                Files are decoded in memory for this session only. Niptara has no database and keeps no copy of your notice, audio, or replies.
+              </li>
+              <li>
+                <strong className="font-semibold text-[var(--color-ink)]">Encrypted transit:</strong>{' '}
+                Uploads are sent over HTTPS directly to Sarvam AI APIs (Document AI, Prism, 105B, Translate, Saaras, and latest TTS model) to produce your breakdown.
+              </li>
+              <li>
+                <strong className="font-semibold text-[var(--color-ink)]">Informational guide only:</strong>{' '}
+                Niptara helps you read and draft faster — it is not legal, medical, or financial advice. Review all amounts and dates before sending.
+              </li>
+            </ul>
+            <div className="flex items-center justify-end pt-1">
+              <Button variant="primary" size="sm" onClick={() => setPrivacyOpen(false)}>
+                Got it
+              </Button>
             </div>
           </div>
         </div>
