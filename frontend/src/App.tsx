@@ -1075,8 +1075,8 @@ export default function App() {
                 className="flex w-full flex-col overflow-hidden rounded-[12px] border border-[var(--color-line)] bg-white shadow-[0_1px_3px_rgba(22,32,56,0.04)]"
               >
                 <StepRow status={scanStep > 0 ? 'done' : 'active'} label="Reading text and tables" meta={scanStep > 0 ? 'Done' : 'Vision'} />
-                <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & money at stake" meta={scanStep > 1 ? 'Done' : 'Prism'} />
-                <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing your summary & reply draft" meta="105B" />
+                <StepRow status={scanStep > 1 ? 'done' : scanStep === 1 ? 'active' : 'pending'} label="Checking urgency & risk" meta={scanStep > 1 ? 'Done' : 'Prism'} />
+                <StepRow status={scanStep === 2 ? 'active' : 'pending'} label="Writing summary & reply" meta="105B" />
               </div>
               <div className="flex flex-col items-center gap-3 pt-1">
                 <span className="text-[13px] text-[var(--color-ink-muted)]">Usually takes 8–12 seconds.</span>
@@ -1475,7 +1475,7 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-3">
                   <StampBadge tone={doc.verdict.stamp_tone} label={doc.verdict.stamp_label} stamped />
                   <span className="text-[13px] text-[var(--color-ink-muted)]">
-                    {doc.verdict.due} · {doc.verdict.category} · Urgency {doc.verdict.urgency}/5
+                    {doc.verdict.category}
                   </span>
                 </div>
                 <h1 className="font-serif-display text-balance text-[22px] font-medium leading-[1.22] tracking-[-0.015em] text-[var(--color-ink)] md:text-[26px] md:leading-[1.2]">
@@ -1520,7 +1520,15 @@ export default function App() {
                   }}
                   className="flex cursor-pointer flex-col gap-0.5 rounded-[12px] border border-[var(--color-line)] bg-white px-2.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[#94A3B8] hover:shadow-[0_4px_12px_rgba(15,23,42,0.05)] active:translate-y-0 sm:px-3.5"
                 >
-                  <span className="font-mono-num break-words text-[13.5px] font-semibold leading-tight tracking-[-0.02em] text-[var(--color-dispute)] sm:text-[16px]">
+                  <span
+                    className={`font-mono-num line-clamp-2 text-[12.5px] font-semibold leading-tight tracking-[-0.02em] sm:text-[15.5px] ${
+                      doc.verdict.stamp_tone === 'settled'
+                        ? 'text-[var(--color-settled)]'
+                        : doc.verdict.stamp_tone === 'action'
+                          ? 'text-[var(--color-action)]'
+                          : 'text-[var(--color-dispute)]'
+                    }`}
+                  >
                     {doc.meta || doc.verdict.category}
                   </span>
                   <span className="text-[11px] leading-[15px] text-[var(--color-ink-subtle)] sm:text-[11.5px]">
