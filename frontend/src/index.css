@@ -384,10 +384,35 @@ body {
 .animate-ambient-b { animation: ambientDriftB 26s ease-in-out infinite; will-change: transform; }
 .animate-ambient-c { animation: ambientDriftC 30s ease-in-out infinite; will-change: transform; }
 
+/* Subtle Thappa-family icon micro-motion (0 KB WASM, Rive-style cubic ease) */
+@keyframes iconDotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.65; transform: scale(0.84); }
+}
+@keyframes iconArrowLift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-1.8px); }
+}
+.icon-dot-pulse { transform-origin: center; transform-box: fill-box; }
+.group:hover .icon-dot-pulse,
+.animate-icon-dot {
+  animation: iconDotPulse 1.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.icon-door-glow { transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+.group:hover .icon-door-glow { opacity: 0.8; }
+.icon-lock-shackle { transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.icon-lock-wrap:hover .icon-lock-shackle { transform: translateY(0.8px); }
+.group:hover .icon-upload-arrow { animation: iconArrowLift 900ms cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-ambient-a,
   .animate-ambient-b,
   .animate-ambient-c,
+  .animate-icon-dot,
+  .group:hover .icon-dot-pulse,
+  .group:hover .icon-upload-arrow,
   .animate-scan-line,
   .animate-doc-float,
   .animate-crop-breath,

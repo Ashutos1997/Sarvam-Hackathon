@@ -1,16 +1,11 @@
 import {
   ArrowLeft,
-  Buildings,
   CaretDown,
   Check,
   Copy,
-  CreditCard,
   DownloadSimple,
   EnvelopeSimple,
   FileText,
-  FirstAidKit,
-  House,
-  LockSimple,
   Microphone,
   Pause,
   Play,
@@ -20,6 +15,14 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { Thappa } from './components/Thappa';
+import {
+  CreditCardIcon,
+  HealthInsuranceIcon,
+  PrivacyLockIcon,
+  RentHouseIcon,
+  RwaBuildingIcon,
+  VoiceMicIcon,
+} from './components/ThappaIcons';
 import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './components/UI';
 import { VoiceWaveScrubber } from './components/VoiceWaveScrubber';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
@@ -100,34 +103,34 @@ function renderHighlightedText(text: string, query?: string) {
 function SampleIcon({ id }: { id: string }) {
   if (id.includes('insurance')) {
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-dispute-bg)] text-[var(--color-dispute)]">
-        <FirstAidKit size={14} weight="regular" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-dispute-br)] bg-[var(--color-dispute-bg)]">
+        <HealthInsuranceIcon size={18} />
       </span>
     );
   }
   if (id.includes('card') || id.includes('penalty')) {
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-action-bg)] text-[var(--color-action)]">
-        <CreditCard size={14} weight="regular" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)]">
+        <CreditCardIcon size={18} />
       </span>
     );
   }
   if (id.includes('rwa') || id.includes('hindi')) {
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-settled-bg)] text-[var(--color-settled)]">
-        <Buildings size={14} weight="regular" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)]">
+        <RwaBuildingIcon size={18} />
       </span>
     );
   }
   if (id.includes('rent') || id.includes('deposit')) {
     return (
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)]">
-        <House size={14} weight="regular" />
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-line)] bg-[var(--color-tray)]">
+        <RentHouseIcon size={18} />
       </span>
     );
   }
   return (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)]">
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-line)] bg-[var(--color-tray)] text-[var(--color-ink-muted)]">
       <FileText size={14} weight="regular" />
     </span>
   );
@@ -913,7 +916,7 @@ export default function App() {
               </div>
 
               <div className="flex items-center gap-1.5 pb-6 pt-2.5 text-[12px] text-[var(--color-ink-subtle)]">
-                <LockSimple size={13} aria-hidden="true" />
+                <PrivacyLockIcon size={15} />
                 <span>Deleted right after decoding. Nothing is stored.</span>
               </div>
             </div>
@@ -2215,7 +2218,7 @@ export default function App() {
                     </>
                   ) : (
                     <>
-                      <Microphone size={13} weight="bold" />
+                      <VoiceMicIcon size={15} active={voiceRecording} />
                       <span>
                         {voiceBusy ? 'Thinking…' : voiceError ? 'Try again' : voiceAnswer ? 'Ask again' : (
                           <>

@@ -136,7 +136,7 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 </details>
 
 <details>
-<summary><strong>Design System · 3 organized boards (Foundations, Core Components, Patterns &amp; Mascot)</strong></summary>
+<summary><strong>Design System · 4 organized boards (Foundations, Core Components, Patterns &amp; Mascot, Custom Icons)</strong></summary>
 
 #### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
 ![Design System — 01 Foundations](./assets/screens/ds-01-foundations-v2.jpg)
@@ -146,6 +146,9 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 
 #### 03 · Patterns & Mascot (Adaptive S3, Guardrails, Voice Q&A, Thappa)
 ![Design System — 03 Patterns & Mascot](./assets/screens/ds-03-patterns-mascot-v2.jpg)
+
+#### 04 · Custom Icons (Thappa Family · 7 hand-authored vector icons, 0 genAI)
+![Design System — 04 Custom Icons](./assets/screens/ds-04-custom-icons.jpg)
 
 </details>
 
