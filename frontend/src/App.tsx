@@ -1127,9 +1127,17 @@ export default function App() {
             </section>
 
             {/* Centered attribution — always visible on laptop, desktop & mobile */}
-            <footer className="flex w-full flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-6 text-[12px] text-[var(--color-ink-subtle)]">
+            <footer className="flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 pt-6 text-[12px] text-[var(--color-ink-subtle)]">
               <span className="hidden sm:inline">Informational guide, not legal or financial advice.</span>
               <span className="sm:hidden">Not stored after decode</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => setPrivacyOpen(true)}
+                className="cursor-pointer rounded-[4px] underline decoration-[#CBD5E1] underline-offset-2 transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-brand)]"
+              >
+                Privacy
+              </button>
               <span aria-hidden="true">·</span>
               <div className="flex items-center gap-1.5">
                 <span>Powered by</span>
@@ -2503,7 +2511,25 @@ export default function App() {
                 Niptara helps you read and draft faster — it is not legal, medical, or financial advice. Review all amounts and dates before sending.
               </li>
             </ul>
-            <div className="flex items-center justify-end pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] pt-3">
+              <span className="text-[11.5px] leading-[16px] text-[var(--color-ink-subtle)]">
+                Updated Dec 2026 ·{' '}
+                <a
+                  href="https://www.sarvam.ai/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-2 hover:text-[var(--color-ink)]"
+                >
+                  Sarvam AI privacy
+                </a>
+                {' · '}
+                <a
+                  href="mailto:ashutos1997@gmail.com"
+                  className="underline underline-offset-2 hover:text-[var(--color-ink)]"
+                >
+                  Contact
+                </a>
+              </span>
               <Button variant="primary" size="sm" onClick={() => setPrivacyOpen(false)}>
                 Got it
               </Button>
