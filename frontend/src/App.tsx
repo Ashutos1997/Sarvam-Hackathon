@@ -21,6 +21,7 @@ import {
   PrivacyLockIcon,
   RentHouseIcon,
   RwaBuildingIcon,
+  UploadPaperIcon,
   VoiceMicIcon,
 } from './components/ThappaIcons';
 import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './components/UI';
@@ -897,7 +898,7 @@ export default function App() {
                       dragOver ? '-translate-y-1.5 -rotate-3 scale-105' : 'group-hover:-translate-y-0.5'
                     }`}
                   >
-                    <Thappa mood="idle" size={34} />
+                    <UploadPaperIcon size={26} />
                   </div>
                 </div>
                 <div className="flex flex-col items-center gap-0.5">
@@ -1580,36 +1581,23 @@ export default function App() {
                   ))}
                 </div>
                 {allDone && (
-                  <div className="animate-sheet flex flex-col items-start gap-2.5 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3 text-[14px] sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <Thappa mood="settled" size={34} className="shrink-0" />
-                      <svg
-                        viewBox="0 0 20 20"
-                        className="h-5 w-5 shrink-0 text-[var(--color-settled)]"
-                        fill="none"
-                        aria-hidden="true"
-                      >
-                        <circle cx="10" cy="10" r="8.5" stroke="currentColor" strokeOpacity="0.3" strokeWidth="1.5" />
-                        <path
-                          d="M6.2 10.3L8.8 12.9L14 7.5"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="animate-check-draw"
-                        />
-                      </svg>
-                      <span className="font-semibold leading-snug text-[var(--color-settled)]">
-                        All steps cleared. That's off your desk.
+                  <div className="animate-sheet flex flex-col items-start gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3.5">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-[var(--color-settled-br)] bg-white">
+                        <Thappa mood="settled" size={32} />
                       </span>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-[14.5px] font-bold leading-snug text-[var(--color-settled)]">
+                          All steps cleared. That's off your desk.
+                        </span>
+                        <span className="text-[12.5px] leading-snug text-[var(--color-ink-muted)]">
+                          Stamped &amp; settled — ready to share a calm update with parents.
+                        </span>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setScreen('landing')}
-                      className="shrink-0 cursor-pointer self-end text-[13px] font-medium text-[var(--color-settled)] underline sm:self-auto"
-                    >
+                    <Button variant="primary" size="sm" onClick={() => setScreen('landing')} className="shrink-0 self-end sm:self-auto">
                       Settle another
-                    </button>
+                    </Button>
                   </div>
                 )}
                 {doc.verdict.escalation && (() => {
@@ -2020,7 +2008,11 @@ export default function App() {
                   {LANGUAGES.find((l) => l.code === lang)?.label || 'हिन्दी'} · Ready
                 </span>
               </div>
-              <div className="flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-white p-3.5">
+              <div className="relative flex flex-col gap-2 rounded-[10px] border border-[var(--color-line)] bg-white p-4">
+                <span aria-hidden="true" className="pointer-events-none absolute left-1.5 top-1.5 h-[6px] w-[6px] border-l border-t border-[#94A3B8]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute right-1.5 top-1.5 h-[6px] w-[6px] border-r border-t border-[#94A3B8]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 left-1.5 h-[6px] w-[6px] border-b border-l border-[#94A3B8]/60" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-1.5 right-1.5 h-[6px] w-[6px] border-b border-r border-[#94A3B8]/60" />
                 {parentsLoading || !effectiveParentsData ? (
                   <div className="py-4 text-center text-[14px] text-[var(--color-ink-muted)]">
                     Translating in everyday language…

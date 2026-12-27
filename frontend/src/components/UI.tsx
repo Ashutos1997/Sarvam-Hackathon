@@ -35,14 +35,14 @@ export function Button({
   className?: string;
 }) {
   const base =
-    'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2';
+    'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2';
   const sizing = size === 'sm' ? 'px-3.5 py-2 text-[13px] rounded-[8px]' : 'px-[18px] py-[11px] text-[14px] rounded-[8px]';
   const styles =
     variant === 'primary'
-      ? 'bg-[var(--color-brand)] text-white border border-[var(--color-brand)] hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-active)] font-semibold'
+      ? 'bg-[var(--color-brand)] text-white border border-[var(--color-brand)] border-b-[3px] border-b-[#0B2118] shadow-[0_3px_10px_-4px_rgba(27,67,50,0.35)] hover:bg-[var(--color-brand-hover)] active:bg-[var(--color-brand-active)] active:border-b active:translate-y-[2px] active:shadow-none font-semibold'
       : variant === 'secondary'
-      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line-strong)] hover:bg-[#E2E8F0] active:bg-[#CBD5E1] font-medium'
-      : 'bg-white text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[var(--color-tray)] active:bg-[#E2E8F0]';
+      ? 'bg-[var(--color-tray)] text-[var(--color-ink)] border border-[var(--color-line-strong)] hover:bg-[#E2E8F0] active:bg-[#CBD5E1] active:scale-[0.985] font-medium'
+      : 'bg-white text-[var(--color-ink)] border border-[var(--color-line)] hover:bg-[var(--color-tray)] active:bg-[#E2E8F0] active:scale-[0.985]';
 
   return (
     <button
@@ -81,24 +81,44 @@ export function StampBadge({
   dot?: boolean;
   stamped?: boolean;
 }) {
-  const stampedBorder =
+  const stampedFrame =
     tone === 'dispute'
-      ? 'border-[1.5px] border-[var(--color-dispute)] outline outline-1 -outline-offset-4 outline-[var(--color-dispute-br)]'
+      ? 'border-[1.5px] border-[var(--color-dispute)] -rotate-[1.2deg] shadow-[0_2px_0_rgba(158,42,43,0.14)]'
       : tone === 'action'
-      ? 'border-[1.5px] border-[var(--color-action)] outline outline-1 -outline-offset-4 outline-[var(--color-action-br)]'
+      ? 'border-[1.5px] border-[var(--color-action)] rotate-[0.9deg] shadow-[0_2px_0_rgba(146,64,14,0.14)]'
       : tone === 'settled'
-      ? 'border-[1.5px] border-[var(--color-settled)] outline outline-1 -outline-offset-4 outline-[var(--color-settled-br)]'
-      : 'border-[1.5px] border-[var(--color-ink-muted)] outline outline-1 -outline-offset-4 outline-[var(--color-line-strong)]';
+      ? 'border-[1.5px] border-[var(--color-settled)] -rotate-[0.8deg] shadow-[0_2px_0_rgba(27,67,50,0.14)]'
+      : 'border-[1.5px] border-[var(--color-ink-muted)] -rotate-[0.6deg] shadow-[0_2px_0_rgba(71,85,105,0.12)]';
+
+  const innerDash =
+    tone === 'dispute'
+      ? 'border-[rgba(158,42,43,0.42)]'
+      : tone === 'action'
+      ? 'border-[rgba(146,64,14,0.42)]'
+      : tone === 'settled'
+      ? 'border-[rgba(27,67,50,0.38)]'
+      : 'border-[rgba(71,85,105,0.35)]';
+
+  if (stamped) {
+    return (
+      <span
+        className={`font-mono-num animate-stamp inline-flex w-fit rounded-[7px] p-[3px] ${TONE_CLASSES[tone]} ${stampedFrame}`}
+      >
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-[4px] border border-dashed px-3 py-[4px] text-[12px] font-bold tracking-[0.04em] ${innerDash}`}
+        >
+          {dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} />}
+          {label}
+        </span>
+      </span>
+    );
+  }
 
   return (
     <span
-      className={`font-mono-num inline-flex w-fit items-center gap-1.5 px-2.5 py-1 text-[12px] ${
+      className={`font-mono-num inline-flex w-fit items-center gap-1.5 border px-2.5 py-1 text-[12px] font-semibold tracking-[0.02em] ${
         dot ? 'rounded-full' : 'rounded-[4px]'
-      } ${TONE_CLASSES[tone]} ${
-        stamped
-          ? `animate-stamp ${stampedBorder} font-bold tracking-[0.05em] px-3 py-[5px]`
-          : 'border font-semibold tracking-[0.02em]'
-      }`}
+      } ${TONE_CLASSES[tone]}`}
     >
       {dot && <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${TONE_DOT[tone]}`} />}
       {label}
