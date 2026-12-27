@@ -186,6 +186,34 @@ export default function App() {
   const [, setPendingName] = useState('');
   const [inlineError, setInlineError] = useState<ApiErrorDetail | null>(null);
   const [overlayError, setOverlayError] = useState<ApiErrorDetail | null>(null);
+  const [errorClosing, setErrorClosing] = useState(false);
+  const errorCloseTimerRef = useRef<number | null>(null);
+
+  const closeOverlayError = (onAfter?: () => void) => {
+    if (!overlayError || errorClosing) return;
+    onAfter?.();
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setOverlayError(null);
+      setErrorClosing(false);
+      setScreen('landing');
+      return;
+    }
+    setErrorClosing(true);
+    const delay = window.innerWidth < 640 ? 260 : 240;
+    if (errorCloseTimerRef.current) window.clearTimeout(errorCloseTimerRef.current);
+    errorCloseTimerRef.current = window.setTimeout(() => {
+      setOverlayError(null);
+      setErrorClosing(false);
+      setScreen('landing');
+      errorCloseTimerRef.current = null;
+    }, delay);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (errorCloseTimerRef.current) window.clearTimeout(errorCloseTimerRef.current);
+    };
+  }, []);
   const [dragOver, setDragOver] = useState(false);
 
   // Share with Parents sheet state
@@ -344,8 +372,7 @@ export default function App() {
       } else if (parentsOpen) {
         closeParents();
       } else if (overlayError) {
-        setOverlayError(null);
-        setScreen('landing');
+        closeOverlayError();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -1310,29 +1337,29 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="scan-error-title"
-          style={{
-            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
-          }}
-          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
-          onClick={() => {
-            setOverlayError(null);
-            setScreen('landing');
-          }}
+          style={
+            errorClosing
+              ? undefined
+              : {
+                  backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+                }
+          }
+          className={`${errorClosing ? 'animate-backdrop-exit bg-[#0F172A]/[0.42] ' : sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
+          onClick={() => closeOverlayError()}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={
-              sheetDragY > 0
-                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
-                : { transition: 'transform 180ms ease-out' }
+              errorClosing
+                ? undefined
+                : sheetDragY > 0
+                  ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                  : { transition: 'transform 180ms ease-out' }
             }
-            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-8`}
+            className={`${errorClosing ? 'animate-sheet-exit ' : sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[480px] flex-col gap-5 rounded-t-[16px] border border-[var(--color-line)] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-8`}
           >
             <div
-              {...makeHandleProps(() => {
-                setOverlayError(null);
-                setScreen('landing');
-              })}
+              {...makeHandleProps(() => closeOverlayError())}
               aria-hidden="true"
               className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-2 active:cursor-grabbing sm:hidden"
             >
@@ -1353,10 +1380,7 @@ export default function App() {
                     <button
                       type="button"
                       aria-label="Close error dialog"
-                      onClick={() => {
-                        setOverlayError(null);
-                        setScreen('landing');
-                      }}
+                      onClick={() => closeOverlayError()}
                       className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] transition-colors hover:text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]"
                     >
                       <X size={16} />
@@ -1390,22 +1414,14 @@ export default function App() {
                     <Button
                       variant="primary"
                       fullWidth
-                      onClick={() => {
-                        setOverlayError(null);
-                        setScreen('landing');
-                        if (isNotNotice) fileInputRef.current?.click();
-                      }}
+                      onClick={() => closeOverlayError(() => { if (isNotNotice) fileInputRef.current?.click(); })}
                     >
                       {isNotNotice ? 'Upload another' : 'Retake photo'}
                     </Button>
                     <Button
                       variant="ghost"
                       className="w-full shrink-0 whitespace-nowrap sm:w-fit"
-                      onClick={() => {
-                        setOverlayError(null);
-                        setScreen('landing');
-                        if (!isNotNotice) fileInputRef.current?.click();
-                      }}
+                      onClick={() => closeOverlayError(() => { if (!isNotNotice) fileInputRef.current?.click(); })}
                     >
                       {isNotNotice ? (
                         'Try a sample'
