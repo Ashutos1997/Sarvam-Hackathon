@@ -136,7 +136,7 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 </details>
 
 <details>
-<summary><strong>Design System · 4 organized boards (Foundations, Core Components, Patterns &amp; Mascot, Custom Icons)</strong></summary>
+<summary><strong>Design System · 5 organized boards (Foundations, Core Components, Patterns &amp; Mascot, Custom Icons, Craft Lab)</strong></summary>
 
 #### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
 ![Design System — 01 Foundations](./assets/screens/ds-01-foundations-v2.jpg)
@@ -149,6 +149,9 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 
 #### 04 · Custom Icons (Thappa Family · 7 hand-authored vector icons, 0 genAI)
 ![Design System — 04 Custom Icons](./assets/screens/ds-04-custom-icons.jpg)
+
+#### 05 · Thappa Craft Lab (Ink Stamp, Press Lip, Dropzone Icon, Crop Marks &amp; Settled Seal)
+![Design System — 05 Thappa Craft Lab](./assets/screens/ds-05-craft-lab.jpg)
 
 </details>
 

@@ -1328,14 +1328,18 @@ export default function App() {
                       <div
                         id="niptara-highlight"
                         key={citePulseKey}
-                        className={`flex flex-col gap-2 border-y py-2.5 transition-colors ${
+                        className={`relative flex flex-col gap-2 rounded-[6px] border-y px-3 py-3 transition-colors ${
                           citePulseKey > 0 ? 'animate-cite-pulse ' : ''
                         }${
                           highlightActive
-                            ? 'border-[var(--color-line-strong)]'
+                            ? 'border-[var(--color-line-strong)] bg-[var(--color-desk)]/60'
                             : 'border-[var(--color-line)]'
                         }`}
                       >
+                        <span aria-hidden="true" className="pointer-events-none absolute left-1 top-1 h-[6px] w-[6px] border-l border-t border-[#94A3B8]/55" />
+                        <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 h-[6px] w-[6px] border-r border-t border-[#94A3B8]/55" />
+                        <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 h-[6px] w-[6px] border-b border-l border-[#94A3B8]/55" />
+                        <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 h-[6px] w-[6px] border-b border-r border-[#94A3B8]/55" />
                         <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
                           {doc.verdict.source_header.highlight_text}
                         </p>
