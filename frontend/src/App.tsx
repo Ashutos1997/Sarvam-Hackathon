@@ -2472,13 +2472,28 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-dialog-title"
-          className="animate-backdrop fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
+          style={{
+            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+          }}
+          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
           onClick={() => setPrivacyOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-sheet paper-sheet flex w-full max-w-[460px] flex-col gap-4 rounded-t-[16px] border border-[var(--color-line-strong)] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px]"
+            style={
+              sheetDragY > 0
+                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                : { transition: 'transform 180ms ease-out' }
+            }
+            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[460px] flex-col gap-4 rounded-t-[16px] border border-[var(--color-line-strong)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-6`}
           >
+            <div
+              {...makeHandleProps(() => setPrivacyOpen(false))}
+              aria-hidden="true"
+              className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-1.5 active:cursor-grabbing sm:hidden"
+            >
+              <span className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
+            </div>
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)]">
@@ -2511,8 +2526,8 @@ export default function App() {
                 Niptara helps you read and draft faster — it is not legal, medical, or financial advice. Review all amounts and dates before sending.
               </li>
             </ul>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-line)] pt-3">
-              <span className="text-[11.5px] leading-[16px] text-[var(--color-ink-subtle)]">
+            <div className="flex flex-col gap-3 border-t border-[var(--color-line)] pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+              <span className="text-center text-[11.5px] leading-[16px] text-[var(--color-ink-subtle)] sm:text-left">
                 Updated Dec 2026 ·{' '}
                 <a
                   href="https://www.sarvam.ai/privacy-policy"
@@ -2530,7 +2545,7 @@ export default function App() {
                   Contact
                 </a>
               </span>
-              <Button variant="primary" size="sm" onClick={() => setPrivacyOpen(false)}>
+              <Button variant="primary" size="md" onClick={() => setPrivacyOpen(false)} className="w-full sm:w-fit sm:px-4 sm:py-2 sm:text-[13px]">
                 Got it
               </Button>
             </div>
