@@ -191,6 +191,31 @@ export default function App() {
   // Share with Parents sheet state
   const [parentsOpen, setParentsOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [privacyClosing, setPrivacyClosing] = useState(false);
+  const privacyCloseTimerRef = useRef<number | null>(null);
+
+  const closePrivacy = () => {
+    if (!privacyOpen || privacyClosing) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setPrivacyOpen(false);
+      setPrivacyClosing(false);
+      return;
+    }
+    setPrivacyClosing(true);
+    const delay = window.innerWidth < 640 ? 260 : 180;
+    if (privacyCloseTimerRef.current) window.clearTimeout(privacyCloseTimerRef.current);
+    privacyCloseTimerRef.current = window.setTimeout(() => {
+      setPrivacyOpen(false);
+      setPrivacyClosing(false);
+      privacyCloseTimerRef.current = null;
+    }, delay);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (privacyCloseTimerRef.current) window.clearTimeout(privacyCloseTimerRef.current);
+    };
+  }, []);
   const [lang, setLang] = useState('hi-IN');
   const [parentsData, setParentsData] = useState<ParentsSummary | null>(null);
   const [parentsLoading, setParentsLoading] = useState(false);
@@ -290,7 +315,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (privacyOpen) {
-        setPrivacyOpen(false);
+        closePrivacy();
       } else if (parentsOpen) {
         setParentsOpen(false);
       } else if (overlayError) {
@@ -2472,23 +2497,29 @@ export default function App() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-dialog-title"
-          style={{
-            backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
-          }}
-          className={`${sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
-          onClick={() => setPrivacyOpen(false)}
+          style={
+            privacyClosing
+              ? undefined
+              : {
+                  backgroundColor: `rgba(15, 23, 42, ${Math.max(0.1, 0.42 - sheetDragY / 600)})`,
+                }
+          }
+          className={`${privacyClosing ? 'animate-backdrop-exit bg-[#0F172A]/[0.42] ' : sheetDragY > 0 ? '' : 'animate-backdrop '}fixed inset-0 z-50 flex items-end justify-center p-0 backdrop-blur-[2px] sm:items-center sm:p-6`}
+          onClick={closePrivacy}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             style={
-              sheetDragY > 0
-                ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
-                : { transition: 'transform 180ms ease-out' }
+              privacyClosing
+                ? undefined
+                : sheetDragY > 0
+                  ? { transform: `translateY(${sheetDragY}px)`, transition: 'none' }
+                  : { transition: 'transform 180ms ease-out' }
             }
-            className={`${sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[460px] flex-col gap-4 rounded-t-[16px] border border-[var(--color-line-strong)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-6`}
+            className={`${privacyClosing ? 'animate-sheet-exit ' : sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex w-full max-w-[460px] flex-col gap-4 rounded-t-[16px] border border-[var(--color-line-strong)] bg-white px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:rounded-[16px] sm:p-6`}
           >
             <div
-              {...makeHandleProps(() => setPrivacyOpen(false))}
+              {...makeHandleProps(closePrivacy)}
               aria-hidden="true"
               className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-1.5 active:cursor-grabbing sm:hidden"
             >
@@ -2506,7 +2537,7 @@ export default function App() {
               <button
                 type="button"
                 aria-label="Close privacy info"
-                onClick={() => setPrivacyOpen(false)}
+                onClick={closePrivacy}
                 className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[8px] bg-[var(--color-tray)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
               >
                 <X size={16} />
@@ -2545,7 +2576,7 @@ export default function App() {
                   Contact
                 </a>
               </span>
-              <Button variant="primary" size="md" onClick={() => setPrivacyOpen(false)} className="w-full sm:w-fit sm:px-4 sm:py-2 sm:text-[13px]">
+              <Button variant="primary" size="md" onClick={closePrivacy} className="w-full sm:w-fit sm:px-4 sm:py-2 sm:text-[13px]">
                 Got it
               </Button>
             </div>
