@@ -321,7 +321,7 @@ quadrantChart
 ## What to Know First
 
 - **Reads paperwork, doesn't fill forms:** Niptara explains existing bills, notices, circulars, and receipts and drafts a reply. It does not auto-fill blank forms or submit anything for you — **you always press send**.
-- **Nothing is stored:** Uploads are decoded in memory and sent over HTTPS to Sarvam AI APIs. There is no database, login, or tracking script.
+- **Nothing is stored:** Uploads are decoded in memory and sent over HTTPS to Sarvam AI APIs. There is no database, login, or tracking script — tap **Privacy** in the footer (or **How it works** on desktop) to view the data-handling modal/bottom sheet with links to [Sarvam AI's privacy policy](https://www.sarvam.ai/privacy-policy) and contact details.
 - **4 MB / 5-page cap:** Keeps uploads safely under Vercel's `4.5 MB` serverless payload ceiling and protects API credits (phone photos are auto-compressed in-browser first).
 - **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisier OCR.
 - **Informational guide only:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not legal or financial advice.
