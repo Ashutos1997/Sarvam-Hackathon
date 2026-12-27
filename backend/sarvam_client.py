@@ -295,9 +295,17 @@ async def decode_with_105b(text: str, prism: dict[str, Any]) -> dict[str, Any]:
 
 def _parse_json_block(text: str) -> dict[str, Any]:
     cleaned = text.strip()
-    m = re.search(r"\{.*\}", cleaned, flags=re.S)
-    if m:
-        return json.loads(m.group(0))
+    if not cleaned:
+        raise json.JSONDecodeError("Empty response", cleaned, 0)
+    decoder = json.JSONDecoder()
+    for i, ch in enumerate(cleaned):
+        if ch == "{":
+            try:
+                obj, _ = decoder.raw_decode(cleaned, i)
+                if isinstance(obj, dict):
+                    return obj
+            except json.JSONDecodeError:
+                continue
     return json.loads(cleaned)
 
 

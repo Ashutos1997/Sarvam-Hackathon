@@ -21,34 +21,37 @@ That's the entire main flow. Everything else is optional:
 
 ### Step 1 · Landing Desk *(Start here)*
 - Top line: `Niptara (निपटारा)` — *"Stop putting off scary paperwork."*
-- Big centered upload box: **Drop a PDF or photo** *(on phone: **Take Photo**)*.
-- Right below: **4 sample cards** (`Insurance Rejection`, `Credit Card Fee`, `Hindi RWA Notice`, `Rent Deposit`) so anyone can click and see Step 3 immediately.
-- One tiny privacy note under the box: *"Not stored after decoding."*
+- Subtitle: *"Upload a bill, notice, or receipt. We explain it, list next steps & draft your reply."*
+- Big centered upload box: **Drop your PDF or photos** *(on phone: **Take a photo**)*.
+- Right below: **4 sample cards** (`Claim rejection notice`, `Penalty & fee statement`, `Maintenance circular`, `Deduction breakdown`) with hand-authored Thappa-family vector icons so anyone can click and see Step 3 immediately.
+- One tiny privacy note under the box: *"Deleted right after decoding. Nothing is stored. · **How it works**"* (opens a compact data-handling disclosure modal).
 
-### Step 2 · Scanning *(~10 seconds, auto-advances)*
-- Shows a preview of their doc with 3 ticks lighting up:
-  1. Reading text (`Document AI`)
-  2. Checking urgency & money risk (`Sarvam Prism`)
-  3. Writing summary & reply (`Sarvam 105B`)
+### Step 2 · Scanning *(~10–15 seconds, auto-advances)*
+- Shows a doc-scan animation (`doc_scan`) with 3 steps lighting up:
+  1. Reading text and tables (`Vision` / `Document AI`)
+  2. Checking urgency & risk (`Prism` / `Sarvam Prism` — includes `not_a_notice` guardrail)
+  3. Writing summary & reply (`105B` / `Sarvam 105B`)
 - Auto-opens Step 3 when done. *(No button to click.)*
 
 ### Step 3 · Verdict & Closure *(Main screen)*
 - **Desktop:** Original paper on the **left** · Everything you need on the **right**.
 - **Mobile:** Simple `Verdict` / `Original` toggle tabs at the top.
 - **Right side, top to bottom (4 blocks only):**
-  1. **Verdict bar** — Stamp (`DISPUTE THIS · 88%` / `PAY & CLOSE` / `FYI ONLY`), 1 calm sentence (*"₹14,200 at stake — disputable, not a legal threat"*), deadline pill.
+  1. **Verdict bar** — Tilted ink stamp (`SCAM ALERT · 94%` / `DISPUTE THIS · 88%` / `ACTION NEEDED · 79%` / `FYI ONLY · 90%`), category label, 1 calm sentence (*"₹14,200 was denied for a waiting-period clause — you can dispute this in writing."*), plus 3 tone-matched key-fact cards (amount/notice, urgency, deadline).
   2. **What this actually says** — 3 short bullets (click a quote chip to highlight the line on the left).
   3. **Clear this in ~8 minutes** — 3–4 checkboxes (checking the last one flips status to **`Settled ✓`**). Includes escalation path (*e.g., Grievance Officer → Bima Bharosa → Ombudsman*) for disputes.
-  4. **Reply draft** — `Polite` / `Firm` / `WhatsApp` tabs + **Copy** button.
+  4. **Reply draft** — `Polite` / `Firm` / `WhatsApp` tabs + live fact-check badge + **Copy reply** button *(auto-collapsed on `FYI ONLY` / `pay_now`, always open on `dispute_reply`)*.
 - **One secondary button:** **`Share with parents`** → opens the optional sheet below.
 
 ---
 
-## Optional Sheet · Share with Parents
-Only opens when the user clicks **`Share with parents`** on Step 3 *(keeps `Mayura` + `Bulbul` strictly on-demand so you don't waste credits)*.
-1. Pick a language (`हिन्दी`, `தமிழ்`, `తెలుగు`, `मराठी`, `বাংলা`, `ಕನ್ನಡ`).
-2. Shows a big, plain **everyday-language card** (*What it is · Pay or wait? · What to do*).
-3. Click **Play 20s voice note** (latest TTS model) or **Copy for WhatsApp**.
+## Optional Sheet · Share with Parents (`S4` & `S4b`)
+Only opens when the user clicks **`Share with parents`** on Step 3 *(keeps `Mayura`, latest TTS model & `Saaras v3` strictly on-demand so you don't waste credits)*. Uses a **3-zone `dvh` layout** (pinned header + scrollable body + pinned footer CTA) so the drag handle and **Copy for WhatsApp** button never clip on mobile or short laptops.
+1. Pick any of **10 Indian languages** (`हिन्दी`, `தமிழ்`, `తెలుగు`, `मराठी`, `বাংলা`, `ಕನ್ನಡ`, `മലയാളം`, `ગુજરાતી`, `ਪੰਜਾਬੀ`, `ଓଡ଼ିଆ`).
+2. **Audio-first voice note capsule** — 60fps Ink-Navy waveform scrubber (`VoiceWaveScrubber`) with amber handle, Play/Pause, keyboard arrow seeking, and optional **Save MP3**.
+3. **WhatsApp preview card** with corner crop marks (*What it is · Pay or wait? · What to do*), synced to checked steps.
+4. **Ask by voice (`S4b`):** Speak a follow-up question in any of 10 languages (`Saaras v3` STT → `Sarvam 105B` grounded answer).
+5. **Copy for WhatsApp** (always pinned at the bottom — *you press send*).
 
 ---
 
@@ -56,8 +59,9 @@ Only opens when the user clicks **`Share with parents`** on Step 3 *(keeps `Mayu
 | Situation | What happens |
 |---|---|
 | PDF > 5 pages / wrong file | Tiny inline message on Step 1: *"Up to 5 pages — upload just the main notice page."* |
-| Blurry / empty photo | Simple retry box: *"Couldn't read that clearly — try flat surface & good light."* |
-| Harmless / FYI letter | Step 3 still opens with a calm green **`FYI ONLY`** stamp so the user feels relief immediately. |
+| Non-notice upload (`S2c`) | Resumes, comics, menus, study notes, memes, code, etc. trigger a calm amber **`This doesn't look like a notice or bill`** overlay before `105B` runs (`Upload another` + `Try a sample`). |
+| Blurry / empty photo (`S2b`) | Simple retry overlay: *"Couldn't read that clearly — try flat surface & good light."* |
+| Harmless / FYI letter | Step 3 still opens with a calm green **`FYI ONLY`** stamp and *"All clear — nothing to send."* card so the user feels relief immediately. |
 | Translation/audio fails | Only the Share sheet shows a retry; Step 3 English view stays fine. |
 | Live-link rate limit | Friendly note pointing to the 4 instant sample cards. |
 

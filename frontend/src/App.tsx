@@ -207,9 +207,14 @@ export default function App() {
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [voiceAnswer, setVoiceAnswer] = useState<{ transcript: string; answer: string } | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const voiceStreamRef = useRef<MediaStream | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
   const voiceTimerRef = useRef<number | null>(null);
   const voiceTickRef = useRef<number | null>(null);
+  const errorDialogRef = useRef<HTMLDivElement | null>(null);
+  const parentsDialogRef = useRef<HTMLDivElement | null>(null);
+  const privacyDialogRef = useRef<HTMLDivElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const [localPreviews, setLocalPreviews] = useState<{ url: string; type: string; name: string }[]>([]);
@@ -284,7 +289,9 @@ export default function App() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (parentsOpen) {
+      if (privacyOpen) {
+        setPrivacyOpen(false);
+      } else if (parentsOpen) {
         setParentsOpen(false);
       } else if (overlayError) {
         setOverlayError(null);
@@ -293,7 +300,105 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [parentsOpen, overlayError]);
+  }, [privacyOpen, parentsOpen, overlayError]);
+
+  // Modal focus management, Tab/Shift+Tab focus trap, and focus restoration
+  const activeDialog = privacyOpen
+    ? 'privacy'
+    : parentsOpen
+      ? 'parents'
+      : screen === 'scanning' && overlayError
+        ? 'error'
+        : null;
+
+  useEffect(() => {
+    if (!activeDialog) return;
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const container =
+      activeDialog === 'privacy'
+        ? privacyDialogRef.current
+        : activeDialog === 'parents'
+          ? parentsDialogRef.current
+          : errorDialogRef.current;
+
+    const getFocusable = () => {
+      if (!container) return [] as HTMLElement[];
+      return Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+    };
+
+    const focusTimer = window.setTimeout(() => {
+      const items = getFocusable();
+      if (items.length > 0) items[0].focus();
+      else container?.focus();
+    }, 0);
+
+    const onTrapKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || !container) return;
+      const items = getFocusable();
+      if (items.length === 0) {
+        e.preventDefault();
+        container.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (!container.contains(active) || active === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (!container.contains(active) || active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onTrapKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onTrapKeyDown);
+      prevFocusRef.current?.focus?.();
+      prevFocusRef.current = null;
+    };
+  }, [activeDialog]);
+
+  // Clean up voice recording timers & mic stream if S4 closes or unmounts while recording
+  useEffect(() => {
+    const cleanupVoice = () => {
+      if (voiceTimerRef.current) {
+        window.clearTimeout(voiceTimerRef.current);
+        voiceTimerRef.current = null;
+      }
+      if (voiceTickRef.current) {
+        window.clearInterval(voiceTickRef.current);
+        voiceTickRef.current = null;
+      }
+      const recorder = mediaRecorderRef.current;
+      if (recorder) {
+        recorder.onstop = null;
+        if (recorder.state !== 'inactive') {
+          try {
+            recorder.stop();
+          } catch {
+            /* ignore already-stopped recorder */
+          }
+        }
+        mediaRecorderRef.current = null;
+      }
+      if (voiceStreamRef.current) {
+        voiceStreamRef.current.getTracks().forEach((t) => t.stop());
+        voiceStreamRef.current = null;
+      }
+      setVoiceRecording(false);
+    };
+    if (!parentsOpen) cleanupVoice();
+    return cleanupVoice;
+  }, [parentsOpen]);
 
   const openDoc = (record: DocRecord, keepPreviews = false) => {
     if (!keepPreviews) clearPreviews();
@@ -479,11 +584,19 @@ export default function App() {
       const data = await res.json();
       openDoc(data, true);
     } catch {
-      setOverlayError({
-        code: 'timeout',
-        title: 'Taking longer than usual',
-        body: "Your document didn't finish decoding in time. Please try again.",
-      });
+      if (!navigator.onLine) {
+        setOverlayError({
+          code: 'offline',
+          title: "You're offline",
+          body: 'Check your internet connection and try uploading again.',
+        });
+      } else {
+        setOverlayError({
+          code: 'timeout',
+          title: 'Taking longer than usual',
+          body: "Your document didn't finish decoding in time. Please try again.",
+        });
+      }
     }
   };
 
@@ -545,8 +658,13 @@ export default function App() {
         audioRef.current.pause();
         setAudioPlaying(false);
       } else {
-        await audioRef.current.play();
-        setAudioPlaying(true);
+        try {
+          await audioRef.current.play();
+          setAudioPlaying(true);
+        } catch {
+          setAudioPlaying(false);
+          setParentsError("Couldn't play voice note right now. Your summary is safe.");
+        }
       }
       return;
     }
@@ -588,10 +706,36 @@ export default function App() {
     }
   };
 
-  const copyText = (text: string, which: 'reply' | 'wa' | 'ocr') => {
-    navigator.clipboard.writeText(text).catch(() => {});
-    setCopied(which);
-    setTimeout(() => setCopied(null), 1800);
+  const copyText = async (text: string, which: 'reply' | 'wa' | 'ocr') => {
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      }
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.pointerEvents = 'none';
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch {
+        ok = false;
+      }
+    }
+    if (ok) {
+      setCopied(which);
+      setTimeout(() => setCopied(null), 1800);
+    }
   };
 
   const doneItems = checklist.filter((c) => c.done);
@@ -732,7 +876,7 @@ export default function App() {
       <input
         ref={cameraInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png"
         capture="environment"
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
@@ -847,15 +991,6 @@ export default function App() {
             {/* Desktop crisp white dropzone (matches Paper 1:1, compact for 720–900px laptops) */}
             <div className="animate-fade-rise stagger-2 hidden w-full flex-col items-center md:flex">
               <div
-                role="button"
-                tabIndex={0}
-                aria-label="Drop your PDF or photos, or press Enter to choose files. Up to 5 pages, 4 MB max."
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    fileInputRef.current?.click();
-                  }
-                }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOver(true);
@@ -867,7 +1002,7 @@ export default function App() {
                   handleFiles(e.dataTransfer.files);
                 }}
                 onClick={() => fileInputRef.current?.click()}
-                className={`group relative flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center ring-1 ring-inset ring-black/[0.02] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_rgba(15,23,42,0.05)] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2 ${
+                className={`group relative flex h-[206px] w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] border border-dashed px-8 text-center ring-1 ring-inset ring-black/[0.02] shadow-[0_1px_2px_rgba(15,23,42,0.03),0_12px_32px_rgba(15,23,42,0.05)] transition-all duration-200 ${
                   dragOver
                     ? 'scale-[1.01] border-[var(--color-brand)] bg-[#ECFDF5]'
                     : 'border-[#CBD5E1] bg-white hover:border-[var(--color-brand)]/60 hover:shadow-[0_14px_34px_rgba(15,23,42,0.06)]'
@@ -943,12 +1078,25 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       if (s.verdict) {
+                        setInlineError(null);
                         openDoc(s);
                       } else {
+                        setInlineError(null);
                         fetch(`/api/samples/${s.id}`)
-                          .then((r) => r.json())
+                          .then((r) => {
+                            if (!r.ok) throw new Error('Sample fetch failed');
+                            return r.json();
+                          })
                           .then((full) => openDoc(full))
-                          .catch(() => {});
+                          .catch(() => {
+                            setInlineError({
+                              code: 'sample_load_failed',
+                              title: "Couldn't load that sample",
+                              body: !navigator.onLine
+                                ? 'You appear to be offline. Check your connection and try again.'
+                                : 'Please try clicking the sample again in a moment.',
+                            });
+                          });
                       }
                     }}
                     className="group flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border border-[var(--color-line)] bg-white px-3.5 py-2.5 text-left transition-all duration-150 hover:-translate-y-[1px] hover:border-[var(--color-brand)]/45 hover:shadow-[0_6px_18px_rgba(15,23,42,0.045)] active:translate-y-0 active:scale-[0.99]"
@@ -1099,6 +1247,8 @@ export default function App() {
       {/* S2b · Error Overlay Modal (rendered outside transformed <main> so fixed viewport bottom-sheet works on mobile) */}
       {screen === 'scanning' && overlayError && (
         <div
+          ref={errorDialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="scan-error-title"
@@ -1125,8 +1275,7 @@ export default function App() {
                 setOverlayError(null);
                 setScreen('landing');
               })}
-              role="button"
-              aria-label="Drag down to close"
+              aria-hidden="true"
               className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-2 active:cursor-grabbing sm:hidden"
             >
               <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
@@ -1683,10 +1832,16 @@ export default function App() {
               </div>
 
               {/* Smart Bottom Card: Calm closure on FYI/pay_now, Quick Action on non-dispute action_needed, full Reply Composer on disputes */}
-              {(doc.verdict.stamp_tone === 'settled' ||
-                (doc.verdict.stamp_tone === 'action' && doc.verdict.recommended_mode !== 'dispute_reply') ||
-                doc.verdict.recommended_mode === 'pay_now') &&
-              !showReplyOnFyi ? (
+              {(() => {
+                const mode =
+                  doc.verdict.recommended_mode ??
+                  (doc.verdict as { prism_raw?: { recommended_mode?: string } }).prism_raw?.recommended_mode;
+                const collapseReply =
+                  (doc.verdict.stamp_tone === 'settled' ||
+                    (doc.verdict.stamp_tone === 'action' && mode !== 'dispute_reply') ||
+                    mode === 'pay_now') &&
+                  !showReplyOnFyi;
+                return collapseReply ? (
                 <div className="flex shrink-0 flex-col gap-3">
                   {doc.verdict.stamp_tone === 'settled' ? (
                     <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
@@ -1705,7 +1860,7 @@ export default function App() {
                         Settle another
                       </Button>
                     </div>
-                  ) : doc.verdict.recommended_mode === 'pay_now' ? (
+                  ) : mode === 'pay_now' ? (
                     <div className="animate-sheet flex flex-col gap-3 rounded-[12px] border border-[var(--color-action-br)] bg-[var(--color-action-bg)] px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-center gap-3.5">
                         <Thappa mood="idle" size={38} className="shrink-0" />
@@ -1900,7 +2055,8 @@ export default function App() {
                     )}
                   </div>
                 </>
-              )}
+              );
+              })()}
             </section>
           </div>
         </main>
@@ -1909,6 +2065,8 @@ export default function App() {
       {/* S4 · Share with Parents Sheet (bottom sheet on mobile, centered modal on desktop) */}
       {parentsOpen && doc && (
         <div
+          ref={parentsDialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="parents-sheet-title"
@@ -1931,8 +2089,7 @@ export default function App() {
             <div className="shrink-0 px-5 pb-2 pt-2 sm:px-6 sm:pb-3 sm:pt-5">
               <div
                 {...makeHandleProps(() => setParentsOpen(false))}
-                role="button"
-                aria-label="Drag down to close"
+                aria-hidden="true"
                 className="mx-auto flex w-full cursor-grab touch-none items-center justify-center py-1.5 active:cursor-grabbing sm:hidden"
               >
                 <span aria-hidden="true" className="h-1 w-10 rounded-full bg-[#CBD5E1]" />
@@ -2022,7 +2179,7 @@ export default function App() {
                 isPlaying={audioPlaying}
                 onSeek={seekVoiceNote}
                 audioRef={audioRef}
-                disabled={audioLoading || !parentsData}
+                disabled={audioLoading || !parentsData || !audioUrl}
               />
               <span className="font-mono-num shrink-0 pr-1 text-[12px] font-semibold text-[#162038]">
                 {formatTime((audioProgress / 100) * audioDuration)} / {formatTime(audioDuration)}
@@ -2166,6 +2323,7 @@ export default function App() {
                     }
                     try {
                       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                      voiceStreamRef.current = stream;
                       const recorder = new MediaRecorder(stream);
                       voiceChunksRef.current = [];
                       recorder.ondataavailable = (ev) => {
@@ -2173,6 +2331,7 @@ export default function App() {
                       };
                       recorder.onstop = async () => {
                         stream.getTracks().forEach((t) => t.stop());
+                        if (voiceStreamRef.current === stream) voiceStreamRef.current = null;
                         if (voiceTickRef.current) {
                           window.clearInterval(voiceTickRef.current);
                           voiceTickRef.current = null;
@@ -2300,6 +2459,8 @@ export default function App() {
 
       {privacyOpen && (
         <div
+          ref={privacyDialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="privacy-dialog-title"

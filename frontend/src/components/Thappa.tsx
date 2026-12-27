@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export type ThappaMood = 'idle' | 'scanning' | 'error' | 'settled';
 
@@ -20,6 +20,69 @@ export function Thappa({
 }) {
   const [pokeTick, setPokeTick] = useState(0);
   const [blush, setBlush] = useState(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const leftPupilRef = useRef<SVGCircleElement | null>(null);
+  const rightPupilRef = useRef<SVGCircleElement | null>(null);
+
+  useEffect(() => {
+    if (mood !== 'idle' || !animate) return;
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    const restX = 0.35;
+    const restY = -0.35;
+    const maxOffset = 0.88;
+    let rafId = 0;
+    let pendingX: number | null = null;
+    let pendingY: number | null = null;
+
+    const applyPupils = (dx: number, dy: number) => {
+      leftPupilRef.current?.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+      rightPupilRef.current?.setAttribute('transform', `translate(${dx.toFixed(2)} ${dy.toFixed(2)})`);
+    };
+
+    const update = () => {
+      rafId = 0;
+      const svg = svgRef.current;
+      if (!svg || pendingX === null || pendingY === null) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.56;
+      const vx = pendingX - cx;
+      const vy = pendingY - cy;
+      const dist = Math.hypot(vx, vy);
+      if (dist < 1) {
+        applyPupils(restX, restY);
+        return;
+      }
+      // Smooth saturation so eyes react right nearby and settle at maxOffset far away
+      const strength = Math.min(1, dist / 140) * maxOffset;
+      applyPupils((vx / dist) * strength, (vy / dist) * strength);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      pendingX = e.clientX;
+      pendingY = e.clientY;
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+
+    const onLeave = () => {
+      pendingX = null;
+      pendingY = null;
+      applyPupils(restX, restY);
+    };
+
+    applyPupils(restX, restY);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onLeave);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
+    };
+  }, [mood, animate]);
 
   const handlePoke = () => {
     const next = pokeTick + 1;
@@ -136,6 +199,7 @@ export function Thappa({
 
   return (
     <svg
+      ref={svgRef}
       width={size}
       height={size}
       viewBox="0 0 40 40"
@@ -153,9 +217,9 @@ export function Thappa({
       <path d="M12.2 18.4H27.8" stroke="#2D3F63" strokeWidth="1.2" strokeLinecap="round" />
       <g className={animate ? 'animate-thappa-blink' : undefined}>
         <circle cx="15.8" cy="22.6" r="1.7" fill="#FFFFFF" />
-        <circle cx="16.2" cy="22.2" r="0.55" fill="#162038" />
+        <circle ref={leftPupilRef} cx="15.8" cy="22.6" r="0.6" fill="#162038" transform="translate(0.35 -0.35)" />
         <circle cx="24.2" cy="22.6" r="1.7" fill="#FFFFFF" />
-        <circle cx="24.6" cy="22.2" r="0.55" fill="#162038" />
+        <circle ref={rightPupilRef} cx="24.2" cy="22.6" r="0.6" fill="#162038" transform="translate(0.35 -0.35)" />
       </g>
       <path d="M18.6 24.6C19.3 25.3 20.7 25.3 21.4 24.6" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" />
       {blush && (

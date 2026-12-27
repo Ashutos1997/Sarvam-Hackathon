@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="34" viewBox="0 0 90 34" fill="none">
+  <rect x="0.5" y="0.5" width="89" height="33" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g transform="translate(13 9) scale(0.41)">
+    <path d="M39 24H24V6H6V24H24V39H0V6H6V0H39V24Z" fill="#81ADEC"/>
+  </g>
+  <text x="36" y="21.5" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600" fill="#162038">Paper</text>
+</svg>

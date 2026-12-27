@@ -12,6 +12,16 @@ Drop a scary insurance denial, bank penalty, or deposit deduction and get a calm
 **Demo:** [6m 07s walkthrough](https://youtu.be/9mEg8STl2PU) · [15s live clip](https://youtu.be/TbrFW0RBdK0) · **Design:** Paper (`Sarvam Hackathon`)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating** · MIT License
 
+<p align="left">
+  <img src="./assets/tools/sarvam.svg" alt="Sarvam AI" height="32" />&nbsp;
+  <img src="./assets/tools/paper.svg" alt="Paper" height="32" />&nbsp;
+  <img src="./assets/tools/antigravity.svg" alt="Antigravity" height="32" />&nbsp;
+  <img src="./assets/tools/mobbin.svg" alt="Mobbin — MCP for research" height="32" />&nbsp;
+  <img src="./assets/tools/rive.svg" alt="Rive" height="32" />&nbsp;
+  <img src="./assets/tools/vercel.svg" alt="Vercel" height="32" />&nbsp;
+  <img src="./assets/tools/github.svg" alt="GitHub" height="32" />
+</p>
+
 <p align="center">
   <a href="https://youtu.be/9mEg8STl2PU">
     <img src="./assets/niptara-youtube-thumbnail.png" alt="Watch the 6m 07s Niptara walkthrough on YouTube — Thappa narrated with Sarvam TTS (English + live Hindi voice note & Q&A)" width="100%" />
@@ -40,7 +50,21 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 ### Try It in 15 Seconds (Zero Credits)
 
-Open [niptara.vercel.app](https://niptara.vercel.app) and click any of the **4 built-in samples** — or drop your own PDF/photo (up to **5 pages / 4 MB**, nothing stored after decoding):
+<table>
+  <tr>
+    <td>
+      Open <a href="https://niptara.vercel.app">niptara.vercel.app</a> and click any of the <strong>4 built-in samples</strong> — or drop your own PDF/photo (up to <strong>5 pages / 4 MB</strong>, nothing stored after decoding).<br /><br />
+      <strong>You press send.</strong> Niptara reads, explains, and drafts fact-checked replies — it never emails, pays, or submits anything on your behalf.
+    </td>
+    <td align="center" width="128">
+      <a href="https://niptara.vercel.app">
+        <img src="./assets/niptara-qr.svg" alt="Scan to open Niptara on your phone" width="96" height="96" />
+      </a>
+      <br />
+      <sub>Scan on phone</sub>
+    </td>
+  </tr>
+</table>
 
 | Sample Card | Real Indian Scenario |
 |---|---|
@@ -294,12 +318,14 @@ quadrantChart
 
 ---
 
-## Known Limits
+## What to Know First
 
+- **Reads paperwork, doesn't fill forms:** Niptara explains existing bills, notices, circulars, and receipts and drafts a reply. It does not auto-fill blank forms or submit anything for you — **you always press send**.
+- **Nothing is stored:** Uploads are decoded in memory and sent over HTTPS to Sarvam AI APIs. There is no database, login, or tracking script.
 - **4 MB / 5-page cap:** Keeps uploads safely under Vercel's `4.5 MB` serverless payload ceiling and protects API credits (phone photos are auto-compressed in-browser first).
-- **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisy OCR.
+- **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisier OCR.
 - **Informational guide only:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not legal or financial advice.
-- **Early real-world testing:** Verified on real telecom bills and curated fixtures — needs a broader cohort of households across all 10 languages.
+- **Early real-world testing:** Verified on real bills (including a crumpled sideways handwritten receipt in our stranger test) and curated fixtures — needs a broader cohort of households across all 10 languages.
 
 ---
 

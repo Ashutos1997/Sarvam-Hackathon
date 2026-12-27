@@ -1,5 +1,5 @@
 import { Check } from '@phosphor-icons/react';
-import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { Tone } from '../types';
 import { Thappa } from './Thappa';
 
@@ -22,18 +22,18 @@ export function Button({
   size = 'md',
   fullWidth = false,
   disabled = false,
+  type = 'button',
   onClick,
   children,
   className = '',
+  ...rest
 }: {
   variant?: 'primary' | 'secondary' | 'ghost';
   size?: 'sm' | 'md';
   fullWidth?: boolean;
-  disabled?: boolean;
-  onClick?: () => void;
   children: ReactNode;
   className?: string;
-}) {
+} & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'>) {
   const base =
     'inline-flex items-center justify-center gap-2 font-medium transition-all duration-150 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] focus-visible:outline-offset-2';
   const sizing = size === 'sm' ? 'px-3.5 py-2 text-[13px] rounded-[8px]' : 'px-[18px] py-[11px] text-[14px] rounded-[8px]';
@@ -46,7 +46,8 @@ export function Button({
 
   return (
     <button
-      type="button"
+      {...rest}
+      type={type}
       disabled={disabled}
       onClick={onClick}
       className={`${base} ${sizing} ${styles} ${fullWidth ? 'w-full' : 'w-fit'} ${className}`}

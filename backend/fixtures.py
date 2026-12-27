@@ -13,6 +13,7 @@ SAMPLES = [
         "verdict": {
             "stamp_label": "Dispute this · 88%",
             "stamp_tone": "dispute",
+            "recommended_mode": "dispute_reply",
             "urgency": 4,
             "due": "Due 3 Jan",
             "category": "Insurance",
@@ -136,6 +137,7 @@ SAMPLES = [
         "verdict": {
             "stamp_label": "Dispute this · 81%",
             "stamp_tone": "action",
+            "recommended_mode": "dispute_reply",
             "urgency": 3,
             "due": "Due 5 Jan",
             "category": "Credit card",
@@ -238,6 +240,7 @@ SAMPLES = [
         "verdict": {
             "stamp_label": "FYI only · 93%",
             "stamp_tone": "settled",
+            "recommended_mode": "read_and_ignore",
             "urgency": 1,
             "due": "Due 10 Jan",
             "category": "RWA circular",
@@ -325,6 +328,7 @@ SAMPLES = [
         "verdict": {
             "stamp_label": "Dispute this · 79%",
             "stamp_tone": "dispute",
+            "recommended_mode": "dispute_reply",
             "urgency": 3,
             "due": "No deadline",
             "category": "Rent deposit",

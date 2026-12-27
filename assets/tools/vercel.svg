@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="34" viewBox="0 0 90 34" fill="none">
+  <rect x="0.5" y="0.5" width="89" height="33" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g transform="translate(13 9.5) scale(0.625)">
+    <path fill="#162038" d="m12 1.608 12 20.784H0Z"/>
+  </g>
+  <text x="35" y="21.5" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600" fill="#162038">Vercel</text>
+</svg>

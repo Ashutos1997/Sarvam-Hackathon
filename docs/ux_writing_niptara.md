@@ -29,17 +29,17 @@
 - **Wordmark:** `Niptara` · subtle subtitle `निपटारा`
 - **Nav link:** `How it works`
 - **Headline:** `Stop putting off scary paperwork.`
-- **Subline:** `Drop a photo or PDF of any Indian notice, bill, or letter. Get the verdict, next steps, and reply in 15 seconds.`
+- **Subline:** `Upload a bill, notice, or receipt. We explain it, list next steps & draft your reply.`
 - **Dropzone (Desktop):**
-  - Title: `Drop your PDF or photos here`
-  - Action link: `or browse files`
-  - Limit line: `PDF, JPG, or PNG · Up to 5 pages or photos · 10 MB max`
+  - Title: `Drop your PDF or photos`
+  - Action button: `Choose files` *(single keyboard focus stop, `3px` pine press lip)*
+  - Limit line: `PDF, JPG, or PNG · Up to 5 pages · 4 MB max`
 - **Dropzone (Mobile):**
   - Primary CTA: `Take a photo`
   - Secondary link: `Upload PDF or gallery image`
-  - Limit line: `Up to 5 pages or photos · 10 MB max`
-- **Privacy line (below dropzone):** `Deleted right after decoding. Nothing is stored.`
-- **Sample cards label:** `No notice handy? Try a sample`
+  - Limit line: `Up to 5 pages · 4 MB max`
+- **Privacy line (below dropzone):** `Deleted right after decoding. Nothing is stored. · How it works` *(opens data-handling modal)*
+- **Sample cards label:** `Try a sample`
   1. `Health Insurance` — **Claim rejection notice** · `₹14,200 waiting-period denial`
   2. `Credit Card` — **Penalty & fee statement** · `Late fee after failed auto-debit`
   3. `Hindi RWA` — **Maintenance circular** · `Society notice in Devanagari`
@@ -49,9 +49,9 @@
 
 ### Step 2 · Scanning State
 - **Heading:** `Reading your paper…`
-- **Step 1:** `Reading text and tables` *(pending / active / done)*
-- **Step 2:** `Checking urgency & money at stake`
-- **Step 3:** `Writing your summary & reply draft`
+- **Step 1:** `Reading text and tables` *(meta: `Vision` / `Done`)*
+- **Step 2:** `Checking urgency & risk` *(meta: `Prism` / `Done`)*
+- **Step 3:** `Writing summary & reply` *(meta: `105B`)*
 - **Footer note:** `Usually takes 8–12 seconds.`
 - **Cancel link:** `Cancel`
 
@@ -106,7 +106,7 @@
 - **Title:** `Share with parents`
 - **Subtitle:** `Simple, everyday explanation — ready to play aloud or send on WhatsApp.`
 - **Language label:** `Choose language`
-- **Pills:** `हिन्दी` · `தமிழ்` · `తెలుగు` · `मराठी` · `বাংলা` · `ಕನ್ನಡ`
+- **Languages (10 Indian languages):** `हिन्दी` · `தமிழ்` · `తెలుగు` · `मराठी` · `বাংলা` · `ಕನ್ನಡ` · `മലയാളം` · `ગુજરાતી` · `ਪੰਜਾਬੀ` · `ଓଡ଼ିଆ`
 - **Card labels:**
   - `What this paper is`
   - `Pay or wait?` → e.g. `Wait — don't pay yet` / `Safe to pay` / `No action needed`
@@ -146,10 +146,12 @@ Always follow 3 beats — **never read the raw notice aloud**:
 |---|---|---|---|
 | **PDF > 5 pages** | `Too many pages` | `Niptara handles up to 5 pages right now. Upload just the main notice or bill page.` | `Choose another file` |
 | **Unsupported type** | `Unsupported file type` | `Please upload a PDF, JPG, or PNG file.` | `Choose another file` |
-| **File > 10 MB** | `File is too large` | `Keep each file under 10 MB. A normal phone photo or screenshot works great.` | `Choose another file` |
+| **Non-notice upload (`S2c`)** | `This doesn't look like a notice or bill` | `Niptara works best on bills, bank or insurance letters, rent notices, and circulars.` | `Upload another` / `Try a sample` |
+| **File > 4 MB** | `File is too large` | `Keep each file under 4 MB. A normal phone photo or screenshot works great.` | `Choose another file` |
 | **Mixed PDF + photos** | `Pick PDF or photos` | `Upload either one PDF (up to 5 pages) or up to 5 photos of the same document.` | `Clear & retry` |
 | **Blurry / unreadable** | `Couldn't read that clearly` | `Try taking the photo on a flat surface in good light, cropped close to the text.` | `Retake photo` |
 | **Parse timeout (45s)** | `Taking longer than usual` | `Your document didn't finish decoding in time. Please try again.` | `Try again` |
+| **Offline** | `You're offline` | `Check your internet connection and try uploading again.` | `Try again` |
 | **Audio / translate failed** | `Couldn't load translation` | `Your English summary is safe. Try this language again in a moment.` | `Retry` |
 | **Rate limit hit** | `Hourly upload limit reached` | `You can try again shortly, or explore any of the 4 instant sample notices below.` | `View samples` |
 

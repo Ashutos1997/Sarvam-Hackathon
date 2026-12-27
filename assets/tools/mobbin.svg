@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="34" viewBox="0 0 176 34" fill="none">
+  <rect x="0.5" y="0.5" width="175" height="33" rx="8" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <g transform="translate(12 10.5) scale(0.2)">
+    <path fill="#162038" d="M28.31 0 67.4439 0 67.4439 15.9214 48.1695 47.315 32.569 63.9989 0 63.9841 0 29.9515Z M48.1695 64 48.1695 47.315 67.4439 15.9214 67.4439 15.9214 82.6881 0 116.593 0 116.593 26.1874 99.1163 48.208 84.3504 64Z M99.1163 64 99.1163 46.2875 116.593 26.1874 139 26.1874 139 64Z"/>
+  </g>
+  <text x="46" y="21.5" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12.5" font-weight="600" fill="#162038">Mobbin</text>
+  <text x="95" y="21" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="10.5" font-weight="500" fill="#64748B">MCP research</text>
+</svg>

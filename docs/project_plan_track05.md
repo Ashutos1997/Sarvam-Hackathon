@@ -79,15 +79,16 @@ All requests use header `api-subscription-key: YOUR_SARVAM_API_KEY`. **Python SD
 |---|---|---|
 | **Accepted formats** | `.pdf`, `.jpg`, `.jpeg`, `.png` | Clean, universal (skip `.docx`/`.zip`/`.tiff`/`.gif` for MVP) |
 | **Max pages / photos** | **5** (1 PDF ≤ 5 pages **or** up to 5 photos of one doc) | Covers 99% of notices/bills; caps parse cost at **₹2.50/run** & keeps wait ~6–12s |
-| **Max file size** | **10 MB per file** (25 MB total) | Comfortable for raw phone photos; auto-resize images >2000px client-side before upload |
+| **Max file size** | **4 MB per file** | Fits cleanly under Vercel's `4.5 MB` serverless payload ceiling; photos auto-resize >2000px in-browser |
 | **Mixing files** | One PDF **or** 1–5 photos per run (don't mix) | Keeps left-pane pager & `Document AI` job predictable |
 | **Parse polling / timeout** | Poll every `1.5s` · hard timeout **45s** | Fails cleanly with retry hint instead of hanging spinner |
-| **Live-link rate limit** | **5 live uploads / IP / hour** | Protects your 1,100 credits *(4 demo presets are unlimited & 0 credits)* |
-| **`Mayura` / `Bulbul` cap** | On-demand only · cache per `(doc_hash, lang)` · audio script **≤400 chars** (~20–25s) | Caps translation+voice at **~₹2.20** per language, once |
-| **Languages (MVP)** | `Hindi`, `Tamil`, `Telugu`, `Marathi`, `Bengali`, `Kannada` | Supported end-to-end across `Document AI`, `Mayura`, and `Bulbul` |
-| **Privacy / retention** | Temp memory only · delete file immediately after parse | Matches *"Not stored after decoding"* copy on Step 1 |
+| **Live-link rate limit** | **5 live uploads / IP / hour** *(applied after cheap validation)* | Protects your 1,100 credits *(4 demo presets are unlimited & 0 credits)* |
+| **Non-notice guardrail (`S2c`)** | `not_a_notice` `noul` inside existing `sarvam-prism` call | Blocks resumes, comics, menus, study notes, memes, etc. before `105B` runs (0 extra round-trips) |
+| **`Mayura` / TTS / `Saaras` cap** | On-demand only · cache per `(doc_hash, lang)` · audio script **≤400 chars** (~20–25s) | Caps translation+voice once per language |
+| **Languages (shipped)** | **10 Indian languages:** `hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od` | End-to-end across `Mayura`, latest TTS model, and `Saaras v3` |
+| **Privacy / retention** | Temp memory only · nothing stored + `"How it works"` modal | Zero database, login, or tracking scripts |
 
-**Dropzone helper copy (for Paper):** `PDF, JPG, or PNG · Up to 5 pages or photos · 10 MB max`
+**Dropzone helper copy:** `PDF, JPG, or PNG · Up to 5 pages · 4 MB max`
 
 ---
 
@@ -133,6 +134,8 @@ Design these 4 screens in **Paper** before coding tomorrow at 11 AM:
 - [x] **Platform:** **Responsive Web App** (Desktop + Mobile Web — zero install, instant judge link, `<input capture>` camera upload on phones)
 - [x] **Tech stack:** **Vite/React + Python FastAPI** *(uses `sarvamai==0.1.54a1`)*
 - [x] **API smoke test (00:03 AM IST):** `sarvam-105b`, `sarvam-prism`, `mayura:v1` (`modern-colloquial`), and latest TTS model all passed `200 OK`
-- [x] **Paper design system (00:35 AM IST):** 14 artboards (`Components · Niptara UI Kit` + `UX Flow · Niptara` + 6 Desktop + 6 Mobile), 28 tokens, 6 live components, 18 Phosphor SVGs, custom Niptara mark & official Sarvam wordmark — [open in Paper](https://app.paper.design/file/01MAMPN8W82WBNM256EV0B3NK0/Pa1)
-- [ ] **Scaffold `Vite/React + FastAPI` app** & test `Document AI` on sample PDFs
-- [ ] **Create public GitHub repo** *(confirm Discord's 11 AM repo rule first)*
+- [x] **Design system in Paper (`Sarvam Hackathon`):** `S1`–`S4b`, `S2b`/`S2c`, `DS · 01`–`DS · 05` (Foundations, Core Components w/ tactile `3px` press lip, Patterns & Mascot, 7 hand-authored Thappa-family icons, Thappa Craft Lab)
+- [x] **Full-stack app shipped & live:** `https://niptara.vercel.app` (6 Sarvam AI products: Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3; 10 Indian languages; zero-credit samples)
+- [x] **Checkpoint 3 Stranger Test (Dec 27):** Tested on a crumpled sideways handwritten receipt; shipped mobile wrap/label polish, S1 subtitle clarification, and 3-zone `dvh` mobile sheet
+- [x] **Behavioral QA audit (Dec 27):** 17 issues found & fixed locally (ready for Dec 28 `00:00` push)
+- [ ] **Dec 28–29:** Push midnight streak commit, finish Day 4 & Day 5 checkpoints, final `Shipped` submission before Dec 30, 12:00 AM IST

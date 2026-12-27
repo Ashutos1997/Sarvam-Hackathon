@@ -58,6 +58,35 @@ def _has_valid_magic(raw: bytes, ctype: str) -> bool:
     return False
 
 
+def _get_client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for", "")
+    if xff:
+        first = xff.split(",")[0].strip()
+        if first:
+            return first
+    return request.client.host if request.client else "local"
+
+
+def _safe_float(value: Any, default: float = 0.0) -> float:
+    try:
+        return float(value) if value is not None else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _should_block_non_notice(prism: dict[str, Any] | None) -> bool:
+    """High-confidence non-notice guard (null-safe; never blocks high-action notices)."""
+    if not isinstance(prism, dict):
+        return False
+    not_notice_score = _safe_float(prism.get("not_a_notice"), 0.0)
+    fin_risk = _safe_float(prism.get("financial_risk"), 0.0)
+    action_req = _safe_float(prism.get("action_required"), 0.0)
+    return (
+        (not_notice_score >= 0.92 and fin_risk < 0.30 and action_req < 0.50)
+        or (not_notice_score >= 0.85 and fin_risk < 0.30 and action_req < 0.35)
+    )
+
+
 def _check_rate_limit(ip: str) -> None:
     now = time.time()
     recent = [t for t in _rate_buckets[ip] if now - t < 3600]
@@ -88,7 +117,14 @@ def list_samples() -> list[dict[str, Any]]:
 def get_sample(sample_id: str) -> dict[str, Any]:
     s = SAMPLE_MAP.get(sample_id)
     if not s:
-        raise HTTPException(status_code=404, detail="Sample not found")
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "code": "not_found",
+                "title": "Sample not found",
+                "body": "That sample notice isn't available.",
+            },
+        )
     return s
 
 
@@ -140,7 +176,16 @@ def _detect_scam_signals(full_text: str) -> list[str]:
 
 
 _AMOUNT_RE = re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d{1,2})?)", re.I)
-_REF_ID_RE = re.compile(r"\b[A-Z]{2,6}[-/]\d{2,6}(?:[-/]\d{2,8})+\b")
+_REF_ID_RE = re.compile(r"\b[A-Z]{2,6}[-/]\d{2,6}(?:[-/]\d{2,8})+\b", re.I)
+
+
+def _normalize_amount_num(raw: str) -> str:
+    cleaned = (raw or "").replace(",", "").strip()
+    if not cleaned:
+        return ""
+    if "." in cleaned:
+        cleaned = cleaned.rstrip("0").rstrip(".")
+    return cleaned
 
 
 def _extract_reply_facts(text: str) -> list[tuple[str, str]]:
@@ -148,9 +193,9 @@ def _extract_reply_facts(text: str) -> list[tuple[str, str]]:
     seen: set[str] = set()
     facts: list[tuple[str, str]] = []
     for m in _AMOUNT_RE.finditer(text or ""):
-        raw_num = m.group(1).replace(",", "")
-        if raw_num and raw_num not in ("0", "0.00"):
-            key = f"amt:{raw_num.rstrip('0').rstrip('.')}" if "." in raw_num else f"amt:{raw_num}"
+        norm_num = _normalize_amount_num(m.group(1))
+        if norm_num and norm_num != "0":
+            key = f"amt:{norm_num}"
             if key not in seen:
                 seen.add(key)
                 facts.append((m.group(0).strip(), key))
@@ -163,19 +208,25 @@ def _extract_reply_facts(text: str) -> list[tuple[str, str]]:
     return facts
 
 
-def _verify_reply_facts(replies: dict[str, str], source_text: str) -> dict[str, dict[str, Any]]:
+def _verify_reply_facts(replies: dict[str, str] | Any, source_text: str) -> dict[str, dict[str, Any]]:
     """Verify every rupee amount and reference ID in generated replies against the extracted text."""
+    safe_replies = replies if isinstance(replies, dict) else {}
     src_upper = (source_text or "").upper()
-    src_digits = re.sub(r",", "", source_text or "")
+    src_amounts = {
+        norm
+        for m in _AMOUNT_RE.finditer(source_text or "")
+        if (norm := _normalize_amount_num(m.group(1)))
+    }
     out: dict[str, dict[str, Any]] = {}
     for tone in ("polite", "firm", "whatsapp"):
-        draft = replies.get(tone, "") or ""
+        raw_draft = safe_replies.get(tone, "")
+        draft = raw_draft if isinstance(raw_draft, str) else ""
         facts = _extract_reply_facts(draft)
         unverified: list[str] = []
         for display, key in facts:
             if key.startswith("amt:"):
                 num = key[4:]
-                if not re.search(rf"(?<!\d){re.escape(num)}(?!\d)", src_digits):
+                if num not in src_amounts:
                     unverified.append(display)
             elif key.startswith("id:"):
                 rid = key[3:]
@@ -200,10 +251,7 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
     if has_pdf and len(files) > 1:
         raise HTTPException(status_code=400, detail={"code": "mixed_types", "title": "Pick PDF or photos", "body": "Upload either one PDF (up to 5 pages) or up to 5 photos of the same document."})
 
-    client_ip = request.client.host if request.client else "local"
-    _check_rate_limit(client_ip)
-
-    total_bytes = 0
+    buffered: list[tuple[bytes, str, str]] = []
     md_parts: list[str] = []
     first_name = files[0].filename or "document"
     page_count = len(files)
@@ -231,7 +279,6 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
                     "body": "This file looks corrupted or renamed. Try uploading the original PDF or a fresh photo.",
                 },
             )
-        total_bytes += len(raw)
 
         if ctype == "application/pdf":
             try:
@@ -241,9 +288,13 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
             if pages > MAX_FILES:
                 raise HTTPException(status_code=400, detail={"code": "too_many_pages", "title": "Too many pages", "body": "Niptara handles up to 5 pages right now. Upload just the main notice or bill page."})
             page_count = pages
+        buffered.append((raw, uf.filename or "page", ctype))
 
+    _check_rate_limit(_get_client_ip(request))
+
+    for raw, fname, ctype in buffered:
         try:
-            parsed = await parse_document_ai(raw, uf.filename or "page", ctype)
+            parsed = await parse_document_ai(raw, fname, ctype)
         except TimeoutError:
             raise HTTPException(status_code=504, detail={"code": "timeout", "title": "Taking longer than usual", "body": "Your document didn't finish decoding in time. Please try again."})
         except Exception as e:
@@ -258,6 +309,15 @@ async def analyze(request: Request, files: list[UploadFile] = File(...)) -> dict
         raise HTTPException(status_code=422, detail={"code": "unreadable", "title": "Couldn't read that clearly", "body": "Try taking the photo on a flat surface in good light, cropped close to the text."})
 
     prism = await triage_with_prism(combined_md)
+    if _should_block_non_notice(prism):
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "not_a_notice",
+                "title": "This doesn't look like a notice or bill",
+                "body": "Niptara works best on bills, bank or insurance letters, rent notices, and circulars.",
+            },
+        )
     decoded = await decode_with_105b(combined_md, prism)
 
     return _build_verdict_payload(first_name, page_count, combined_md, page_texts, prism, decoded)
@@ -268,14 +328,16 @@ def _build_verdict_payload(
     page_count: int,
     combined_md: str,
     page_texts: list[str],
-    prism: dict[str, Any],
-    decoded: dict[str, Any],
+    prism: dict[str, Any] | None,
+    decoded: dict[str, Any] | None,
 ) -> dict[str, Any]:
+    prism = prism if isinstance(prism, dict) else {}
+    decoded = decoded if isinstance(decoded, dict) else {}
     doc_hash = hashlib.sha256(combined_md.encode("utf-8")).hexdigest()[:12]
     scam_flags = _detect_scam_signals(combined_md)
-    mode = prism.get("recommended_mode", "dispute_reply")
-    action_prob = float(prism.get("action_required", 0.5))
-    risk_prob = float(prism.get("financial_risk", 0.5))
+    mode = prism.get("recommended_mode") or "dispute_reply"
+    action_prob = _safe_float(prism.get("action_required"), 0.5)
+    risk_prob = _safe_float(prism.get("financial_risk"), 0.5)
     pct = int(round(max(risk_prob, action_prob) * 100))
     if len(scam_flags) >= 2:
         stamp_label, stamp_tone = f"Scam alert · {max(pct, 90)}%", "dispute"
@@ -287,7 +349,17 @@ def _build_verdict_payload(
     else:
         stamp_label, stamp_tone = f"Action needed · {pct}%", "action"
 
-    urgency_pip = min(5, max(1, int(round(prism.get("urgency", 2.0) + 1))))
+    urgency_pip = min(5, max(1, int(round(_safe_float(prism.get("urgency"), 2.0) + 1))))
+
+    raw_replies = decoded.get("replies")
+    if isinstance(raw_replies, dict):
+        replies = {
+            "polite": str(raw_replies.get("polite") or ""),
+            "firm": str(raw_replies.get("firm") or ""),
+            "whatsapp": str(raw_replies.get("whatsapp") or ""),
+        }
+    else:
+        replies = {"polite": "", "firm": "", "whatsapp": ""}
 
     return {
         "id": f"live-{doc_hash}",
@@ -307,12 +379,9 @@ def _build_verdict_payload(
             "summary": decoded.get("summary", []),
             "checklist": decoded.get("checklist", []),
             "escalation": decoded.get("escalation", ""),
-            "replies": decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
+            "replies": replies,
             "scam_flags": scam_flags,
-            "reply_fact_check": _verify_reply_facts(
-                decoded.get("replies", {"polite": "", "firm": "", "whatsapp": ""}),
-                combined_md,
-            ),
+            "reply_fact_check": _verify_reply_facts(replies, combined_md),
             "parents_en": decoded.get("parents_en", {}),
             "prism_raw": prism,
         },
@@ -332,9 +401,6 @@ async def analyze_stream(request: Request, files: list[UploadFile] = File(...)) 
     has_pdf = any(f.content_type == "application/pdf" for f in files)
     if has_pdf and len(files) > 1:
         raise HTTPException(status_code=400, detail={"code": "mixed_types", "title": "Pick PDF or photos", "body": "Upload either one PDF (up to 5 pages) or up to 5 photos of the same document."})
-
-    client_ip = request.client.host if request.client else "local"
-    _check_rate_limit(client_ip)
 
     buffered: list[tuple[bytes, str, str]] = []
     page_count = len(files)
@@ -358,6 +424,8 @@ async def analyze_stream(request: Request, files: list[UploadFile] = File(...)) 
             page_count = pages
         buffered.append((raw, uf.filename or "page", ctype))
 
+    _check_rate_limit(_get_client_ip(request))
+
     async def event_gen():
         nonlocal page_count
         try:
@@ -378,12 +446,7 @@ async def analyze_stream(request: Request, files: list[UploadFile] = File(...)) 
             prism = await triage_with_prism(combined_md)
 
             # High-confidence non-notice guard (saves a wasted 105B call while keeping weird real docs safe)
-            not_notice_score = prism.get("not_a_notice", 0.0)
-            fin_risk = prism.get("financial_risk", 0.0)
-            action_req = prism.get("action_required", 0.0)
-            if (not_notice_score >= 0.92 and fin_risk < 0.30) or (
-                not_notice_score >= 0.85 and fin_risk < 0.30 and action_req < 0.35
-            ):
+            if _should_block_non_notice(prism):
                 yield _sse(
                     {
                         "stage": "error",
@@ -435,7 +498,14 @@ async def parents_translate(req: ParentsRequest) -> dict[str, Any]:
         return {**hi, "cached": True}
 
     if req.language_code not in LANG_CONFIG:
-        raise HTTPException(status_code=400, detail="Unsupported language")
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "code": "unsupported_language",
+                "title": "Unsupported language",
+                "body": "Please choose one of the supported Indian languages.",
+            },
+        )
 
     script_src = req.voice_script or f"{req.what_it_is} {' '.join(req.next_steps[:2])}"
     steps_src = req.next_steps[:2]
