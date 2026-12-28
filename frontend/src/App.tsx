@@ -220,6 +220,16 @@ export default function App() {
   const [parentsOpen, setParentsOpen] = useState(false);
   const [parentsClosing, setParentsClosing] = useState(false);
   const parentsCloseTimerRef = useRef<number | null>(null);
+  const s4ScrollRef = useRef<HTMLDivElement | null>(null);
+  const [s4Fade, setS4Fade] = useState({ top: false, bottom: false });
+
+  const updateS4ScrollFade = () => {
+    const el = s4ScrollRef.current;
+    if (!el) return;
+    const top = el.scrollTop > 4;
+    const bottom = el.scrollHeight - el.clientHeight - el.scrollTop > 4;
+    setS4Fade((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+  };
 
   const closeParents = () => {
     if (!parentsOpen || parentsClosing) return;
@@ -284,6 +294,23 @@ export default function App() {
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [voiceAnswer, setVoiceAnswer] = useState<{ transcript: string; answer: string } | null>(null);
+
+  useEffect(() => {
+    if (!parentsOpen) {
+      setS4Fade({ top: false, bottom: false });
+      return;
+    }
+    const raf = window.requestAnimationFrame(updateS4ScrollFade);
+    const el = s4ScrollRef.current;
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(updateS4ScrollFade) : null;
+    if (ro && el) ro.observe(el);
+    window.addEventListener('resize', updateS4ScrollFade);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener('resize', updateS4ScrollFade);
+    };
+  }, [parentsOpen, lang, parentsData, parentsLoading, voiceAnswer, voiceError, audioUrl]);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const voiceStreamRef = useRef<MediaStream | null>(null);
   const voiceChunksRef = useRef<Blob[]>([]);
@@ -2166,7 +2193,11 @@ export default function App() {
             className={`${parentsClosing ? 'animate-sheet-exit ' : sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[16px] border border-[var(--color-line-strong)] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:max-h-[88dvh] sm:rounded-[16px]`}
           >
             {/* Pinned header (drag handle + title + close) */}
-            <div className="shrink-0 px-5 pb-2 pt-2 sm:px-6 sm:pb-3 sm:pt-5">
+            <div
+              className={`shrink-0 border-b px-5 pb-2 pt-2 transition-colors duration-200 sm:px-6 sm:pb-3 sm:pt-5 ${
+                s4Fade.top ? 'border-[var(--color-line)]/80' : 'border-transparent'
+              }`}
+            >
               <div
                 {...makeHandleProps(closeParents)}
                 aria-hidden="true"
@@ -2194,8 +2225,19 @@ export default function App() {
               </div>
             </div>
 
-            {/* Scrollable body */}
-            <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-2 sm:gap-3.5 sm:px-6 sm:py-2.5">
+            {/* Scrollable body with dynamic edge fade (only visible when scrollable) */}
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-7 bg-gradient-to-b from-white via-white/85 to-transparent backdrop-blur-[1.5px] transition-opacity duration-200 ${
+                  s4Fade.top ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+              <div
+                ref={s4ScrollRef}
+                onScroll={updateS4ScrollFade}
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-2 sm:gap-3.5 sm:px-6 sm:py-2.5"
+              >
 
             <div className="flex items-center justify-between gap-3">
               <label
@@ -2503,10 +2545,21 @@ export default function App() {
                 </div>
               )}
             </div>
+              </div>
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-7 bg-gradient-to-t from-white via-white/85 to-transparent backdrop-blur-[1.5px] transition-opacity duration-200 ${
+                  s4Fade.bottom ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
             </div>
 
             {/* Pinned footer CTA */}
-            <div className="flex shrink-0 flex-col gap-2.5 border-t border-[var(--color-line)]/70 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:flex-row sm:px-6 sm:pb-5">
+            <div
+              className={`flex shrink-0 flex-col gap-2.5 border-t bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 transition-colors duration-200 sm:flex-row sm:px-6 sm:pb-5 ${
+                s4Fade.bottom ? 'border-[var(--color-line)]/80' : 'border-transparent'
+              }`}
+            >
               <Button
                 variant="primary"
                 fullWidth
