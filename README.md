@@ -109,7 +109,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 | S1 · Landing | S2 · Scanning | S3 · Verdict | S4 · Share with Parents |
 |---|---|---|---|
-| ![Mobile S1 Landing](./assets/screens/mobile-s1-landing-v2.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
+| ![Mobile S1 Landing](./assets/screens/mobile-s1-landing-v2.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict-v2.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
 
 ### Deep Dives & Edge States
 
