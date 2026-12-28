@@ -9,6 +9,8 @@ import {
   Microphone,
   Pause,
   Play,
+  SpeakerHigh,
+  SpeakerSlash,
   WarningCircle,
   WhatsappLogo,
   X,
@@ -26,6 +28,7 @@ import {
 } from './components/ThappaIcons';
 import { Button, ChecklistItem, NiptaraLogo, ScrollFadeArea, StampBadge, StepRow } from './components/UI';
 import { VoiceWaveScrubber } from './components/VoiceWaveScrubber';
+import { playCheckTick, playStampThump } from './lib/stampSound';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
 
 const EXTRA_INDIC_FONTS_HREF =
@@ -181,6 +184,23 @@ export default function App() {
   const [escalationOpen, setEscalationOpen] = useState(false);
   const [showReplyOnFyi, setShowReplyOnFyi] = useState(false);
   const [highlightActive, setHighlightActive] = useState(true);
+  const [sfxEnabled, setSfxEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem('niptara:sfx') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleSfx = () => {
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('niptara:sfx', next ? '1' : '0');
+      } catch {}
+      if (next) playStampThump();
+      return next;
+    });
+  };
   const [citePulseKey, setCitePulseKey] = useState(0);
   const [scanStep, setScanStep] = useState(0);
   const [, setPendingName] = useState('');
@@ -1009,6 +1029,21 @@ export default function App() {
             >
               {allDone ? 'Settled' : 'Pending'}
             </span>
+            <button
+              type="button"
+              onClick={toggleSfx}
+              aria-pressed={sfxEnabled}
+              aria-label={sfxEnabled ? 'Mute stamp sound effects' : 'Enable stamp sound effects'}
+              title={sfxEnabled ? 'Sound effects on (tap to mute)' : 'Enable subtle stamp sound effects'}
+              className={`inline-flex h-[32px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] border px-2 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-brand)] sm:h-[34px] sm:px-2.5 ${
+                sfxEnabled
+                  ? 'border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] text-[var(--color-settled)]'
+                  : 'border-[var(--color-line-strong)] bg-white text-[var(--color-ink-muted)] hover:bg-[var(--color-tray)] hover:text-[var(--color-ink)]'
+              }`}
+            >
+              {sfxEnabled ? <SpeakerHigh size={14} weight="regular" /> : <SpeakerSlash size={14} weight="regular" />}
+              <span className="font-mono-num hidden sm:inline">SFX</span>
+            </button>
             <Button variant="secondary" size="sm" onClick={openParentsSheet} aria-label="Share with parents in 10 Indian languages">
               <Microphone size={14} weight="regular" />
               <span className="hidden sm:inline">Share with parents</span>
@@ -1607,8 +1642,22 @@ export default function App() {
                         <span aria-hidden="true" className="pointer-events-none absolute right-1 top-1 h-[6px] w-[6px] border-r border-t border-[#94A3B8]/55" />
                         <span aria-hidden="true" className="pointer-events-none absolute bottom-1 left-1 h-[6px] w-[6px] border-b border-l border-[#94A3B8]/55" />
                         <span aria-hidden="true" className="pointer-events-none absolute bottom-1 right-1 h-[6px] w-[6px] border-b border-r border-[#94A3B8]/55" />
-                        <p className="text-[12.5px] font-medium leading-[20px] text-[var(--color-ink)] underline decoration-[#94A3B8] underline-offset-4">
-                          {doc.verdict.source_header.highlight_text}
+                        <p className="text-[12.5px] font-medium leading-[23px] text-[var(--color-ink)]">
+                          <span
+                            className={
+                              highlightActive
+                                ? `marker-swipe ${
+                                    doc.verdict.stamp_tone === 'settled'
+                                      ? 'marker-swipe-settled'
+                                      : doc.verdict.stamp_tone === 'action'
+                                        ? 'marker-swipe-action'
+                                        : ''
+                                  }`
+                                : 'underline decoration-[#94A3B8] underline-offset-4'
+                            }
+                          >
+                            {doc.verdict.source_header.highlight_text}
+                          </span>
                         </p>
                         <span className="font-mono-num inline-flex w-fit items-center gap-1 rounded-full border border-[var(--color-settled-br)] bg-[var(--color-settled-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-settled)]">
                           ✓ Verified on page {currentPage} · Line 4
@@ -1851,9 +1900,16 @@ export default function App() {
                       checked={item.done}
                       label={item.label}
                       onToggle={() => {
-                        setChecklist((prev) =>
-                          prev.map((x) => (x.id === item.id ? { ...x, done: !x.done } : x))
-                        );
+                        setChecklist((prev) => {
+                          const next = prev.map((x) => (x.id === item.id ? { ...x, done: !x.done } : x));
+                          if (sfxEnabled) {
+                            const turnedOn = next.find((x) => x.id === item.id)?.done;
+                            const nowAllDone = next.length > 0 && next.every((x) => x.done);
+                            if (turnedOn && nowAllDone) playStampThump();
+                            else if (turnedOn) playCheckTick();
+                          }
+                          return next;
+                        });
                         setAudioUrl(null);
                         setAudioPlaying(false);
                         setAudioProgress(0);
