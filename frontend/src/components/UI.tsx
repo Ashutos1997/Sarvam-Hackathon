@@ -1,4 +1,5 @@
 import { Check } from '@phosphor-icons/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import type { Tone } from '../types';
 import { Thappa } from './Thappa';
@@ -217,5 +218,86 @@ export function ChecklistItem({
         {label}
       </span>
     </button>
+  );
+}
+
+/**
+ * Scrollable container with subtle edge fade/blur shown ONLY when content overflows
+ * and can actually scroll in that direction. Zero visual noise when content fits.
+ */
+export function ScrollFadeArea({
+  children,
+  className = '',
+  innerClassName = '',
+  fade = 'white',
+  showTop = true,
+  showBottom = true,
+}: {
+  children: ReactNode;
+  className?: string;
+  innerClassName?: string;
+  fade?: 'white' | 'desk';
+  showTop?: boolean;
+  showBottom?: boolean;
+}) {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [edges, setEdges] = useState({ top: false, bottom: false });
+
+  const update = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const top = showTop && el.scrollTop > 4;
+    const bottom = showBottom && el.scrollHeight - el.clientHeight - el.scrollTop > 4;
+    setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+  }, [showTop, showBottom]);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(update);
+    const el = scrollRef.current;
+    const ro = typeof ResizeObserver !== 'undefined' && el ? new ResizeObserver(update) : null;
+    if (ro && el) ro.observe(el);
+    window.addEventListener('resize', update);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [update, children]);
+
+  const topGrad =
+    fade === 'desk'
+      ? 'from-[var(--color-desk)] via-[var(--color-desk)]/85 to-transparent'
+      : 'from-white via-white/85 to-transparent';
+  const bottomGrad =
+    fade === 'desk'
+      ? 'from-[var(--color-desk)] via-[var(--color-desk)]/85 to-transparent'
+      : 'from-white via-white/85 to-transparent';
+
+  return (
+    <div className={`relative flex min-h-0 flex-1 flex-col overflow-hidden ${className}`}>
+      {showTop && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b backdrop-blur-[1.5px] transition-opacity duration-200 ${topGrad} ${
+            edges.top ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+      <div
+        ref={scrollRef}
+        onScroll={update}
+        className={`flex min-h-0 flex-1 flex-col overflow-y-auto ${innerClassName}`}
+      >
+        {children}
+      </div>
+      {showBottom && (
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t backdrop-blur-[1.5px] transition-opacity duration-200 ${bottomGrad} ${
+            edges.bottom ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
+    </div>
   );
 }

@@ -24,7 +24,7 @@ import {
   UploadPaperIcon,
   VoiceMicIcon,
 } from './components/ThappaIcons';
-import { Button, ChecklistItem, NiptaraLogo, StampBadge, StepRow } from './components/UI';
+import { Button, ChecklistItem, NiptaraLogo, ScrollFadeArea, StampBadge, StepRow } from './components/UI';
 import { VoiceWaveScrubber } from './components/VoiceWaveScrubber';
 import type { ApiErrorDetail, ChecklistStep, DocRecord, ParentsSummary } from './types';
 
@@ -1533,7 +1533,11 @@ export default function App() {
               </div>
 
               {sourceTab === 'original' ? (
-                <div className="notice-paper flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto rounded-[8px] border border-[var(--color-line-strong)] p-5">
+                <ScrollFadeArea
+                  fade="white"
+                  className="notice-paper rounded-[8px] border border-[var(--color-line-strong)]"
+                  innerClassName="gap-3 p-5"
+                >
                   {localPreviews.length > 0 ? (() => {
                     const activePreview =
                       localPreviews.length === 1
@@ -1618,7 +1622,7 @@ export default function App() {
                       </div>
                     </>
                   ) : null}
-                </div>
+                </ScrollFadeArea>
               ) : (() => {
                 const rawPageText =
                   doc.verdict.pages && doc.verdict.pages.length > 0
@@ -1642,7 +1646,7 @@ export default function App() {
                         <span>{copied === 'ocr' ? 'Copied' : 'Copy text'}</span>
                       </button>
                     </div>
-                    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
+                    <ScrollFadeArea fade="white" innerClassName="px-3 py-3">
                       {lines.map((line, idx) => {
                         const isMatch =
                           highlightActive &&
@@ -1671,7 +1675,7 @@ export default function App() {
                           </div>
                         );
                       })}
-                    </div>
+                    </ScrollFadeArea>
                   </div>
                 );
               })()}
@@ -1715,10 +1719,12 @@ export default function App() {
             </section>
 
             {/* Right Verdict & Closure Pane */}
-            <section
-              className={`min-h-0 flex-1 flex-col gap-3.5 bg-[var(--color-desk)] px-5 py-4 md:flex md:overflow-y-auto md:px-9 md:py-5 ${
+            <ScrollFadeArea
+              fade="desk"
+              className={`bg-[var(--color-desk)] md:flex ${
                 mobileTab === 'verdict' ? 'flex' : 'hidden'
               }`}
+              innerClassName="gap-3.5 px-5 py-4 md:px-9 md:py-5"
             >
               {/* Verdict Bar */}
               <div className="flex flex-col gap-2 border-b border-[var(--color-line)] pb-3.5">
@@ -2158,7 +2164,7 @@ export default function App() {
                 </>
               );
               })()}
-            </section>
+            </ScrollFadeArea>
           </div>
         </main>
       )}
