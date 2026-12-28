@@ -160,7 +160,7 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 </details>
 
 <details>
-<summary><strong>Design System · 5 organized boards (Foundations, Core Components, Patterns &amp; Mascot, Custom Icons, Craft Lab)</strong></summary>
+<summary><strong>Design System · 6 organized boards (Foundations, Core Components, Patterns &amp; Mascot, Custom Icons, Craft Lab, Ref Study)</strong></summary>
 
 #### 01 · Foundations (Colors, Typography, Spacing, Surfaces)
 ![Design System — 01 Foundations](./assets/screens/ds-01-foundations-v2.jpg)
@@ -176,6 +176,10 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 
 #### 05 · Thappa Craft Lab (Ink Stamp, Press Lip, Dropzone Icon, Crop Marks &amp; Settled Seal)
 ![Design System — 05 Thappa Craft Lab](./assets/screens/ds-05-craft-lab.jpg)
+
+#### 06 · Blood-Lang Ref Study (Marker-Swipe Highlight, Opt-in Stamp SFX &amp; Editorial Proof List — Desktop + Mobile)
+![Design System — 06 Blood-Lang Ref Study](./assets/screens/ds-06-blood-lang-study.jpg)
+<sub>Inspired by <a href="https://blood-lang.org/">blood-lang.org</a> — tactile highlighter swipes, quiet optional Web Audio feedback, and left-rail editorial hierarchy.</sub>
 
 </details>
 
