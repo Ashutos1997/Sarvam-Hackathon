@@ -2152,7 +2152,9 @@ export default function App() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--color-ink-subtle)]">
                     <span>Informational guide, not legal or financial advice.</span>
-                    {(doc.verdict.stamp_tone === 'settled' || doc.verdict.stamp_tone === 'action' || doc.verdict.recommended_mode === 'pay_now') && (
+                    {(doc.verdict.stamp_tone === 'settled' ||
+                      (doc.verdict.stamp_tone === 'action' && mode !== 'dispute_reply') ||
+                      mode === 'pay_now') && (
                       <button
                         type="button"
                         onClick={() => setShowReplyOnFyi(false)}
