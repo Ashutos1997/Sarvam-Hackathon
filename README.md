@@ -103,7 +103,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 |---|---|
 | ![Desktop S1 Landing Desk](./assets/screens/desktop-s1-landing-v2.jpg) | ![Desktop S2 Scanning State](./assets/screens/desktop-s2-scanning.jpg) |
 | **S3 · Verdict & Closure** | **S4 · Share with Parents** |
-| ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict-v2.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents.jpg) |
+| ![Desktop S3 Verdict & Closure](./assets/screens/desktop-s3-verdict-v3.jpg) | ![Desktop S4 Share with Parents](./assets/screens/desktop-s4-parents.jpg) |
 
 ### Mobile (`S1–S4`)
 
