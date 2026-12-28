@@ -1003,15 +1003,16 @@ export default function App() {
           </div>
           <div className="flex shrink-0 items-center gap-4">
             <span
-              className={`text-[13px] font-medium ${
+              className={`hidden text-[13px] font-medium sm:inline ${
                 allDone ? 'text-[var(--color-settled)]' : 'text-[var(--color-ink-subtle)]'
               }`}
             >
               {allDone ? 'Settled' : 'Pending'}
             </span>
-            <Button variant="secondary" size="sm" onClick={openParentsSheet} aria-label="Share with parents">
+            <Button variant="secondary" size="sm" onClick={openParentsSheet} aria-label="Share with parents in 10 Indian languages">
               <Microphone size={14} weight="regular" />
               <span className="hidden sm:inline">Share with parents</span>
+              <span className="font-indic sm:hidden">हिन्दी · Share</span>
             </Button>
           </div>
         </header>
