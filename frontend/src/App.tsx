@@ -1012,7 +1012,10 @@ export default function App() {
             <Button variant="secondary" size="sm" onClick={openParentsSheet} aria-label="Share with parents in 10 Indian languages">
               <Microphone size={14} weight="regular" />
               <span className="hidden sm:inline">Share with parents</span>
-              <span className="font-indic sm:hidden">हिन्दी · Share</span>
+              <span className="inline-flex items-center gap-1 leading-none sm:hidden">
+                <span className="font-indic translate-y-[1px] leading-none">हिन्दी</span>
+                <span>· Share</span>
+              </span>
             </Button>
           </div>
         </header>
