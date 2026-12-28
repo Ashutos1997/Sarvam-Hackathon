@@ -109,7 +109,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 | S1 · Landing | S2 · Scanning | S3 · Verdict | S4 · Share with Parents |
 |---|---|---|---|
-| ![Mobile S1 Landing](./assets/screens/mobile-s1-landing-v2.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict-v2.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents.jpg) |
+| ![Mobile S1 Landing](./assets/screens/mobile-s1-landing-v2.jpg) | ![Mobile S2 Scanning](./assets/screens/mobile-s2-scanning.jpg) | ![Mobile S3 Verdict](./assets/screens/mobile-s3-verdict-v2.jpg) | ![Mobile S4 Share with Parents](./assets/screens/mobile-s4-parents-v2.jpg) |
 
 ### Deep Dives & Edge States
 
@@ -146,7 +146,7 @@ Unreadable photos stop with clear retake tips, and non-notice test uploads (resu
 
 | Desktop | Mobile |
 |---|---|
-| ![S4b Ask by Voice Desktop](./assets/screens/desktop-s4b-voice.jpg) | ![Mobile S4b Ask by Voice](./assets/screens/mobile-s4b-voice.jpg) |
+| ![S4b Ask by Voice Desktop](./assets/screens/desktop-s4b-voice.jpg) | ![Mobile S4b Ask by Voice](./assets/screens/mobile-s4b-voice-v2.jpg) |
 
 ![S4b Ask by Voice States (Desktop & Mobile)](./assets/screens/s4b-voice-states.jpg)
 
