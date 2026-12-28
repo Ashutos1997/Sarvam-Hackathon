@@ -46,7 +46,7 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
 
 | Track | Sarvam AI Stack | Parent Languages | Footprint |
 |---|---|---|---|
-| **Track 05 · Stop Procrastinating** | **6 products:** Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3 | **10 Indian languages** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) | **`78.74 KB`** JS gz · **`10.32 KB`** CSS gz · lazy Rive chunk |
+| **Track 05 · Stop Procrastinating** | **6 products:** Document AI, Prism, 105B, Mayura, latest TTS model, Saaras v3 | **10 Indian languages** (`hi`, `ta`, `te`, `mr`, `bn`, `kn`, `ml`, `gu`, `pa`, `od`) | **`83.71 KB`** JS gz · **`11.94 KB`** CSS gz · lazy Rive chunk |
 
 ### Try It in 15 Seconds (Zero Credits)
 
@@ -305,6 +305,8 @@ quadrantChart
 
 ## Design System & Motion
 
+> **Why this UI looks so quiet:** Niptara is kept simple on purpose so pages load fast (`83.71 KB` JS gz, lazy-loaded Indic fonts, `0 KB` WASM on the core loop) and answers stay easy to read. **Thappa** and the `Newsreader` + deep pine pairing give it a clear identity without extra weight.
+
 - **Color & typography:** Crisp Neutral (`#F8FAFC` desk, `#FFFFFF` surface, `#F1F5F9` tray, `#E2E8F0` hairline) + **Deep Pine (`#1B4332`)** primary actions, `Newsreader` serif headlines, `Inter` UI, `IBM Plex Mono` numbers/citations, and `Noto Sans Devanagari` *(other Indic fonts lazy-load inside Share with parents)*. Semantic stamps: Dispute `#9E2A2B`, Action `#92400E`, Settled `#1B4332`.
 - **Accessibility (WCAG 2.1 AA/AAA):** Every text token verified **`≥ 5.19:1`** (`11.08:1` white-on-Pine, `17.85:1` ink-on-white), `Escape` closes modals, keyboard-accessible dropzone, `role="dialog"` / `aria-modal`, `role="alert"` / `aria-live="polite"`, `role="checkbox"`, `aria-pressed`, and `focus-visible` outlines.
 - **Rive-authored motion (`0 KB` WASM):** `scene.rml` artboards (**Thappa** 4 moods, **`thappa_loop`** seamless 8s 4-state transition loop, and **`doc_scan`** OCR line light-up) ported 1:1 to pure CSS/SVG cubic-eased keyframes, plus fanned S1 dropzone crop marks, S3 stamp ink-ring slam, and closure checkmark stroke-draw (`prefers-reduced-motion` respected).
@@ -324,12 +326,25 @@ quadrantChart
 
 ## What to Know First
 
+| Boundary | What Niptara does |
+|---|---|
+| **● On its own** | Reads your paper in memory over HTTPS, explains it in plain language, verifies cited facts, and drafts your reply. |
+| **◐ When you approve** | Creates a family voice note or translation, copies a draft, or opens your email app. **You always press send.** |
+| **◌ Never** | Saves a copy, requires an account, files anything for you, or replaces legal, medical, or financial advice. |
+
 - **Reads paperwork, doesn't fill forms:** Niptara explains existing bills, notices, circulars, and receipts and drafts a reply. It does not auto-fill blank forms or submit anything for you — **you always press send**.
 - **Nothing is stored:** Uploads are decoded in memory and sent over HTTPS to Sarvam AI APIs. There is no database, login, or tracking script — tap **Privacy** in the footer (or **How it works** on desktop) to view the data-handling modal/bottom sheet with links to [Sarvam AI's privacy policy](https://www.sarvam.ai/privacy-policy) and contact details.
 - **4 MB / 5-page cap:** Keeps uploads safely under Vercel's `4.5 MB` serverless payload ceiling and protects API credits (phone photos are auto-compressed in-browser first).
 - **Handwritten cursive notes:** Printed notices, bills, and crisp scans work best; messy handwriting still produces noisier OCR.
 - **Informational guide only:** Escalation ladders cite common IRDAI/RBI/deposit norms as a calm starting point, not legal or financial advice.
 - **Early real-world testing:** Verified on real bills (including a crumpled sideways handwritten receipt in our stranger test) and curated fixtures — needs a broader cohort of households across all 10 languages.
+
+## Final QA & Craft Pass (Dec 27–29)
+
+- **Stranger Test (Checkpoint 3):** Tested on a real crumpled, sideways handwritten society receipt; fixed mobile key-fact wrapping/tone color, shortened S2 scan labels, and clarified the S1 subtitle.
+- **17-bug behavioral QA audit:** Fixed Sample 2 `dispute_reply` composer & dead `Hide reply` link, `Escape`/focus traps on all 3 dialogs, clipboard fallback, offline error reporting, `not_a_notice` guardrail parity & null safety, post-validation rate limiting, and decimal/currency fact-checking.
+- **Live TTS evaluation (Checkpoint 4):** Verified 5 live edge cases transcribed back with `saaras:v3` (hard 500-char limit, unsupported cue readback, English term check, clean Tamil mix + dates/amounts).
+- **Tactile polish:** Cursor-following `idle` Thappa eyes, ragged marker-swipe clause highlight, opt-in Web Audio stamp SFX (`0 KB` files), `Cmd/Ctrl+V` paste on `S1`, feathered CSS-masked edge blur on `S4` & `ScrollFadeArea`, hairline trust ledger in the Privacy modal, 3-zone `dvh` mobile sheets with matched enter/exit drawer motion, and **`हिन्दी · Share`** mobile header label.
 
 ---
 

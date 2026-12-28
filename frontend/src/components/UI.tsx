@@ -278,7 +278,7 @@ export function ScrollFadeArea({
       {showTop && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-6 bg-gradient-to-b backdrop-blur-[1.5px] transition-opacity duration-200 ${topGrad} ${
+          className={`fade-blur-top pointer-events-none absolute inset-x-0 top-0 z-10 h-9 bg-gradient-to-b backdrop-blur-[2.5px] transition-opacity duration-200 ${topGrad} ${
             edges.top ? 'opacity-100' : 'opacity-0'
           }`}
         />
@@ -293,7 +293,7 @@ export function ScrollFadeArea({
       {showBottom && (
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t backdrop-blur-[1.5px] transition-opacity duration-200 ${bottomGrad} ${
+          className={`fade-blur-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-9 bg-gradient-to-t backdrop-blur-[2.5px] transition-opacity duration-200 ${bottomGrad} ${
             edges.bottom ? 'opacity-100' : 'opacity-0'
           }`}
         />

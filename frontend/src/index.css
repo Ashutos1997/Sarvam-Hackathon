@@ -61,6 +61,17 @@
   background-size: 200px 200px;
 }
 
+/* Feathered blur masks so backdrop-filter dissolves smoothly with zero hard edge */
+.fade-blur-top {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.78) 38%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.78) 38%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+}
+
+.fade-blur-bottom {
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.78) 38%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.78) 38%, rgba(0, 0, 0, 0.25) 75%, transparent 100%);
+}
+
 .notice-paper {
   background-color: #FFFFFF;
   background-image: linear-gradient(180deg, rgba(248, 250, 252, 0.55) 0%, rgba(255, 255, 255, 0) 28%);

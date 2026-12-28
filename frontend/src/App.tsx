@@ -867,6 +867,29 @@ export default function App() {
   const doneCount = doneItems.length;
   const allDone = checklist.length > 0 && doneCount === checklist.length;
 
+  // Allow pasting a bill/notice screenshot directly on S1 (Cmd+V / Ctrl+V)
+  useEffect(() => {
+    if (screen !== 'landing' || privacyOpen || parentsOpen || overlayError) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const files: File[] = [];
+      for (let i = 0; i < items.length; i += 1) {
+        const it = items[i];
+        if (it.kind === 'file' && (it.type.startsWith('image/') || it.type === 'application/pdf')) {
+          const f = it.getAsFile();
+          if (f) files.push(f);
+        }
+      }
+      if (files.length > 0) {
+        e.preventDefault();
+        handleFiles(files as unknown as FileList);
+      }
+    };
+    window.addEventListener('paste', onPaste);
+    return () => window.removeEventListener('paste', onPaste);
+  });
+
   const baseReply = doc?.verdict.replies?.[replyTone] || '';
   const syncNote = (() => {
     if (!baseReply || doneCount === 0) return '';
@@ -1185,7 +1208,7 @@ export default function App() {
                     Drop your PDF or photos
                   </span>
                   <span className="text-[12.5px] text-[var(--color-ink-subtle)]">
-                    PDF, JPG, or PNG · Up to 5 pages · 4 MB max
+                    PDF, JPG, or PNG · Up to 5 pages · 4 MB max · or paste (⌘V)
                   </span>
                 </div>
                 <div onClick={(e) => e.stopPropagation()}>
@@ -2261,11 +2284,7 @@ export default function App() {
             className={`${parentsClosing ? 'animate-sheet-exit ' : sheetDragY > 0 ? '' : 'animate-sheet '}paper-sheet flex max-h-[90dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-t-[16px] border border-[var(--color-line-strong)] shadow-[0_12px_36px_rgba(15,23,42,0.18)] sm:max-h-[88dvh] sm:rounded-[16px]`}
           >
             {/* Pinned header (drag handle + title + close) */}
-            <div
-              className={`shrink-0 border-b px-5 pb-2 pt-2 transition-colors duration-200 sm:px-6 sm:pb-3 sm:pt-5 ${
-                s4Fade.top ? 'border-[var(--color-line)]/80' : 'border-transparent'
-              }`}
-            >
+            <div className="shrink-0 px-5 pb-2 pt-2 sm:px-6 sm:pb-3 sm:pt-5">
               <div
                 {...makeHandleProps(closeParents)}
                 aria-hidden="true"
@@ -2297,14 +2316,14 @@ export default function App() {
             <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-7 bg-gradient-to-b from-white via-white/85 to-transparent backdrop-blur-[1.5px] transition-opacity duration-200 ${
+                className={`fade-blur-top pointer-events-none absolute inset-x-0 top-0 z-10 h-14 bg-gradient-to-b from-white via-white/88 to-transparent backdrop-blur-[4px] transition-opacity duration-200 ${
                   s4Fade.top ? 'opacity-100' : 'opacity-0'
                 }`}
               />
               <div
                 ref={s4ScrollRef}
                 onScroll={updateS4ScrollFade}
-                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 py-2 sm:gap-3.5 sm:px-6 sm:py-2.5"
+                className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-5 pb-4 pt-2 sm:gap-3.5 sm:px-6 sm:pb-4 sm:pt-2.5"
               >
 
             <div className="flex items-center justify-between gap-3">
@@ -2616,18 +2635,14 @@ export default function App() {
               </div>
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-7 bg-gradient-to-t from-white via-white/85 to-transparent backdrop-blur-[1.5px] transition-opacity duration-200 ${
+                className={`fade-blur-bottom pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-gradient-to-t from-white via-white/88 to-transparent backdrop-blur-[4px] transition-opacity duration-200 ${
                   s4Fade.bottom ? 'opacity-100' : 'opacity-0'
                 }`}
               />
             </div>
 
             {/* Pinned footer CTA */}
-            <div
-              className={`flex shrink-0 flex-col gap-2.5 border-t bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 transition-colors duration-200 sm:flex-row sm:px-6 sm:pb-5 ${
-                s4Fade.bottom ? 'border-[var(--color-line)]/80' : 'border-transparent'
-              }`}
-            >
+            <div className="flex shrink-0 flex-col gap-2.5 bg-white px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5 sm:flex-row sm:px-6 sm:pb-5">
               <Button
                 variant="primary"
                 fullWidth
@@ -2711,21 +2726,72 @@ export default function App() {
                 <X size={16} />
               </button>
             </div>
-            <ul className="flex flex-col gap-2.5 text-[13.5px] leading-[20px] text-[var(--color-ink-muted)]">
-              <li>
-                <strong className="font-semibold text-[var(--color-ink)]">No storage or accounts:</strong>{' '}
-                Files are decoded in memory for this session only. Niptara has no database and keeps no copy of your notice, audio, or replies.
-              </li>
-              <li>
-                <strong className="font-semibold text-[var(--color-ink)]">Encrypted transit:</strong>{' '}
-                Uploads are sent over HTTPS directly to Sarvam AI APIs (Document AI, Prism, 105B, Translate, Saaras, and latest TTS model) to produce your breakdown.
-              </li>
-              <li>
-                <strong className="font-semibold text-[var(--color-ink)]">Informational guide only:</strong>{' '}
-                Niptara helps you read and draft faster — it is not legal, medical, or financial advice. Review all amounts and dates before sending.
-              </li>
-            </ul>
-            <div className="flex flex-col gap-3 border-t border-[var(--color-line)] pt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+            <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+              <div className="flex items-start gap-3 py-3">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                  className="mt-[3px] shrink-0 text-[var(--color-brand)]"
+                >
+                  <circle cx="7" cy="7" r="5.5" fill="currentColor" />
+                </svg>
+                <div className="min-w-0 flex-1 text-[13px] leading-[19px]">
+                  <div className="font-semibold text-[var(--color-ink)]">On its own</div>
+                  <p className="mt-0.5 text-[var(--color-ink-muted)]">
+                    Reads your paper in memory over HTTPS, explains it in plain language, verifies cited facts, and drafts your reply.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 py-3">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                  className="mt-[3px] shrink-0 text-[var(--color-brand)]"
+                >
+                  <circle cx="7" cy="7" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.25" />
+                  <path d="M7 1.75 A5.25 5.25 0 0 0 7 12.25 Z" fill="currentColor" />
+                </svg>
+                <div className="min-w-0 flex-1 text-[13px] leading-[19px]">
+                  <div className="font-semibold text-[var(--color-ink)]">When you approve</div>
+                  <p className="mt-0.5 text-[var(--color-ink-muted)]">
+                    Creates a family voice note or translation, copies a draft, or opens your email app. You always press send.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-start gap-3 py-3">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                  className="mt-[3px] shrink-0 text-[var(--color-ink-subtle)]"
+                >
+                  <circle
+                    cx="7"
+                    cy="7"
+                    r="5.25"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.25"
+                    strokeDasharray="2 2.2"
+                  />
+                </svg>
+                <div className="min-w-0 flex-1 text-[13px] leading-[19px]">
+                  <div className="font-semibold text-[var(--color-ink)]">Never</div>
+                  <p className="mt-0.5 text-[var(--color-ink-muted)]">
+                    Saves a copy, requires an account, files anything for you, or replaces legal, medical, or financial advice.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <p className="text-[12px] leading-[17px] text-[var(--color-ink-subtle)]">
+              No database · Sent over HTTPS to Sarvam AI APIs (Document AI, Prism, 105B, Translate, Saaras, latest TTS model). Review amounts and dates before sending.
+            </p>
+            <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
               <span className="text-center text-[11.5px] leading-[16px] text-[var(--color-ink-subtle)] sm:text-left">
                 Updated Dec 2026 ·{' '}
                 <a
