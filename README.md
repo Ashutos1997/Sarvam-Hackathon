@@ -9,7 +9,7 @@
 Drop a scary insurance denial, bank penalty, or deposit deduction and get a calm verdict, 3 tiny steps, a fact-checked reply grounded in real **IRDAI / RBI** rules, and a WhatsApp-ready voice note for parents in **10 Indian languages** — in **~15 seconds**.
 
 **Live:** [niptara.vercel.app](https://niptara.vercel.app) · **Repo:** [Ashutos1997/Sarvam-Hackathon](https://github.com/Ashutos1997/Sarvam-Hackathon)  
-**Demo:** [6m 07s walkthrough](https://youtu.be/9mEg8STl2PU) · [15s live clip](https://youtu.be/TbrFW0RBdK0) · **Design:** Paper (`Sarvam Hackathon`)  
+**Demo:** [6m 07s walkthrough](https://youtu.be/9mEg8STl2PU) · [26s reel](https://x.com/ashhan97/status/2137635477155090723) · [15s live clip](https://youtu.be/TbrFW0RBdK0) · **Design:** Paper (`Sarvam Hackathon`)  
 Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Track 05 — Stop Procrastinating** · MIT License
 
 <p align="left">
@@ -28,6 +28,16 @@ Built solo for the **Sarvam AI Year-End Hackathon** (Dec 25–30, 2026) · **Tra
   </a>
   <br />
   <sub>Click to watch the <strong>6m 07s walkthrough on YouTube</strong> — research, UX flow, live demo, live Hindi voice note &amp; Q&amp;A, benchmarks, and honest limits.</sub>
+</p>
+
+<p align="center">
+  <a href="https://x.com/ashhan97/status/2137635477155090723">
+    <img src="./assets/niptara-reel-poster.jpg" alt="Watch the 26s Niptara product reel on X (zero genAI visuals)" width="100%" />
+  </a>
+  <br />
+  <sub>Click to watch the <strong>26s product reel on X</strong> (<a href="./assets/niptara-hybrid-reel.mp4">download MP4, 4.9 MB</a>). Zero genAI visuals.</sub>
+  <br />
+  <sub>Audio credits: &ldquo;Clean Soul&rdquo; Kevin MacLeod (<a href="https://incompetech.com">incompetech.com</a>), licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. UI SFX: <a href="https://kenney.nl">Kenney Interface Sounds</a> (CC0).</sub>
 </p>
 
 <p align="center">
@@ -362,6 +372,8 @@ quadrantChart
 │   ├── thappa/                   # Hand-authored vector SVG mascot states
 │   ├── thappa-rive/              # Rive CLI source (scene.rml) — Thappa, thappa_loop & doc_scan
 │   ├── niptara-youtube-thumbnail.png # 1280×720 YouTube thumbnail for 6m 07s walkthrough
+│   ├── niptara-reel-poster.jpg       # 1280×720 clickable poster for 26s product reel
+│   ├── niptara-hybrid-reel.mp4       # 26s zero-genAI product reel (Clean Soul + Kenney CC0 SFX)
 │   ├── niptara-demo.mp4              # Earlier 78s talking-Thappa clip (EN + HI)
 │   ├── thappa-loop.gif           # Seamless 8s 4-state looping Rive animation (+ .mp4)
 │   └── thappa-showcase.gif       # 4-state Thappa Rive showcase grid
